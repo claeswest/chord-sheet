@@ -131,8 +131,8 @@ export function withKnownNames(glossary: Glossary, subjects: string[]): Glossary
  * Saturation and lightness are fixed and pale: these sit behind black text on
  * paper, read at arm's length, printed on whatever is in the machine.
  */
-function tintFor(index: number): string {
-  const hue = (index * 137.508) % 360;
+function tintFor(index: number, start = 0): string {
+  const hue = (start + index * 137.508) % 360;
   return hslToHex(hue, 0.62, 0.92);
 }
 
@@ -191,6 +191,38 @@ export function withDefaultColors(glossary: Glossary, subjects: string[]): Gloss
     // them a band of their own instead.
     colors[code] = isBreak(code) ? "" : tintFor(next++);
   }
+  return { ...glossary, colors };
+}
+
+/**
+ * New colours for every subject, at random: "Slumpa färger".
+ *
+ * Random in two ways and no more. The wheel is turned to a random place, and
+ * the subjects take their turns on it in a random order — so every subject
+ * changes colour and no two clicks look alike. What is not random is the
+ * distance between them: still the golden angle, so twelve subjects are still
+ * twelve colours that can be told apart, and still the same pale strength,
+ * because these are read through and printed.
+ *
+ * It replaces colours somebody chose by hand as well. That is what the button
+ * says it does, and the editor keeps what was there so it can be put back.
+ */
+export function withShuffledColors(
+  glossary: Glossary,
+  subjects: string[],
+  random: () => number = Math.random,
+): Glossary {
+  const colors = { ...normalizeGlossary(glossary).colors };
+  // Breaks stay uncoloured, as in withDefaultColors.
+  const order = subjects.filter((code) => !isBreak(code));
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const start = random() * 360;
+  order.forEach((code, i) => {
+    colors[code] = tintFor(i, start);
+  });
   return { ...glossary, colors };
 }
 

@@ -139,6 +139,19 @@ taste:
 Both are checkboxes (`Check.tsx`), not pills, because a setting that looks like
 a command gets read as one.
 
+**"Slumpa färger"** (29 Nov 2026) gives every subject a new colour at once
+(`withShuffledColors` in `lib/glossary.ts`). It turns the colour wheel to a
+random place and deals the subjects onto it in a random order; the spacing is
+still the golden angle and the strength still the pale one, so the result is as
+tellable-apart and as printable as the defaults. In the editor only: beside
+"Ämnen" in the panel of names and colours, and next to the styles on the last
+step, where it is disabled while ink-saving is on. It overwrites colours picked
+by hand, so "Ångra" steps back through what was there (in memory, twenty steps,
+forgotten once a colour is picked by hand again). Not on the front page: the
+sample's subjects are not the reader's, so a shuffle there would not follow
+them into their own schedule the way the style does. A shuffled schedule's
+share link carries every colour, since none is the default any longer.
+
 ### Privacy — the constraint everything else bends around
 
 There is no account, no database and nothing stored on a server. The schedule

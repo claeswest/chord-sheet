@@ -25,6 +25,16 @@ export function PrintIcon() {
   );
 }
 
+/** A die showing five: chance. */
+export function DiceIcon() {
+  return (
+    <svg {...base}>
+      <rect x="4" y="4" width="16" height="16" rx="3.5" />
+      <path d="M8.6 8.6h.01M15.4 8.6h.01M12 12h.01M8.6 15.4h.01M15.4 15.4h.01" strokeWidth={2.4} />
+    </svg>
+  );
+}
+
 /** An arrow coming round to where it started. */
 export function RestartIcon() {
   return (

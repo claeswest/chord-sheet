@@ -20,7 +20,7 @@ import LessonEditor from "@/components/LessonEditor";
 import PrintFit from "@/components/PrintFit";
 import Check from "@/components/Check";
 import Stepper from "@/components/Stepper";
-import { LockIcon, PdfIcon, PrintIcon, RestartIcon, SaveIcon, ShareIcon } from "@/components/UiIcon";
+import { DiceIcon, LockIcon, PdfIcon, PrintIcon, RestartIcon, SaveIcon, ShareIcon } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -30,6 +30,7 @@ import {
   codesIn,
   normalizeGlossary,
   withDefaultColors,
+  withShuffledColors,
   withKnownNames,
   type Glossary,
 } from "@/lib/glossary";
@@ -119,6 +120,13 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   const [illustration, setIllustration] = useState<boolean>(DEFAULTS.illustration);
   /** Subject names in capitals: the letters a six-year-old learns first. */
   const [caps, setCaps] = useState<boolean>(DEFAULTS.caps);
+  /**
+   * The colours as they were before each "Slumpa färger", newest last, so
+   * "Ångra" can step back through them — to the one before that was nicer, or
+   * all the way to the colours somebody had picked by hand. Kept in memory
+   * only: it is about the last minute, not about the schedule.
+   */
+  const [colorsBefore, setColorsBefore] = useState<Record<string, string>[]>([]);
   /** "Börja om" is armed before it fires. See the toolbar. */
   const [resetting, setResetting] = useState(false);
   // The original photograph, for checking against while editing. Held in
@@ -391,10 +399,37 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     }
   }
 
+  /** New colours for every subject. See withShuffledColors. */
+  function shuffleColors() {
+    if (!schedule) return;
+    // Twenty steps back is more than anyone will take, and a list that only
+    // grows is a list somebody clicks a thousand times.
+    setColorsBefore((was) => [...was.slice(-19), glossary.colors]);
+    setGlossary(withShuffledColors(glossary, codesIn(schedule).subjects));
+  }
+
+  /** Put back the colours from before the latest shuffle. */
+  function undoShuffle() {
+    const last = colorsBefore[colorsBefore.length - 1];
+    if (!last) return;
+    setColorsBefore((was) => was.slice(0, -1));
+    // On top of what is there, so a subject added since keeps its colour.
+    setGlossary((g) => ({ ...g, colors: { ...g.colors, ...last } }));
+  }
+
+  /** A change from the panel of names and colours. */
+  function editGlossary(next: Glossary) {
+    // A colour picked by hand after a shuffle is a decision. Stepping back
+    // past it would undo that too, so there is nothing left to step back to.
+    if (next.colors !== glossary.colors) setColorsBefore([]);
+    setGlossary(next);
+  }
+
   /** Make a schedule from a link the one this browser holds. */
   function adopt(got: { schedule: Schedule; glossary: Glossary }) {
     setSchedule(got.schedule);
     setGlossary(got.glossary);
+    setColorsBefore([]);
     // Whatever photograph was in memory belonged to the schedule this replaces.
     setSource(null);
     // Step two: the link deliberately arrives without a name or any choices
@@ -585,6 +620,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     setSchedule(null);
     setSource(null);
     setGlossary(EMPTY_GLOSSARY);
+    setColorsBefore([]);
     setTheme(DEFAULTS.theme);
     setPaper(DEFAULTS.paper);
     setInk(DEFAULTS.ink);
@@ -961,6 +997,27 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                   <span className="setvalue">{THEMES.find((t) => t.id === theme)?.name}</span>
                 </div>
 
+                {/* Next to the styles, because it is the other half of how the
+                    sheet looks: the style sets paper and type, this sets the
+                    boxes. Off while ink-saving is on — nothing would be seen
+                    to happen, and the colours would have changed all the same. */}
+                <div className="setgroup">
+                  <button
+                    className="shuffle with-icon"
+                    onClick={shuffleColors}
+                    disabled={ink}
+                    title={ink ? "Bläcksnål utskrift är på – då skrivs inga färger ut" : "Ge alla ämnen nya färger"}
+                  >
+                    <DiceIcon />
+                    Slumpa färger
+                  </button>
+                  {colorsBefore.length > 0 && (
+                    <button className="quiet" onClick={undoShuffle}>
+                      Ångra
+                    </button>
+                  )}
+                </div>
+
                 <div className="setgroup">
                   {/* "Format", not "Papper": the default style is itself called
                       Papper, and "Stil: Papper | Papper: A4 liggande" is not a
@@ -1124,7 +1181,13 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
               open one takes the full width (see .panels). */}
           {editing && (
             <div className={`panels no-print ${source ? "" : "single"}`}>
-              <GlossaryPanel schedule={schedule} glossary={glossary} onChange={setGlossary} />
+              <GlossaryPanel
+                schedule={schedule}
+                glossary={glossary}
+                onChange={editGlossary}
+                onShuffle={shuffleColors}
+                onUndoShuffle={colorsBefore.length > 0 ? undoShuffle : undefined}
+              />
               {source && (
                 <details className="panel no-print">
                   <summary>

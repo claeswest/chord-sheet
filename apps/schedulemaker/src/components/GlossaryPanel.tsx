@@ -13,15 +13,23 @@
 import { useState } from "react";
 import type { Schedule } from "@/types/schedule";
 import { codesIn, worthNaming, type Glossary } from "@/lib/glossary";
+import { DiceIcon } from "@/components/UiIcon";
 
 export default function GlossaryPanel({
   schedule,
   glossary,
   onChange,
+  onShuffle,
+  onUndoShuffle,
 }: {
   schedule: Schedule;
   glossary: Glossary;
   onChange: (next: Glossary) => void;
+  /** New colours for every subject at once. The editor owns it, so that the
+   *  same button on the last step and this one share what can be undone. */
+  onShuffle?: () => void;
+  /** Present only while there is something to put back. */
+  onUndoShuffle?: () => void;
 }) {
   const { teachers, subjects } = codesIn(schedule);
   const named = worthNaming(subjects);
@@ -79,7 +87,20 @@ export default function GlossaryPanel({
 
       {named.length > 0 && (
         <>
-          <p className="panel-label" style={{ marginTop: 18 }}>Ämnen</p>
+          <div className="panel-row">
+            <p className="panel-label">Ämnen</p>
+            {onShuffle && (
+              <button className="shuffle with-icon" onClick={onShuffle}>
+                <DiceIcon />
+                Slumpa färger
+              </button>
+            )}
+            {onUndoShuffle && (
+              <button className="quiet" onClick={onUndoShuffle}>
+                Ångra
+              </button>
+            )}
+          </div>
           <div className="pairs">
             {named.map((code) => (
               <label key={code} className="pair">

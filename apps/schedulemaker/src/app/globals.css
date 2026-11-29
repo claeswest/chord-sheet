@@ -1201,6 +1201,15 @@ button.with-icon { display: inline-flex; align-items: center; gap: 8px; }
 .setvalue { font-size: 13px; font-weight: 600; color: #45454f; min-width: 6.5em; }
 .swatches { display: flex; gap: 5px; }
 
+/* "Slumpa färger": smaller than the buttons that take you somewhere, because
+   it is a thing to play with rather than a step. In the settings row and
+   beside "Ämnen" in the panel of names and colours. */
+button.shuffle { font-size: 13px; padding: 6px 13px 6px 10px; gap: 6px; }
+button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
+.setgroup .quiet, .panel-row .quiet { margin-left: 0; font-size: 13px; padding: 6px 4px; }
+.panel-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; }
+.panel-row .panel-label { margin: 0 6px 0 0; }
+
 /* Quiet by default and loud only once it is armed. */
 .quiet { border: 0; background: none; color: #6b6b6b; margin-left: auto; padding-left: 8px; padding-right: 8px; }
 .quiet:hover { color: #1a1a1a; text-decoration: underline; }
