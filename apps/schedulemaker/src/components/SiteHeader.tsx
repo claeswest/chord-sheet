@@ -8,13 +8,17 @@
 // schedule away; and the one link to an account was a small grey word in a
 // corner. Two links do not need a menu that folds out, so this is a row.
 //
-// There is deliberately no link here to "the schedule that is open". There
-// was, twice in one day: as "Mitt schema", which beside "Mina scheman" raised
+// A link to "the schedule that is open" has been here three times. Twice in
+// one day, on every page: as "Mitt schema", which beside "Mina scheman" raised
 // the question it should have answered, and then by the schedule's own name.
-// The owner's point was simpler than either: a schedule is opened from "Mina
-// scheman". For someone with no account, whose one schedule lives in this
-// browser, the start page says which schedule is open and has the button to
-// it — and the logo here is one press from that.
+// The owner's point then was that a schedule is opened from "Mina scheman",
+// and the start page got a strip naming the open schedule instead.
+//
+// The third time (29 Nov 2026) it replaces that strip, and is narrower than
+// the first two: only on the start page, and only when the page says the
+// schedule cannot be reached any other way — nobody signed in, or never
+// saved, or changed since. A saved, unchanged schedule still has no link
+// here; it is in "Mina scheman". See openLink in SchedulerApp.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -35,11 +39,17 @@ export function scheduleName(s: { heading?: string; title: string } | null | und
 export default function SiteHeader({
   current,
   account: given,
+  open,
 }: {
   /** Which page this is, so it does not offer a link to itself. */
   current: "start" | "editor" | "saved" | "other";
   /** Who is signed in, where the page already asked. Null means "asked, not answered yet". */
   account?: Account | null;
+  /**
+   * The schedule open in this browser, when the page wants a way back to it.
+   * The note finishes the sentence the name starts: "… är öppet".
+   */
+  open?: { name: string; note: string; unsaved: boolean };
 }) {
   const [found, setFound] = useState<Account | null>(null);
 
@@ -74,6 +84,18 @@ export default function SiteHeader({
         {/* From the editor, the way to another schedule that does not cost
             this one: it stays where it is until something replaces it, and
             the start page asks before that happens. */}
+        {open && (
+          <Link
+            href="/schema"
+            className="site-open"
+            title={`${open.name} ${open.note}`}
+            aria-label={`${open.name} ${open.note} – gå till schemat`}
+          >
+            {open.unsaved && <span className="unsaved-dot" aria-hidden />}
+            <span className="site-open-name">{open.name}</span>
+            <span aria-hidden>→</span>
+          </Link>
+        )}
         {current === "editor" && <Link href="/">Nytt schema</Link>}
         {account?.enabled && account.email && current !== "saved" && (
           <Link href="/scheman">Mina scheman</Link>

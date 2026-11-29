@@ -807,6 +807,33 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   const sheetPaper = paperOf(paper);
   const openChoices = schedule ? unresolvedChoices(schedule) : 0;
 
+  // The way back from the start page to a schedule that cannot be reached any
+  // other way: a link in the header.
+  //
+  // Only then. Signed in, with the open schedule saved and unchanged, it is in
+  // "Mina scheman" and that is where one goes for it. This is for the visitor
+  // with no account, whose one schedule lives in this browser, and for anyone
+  // whose open schedule holds work that is not saved: without it, that work
+  // would be a page nobody links to.
+  //
+  // It was a blue strip across the top of the start page, with the schedule's
+  // name, a sentence and a black button. The owner found it more than the
+  // matter needed (29 Nov 2026): a whole row above the headline, to say that
+  // something is where it was left. The sentence is the link's tooltip now.
+  const openLink =
+    view === "start" && schedule && settled && openOnlyHere && !pendingRead && !busy && phase === null
+      ? {
+          name: scheduleName(schedule) || "Ditt schema",
+          note: !account?.email
+            ? "är öppet"
+            : savedId
+              ? "har ändringar som inte är sparade"
+              : "är öppet men inte sparat",
+          // Only where saving is a thing one can do.
+          unsaved: Boolean(account?.email),
+        }
+      : undefined;
+
   // The style belongs to the sheet, not the page. It used to be set up here
   // once a schedule existed, and everything in the app that reads the style's
   // variables took its colours: on Skymning the editor's hint lines came out
@@ -814,39 +841,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   // around the sheet now, as the front page already did for its preview.
   return (
     <main className={view === "editor" && schedule ? "app has-bar" : "app"}>
-      <SiteHeader current={view} account={account} />
+      <SiteHeader current={view} account={account} open={openLink} />
       {/* @page can't be set from a class, so the chosen size is injected.
           Without it the browser prints A4 whatever the sheet is laid out for,
           and an A3 schedule comes out cropped. */}
       <style>{`@page { size: ${sheetPaper.css}; margin: 0; }
         .sheet { width: ${sheetPaper.w}; min-height: ${sheetPaper.h}; }`}</style>
-      {view === "start" && schedule && settled && openOnlyHere && !pendingRead && !busy && phase === null && (
-        // The way back to a schedule that cannot be reached any other way.
-        //
-        // Shown only then. Signed in, with the open schedule saved and
-        // unchanged, it is in "Mina scheman" and that is where one goes for
-        // it — a strip saying it is open told a signed-in person nothing. It
-        // is for the visitor with no account, whose one schedule lives in this
-        // browser, and for anyone whose open schedule holds work that is not
-        // saved: without this, that work would be a page nobody links to.
-        //
-        // Earlier wordings said more than was true or needed: "på gång" read
-        // as a status report, and "finns kvar" stated the obvious.
-        <div className="notice no-print" role="status">
-          <p>
-            <strong>{scheduleName(schedule) || "Ett schema"}</strong>{" "}
-            {!account?.email
-              ? "är öppet."
-              : savedId
-                ? "har ändringar som inte är sparade."
-                : "är öppet men inte sparat."}
-          </p>
-          <Link href="/schema" className="btn primary">
-            Gå till schemat →
-          </Link>
-        </div>
-      )}
-
       {view === "start" && pendingRead && (
         <div className="notice no-print" role="alertdialog" aria-label="Ersätta schemat?">
           <p>

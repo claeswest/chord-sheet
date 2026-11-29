@@ -205,23 +205,29 @@ the editor, and "Mina scheman" or "Logga in" where there are accounts. A row,
 not a menu that folds out: two links do not need one. They are 44 points tall;
 the lone link they replace was 28.
 
-**There is no link in the strip to the schedule that is open, on purpose.**
-There was, twice in one day: as "Mitt schema", which beside "Mina scheman"
-raised the question it should have answered (someone with three saved
+**A link in the strip to the schedule that is open has come and gone.** It was
+there twice in one day, on every page: as "Mitt schema", which beside "Mina
+scheman" raised the question it should have answered (someone with three saved
 schedules has three of "mine"), and then by the schedule's own name. The
-owner's point was simpler than either: a schedule is opened from "Mina
-scheman". For someone with no account, whose one schedule lives in the
-browser, the start page names the open schedule and has the button to it, and
-the logo is one press from there.
+owner's point then was simpler than either: a schedule is opened from "Mina
+scheman". Since 29 Nov 2026 there is one again, by name, but only on the start
+page and only for a schedule that cannot be reached any other way — see the
+first point below.
 
 Three things follow from the start page being reachable with a schedule open:
 
-- It says which schedule is open, with a button back to it — but only when
-  that schedule cannot be reached any other way (`openOnlyHere`): nobody is
-  signed in, or it was never saved, or it has changed since it was. Signed in
-  with a saved, unchanged schedule there is no strip; that schedule is in "Mina
-  scheman". The wording follows the case: "är öppet.", "är öppet men inte
-  sparat.", "har ändringar som inte är sparade."
+- It has a way back to the open schedule — but only when that schedule cannot
+  be reached any other way (`openOnlyHere`): nobody is signed in, or it was
+  never saved, or it has changed since it was. Signed in with a saved,
+  unchanged schedule there is none; that schedule is in "Mina scheman".
+  Until 29 Nov 2026 this was a blue strip across the top of the page with the
+  schedule's name, a sentence and a button. The owner found it more than the
+  matter needed, and it is now a link in the header with the schedule's name
+  (`openLink` in `SchedulerApp.tsx`): outlined, with a dot when something is
+  unsaved, and the strip's sentence as its tooltip — "är öppet", "är öppet men
+  inte sparat", "har ändringar som inte är sparade". That makes it the third
+  header link to the open schedule (see `SiteHeader.tsx`); unlike the first
+  two it is on the start page only and under this condition only.
 - Uploading there makes a new schedule. If the open one is not safely saved,
   that is the same loss "Börja om" asks about, so it asks too.
 - "Nytt schema" is therefore just a link to the start page. The open schedule
