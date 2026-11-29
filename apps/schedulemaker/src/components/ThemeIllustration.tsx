@@ -40,6 +40,60 @@
  */
 type Drawing = { svg: string; pop: string; wide?: boolean; left?: string };
 
+/**
+ * A drawing made of squares, for TV-spel: each letter in `rows` is one
+ * pixel, a full stop is none.
+ *
+ * These have no line round them, which is the one thing every other drawing
+ * here relies on to survive the ink-saving sheet. So each colour says whether
+ * it is one of the dark ones: those print black there and the rest print as
+ * paper, and every sprite is drawn with a dark outline or in a dark colour so
+ * that its shape is still all there (`px` and `d` in the stylesheet).
+ */
+const PIXEL: Record<string, { fill: string; dark?: boolean }> = {
+  X: { fill: "#1c2340", dark: true },
+  N: { fill: "#2f9e5b", dark: true },
+  R: { fill: "#e0483e" },
+  Y: { fill: "#ffd23f" },
+  W: { fill: "#ffffff" },
+  G: { fill: "#c9d3e6" },
+};
+function sprite(rows: string[], x: number, y: number, size: number): string {
+  let out = "";
+  rows.forEach((row, r) => {
+    [...row].forEach((ch, c) => {
+      const p = PIXEL[ch];
+      if (!p) return;
+      out += `<rect class="${p.dark ? "px d" : "px"}" style="fill:${p.fill}" shape-rendering="crispEdges" x="${
+        x + c * size
+      }" y="${y + r * size}" width="${size}" height="${size}"/>`;
+    });
+  });
+  return out;
+}
+const HEART = [".XX.XX.", "XRRXRRX", "XRRRRRX", "XRRRRRX", ".XRRRX.", "..XRX..", "...X..."];
+const COIN = ["..XXXX..", ".XYYYYX.", "XYYWYYYX", "XYYWYYYX", "XYYWYYYX", "XYYWYYYX", ".XYYYYX.", "..XXXX.."];
+const INVADER = [
+  "..N.....N..",
+  "...N...N...",
+  "..NNNNNNN..",
+  ".NN.NNN.NN.",
+  "NNNNNNNNNNN",
+  "N.NNNNNNN.N",
+  "N.N.....N.N",
+  "...NN.NN...",
+];
+const GAMEPAD = [
+  ".XXXXXXXXXXXXX.",
+  "XGGGGGGGGGGGGGX",
+  "XGGXGGGGGGGRGGX",
+  "XGXXXGGGGGRGRGX",
+  "XGGXGGGGGGGRGGX",
+  "XGGGGXXXXXGGGGX",
+  "XGGGX.....XGGGX",
+  ".XXX.......XXX.",
+];
+
 const DRAWINGS: Record<string, Drawing> = {
   // Papper — a paper plane with its flight trail.
   "": {
@@ -180,6 +234,55 @@ const DRAWINGS: Record<string, Drawing> = {
       <path class="l" d="M22.5 30h.1M29.5 30h.1M22.5 33.5c2 2.4 5 2.4 7 0"/>
       <path class="l c" style="fill:#ff9db5" d="M62 54c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>
       <path class="l" d="M58 9v16a5 5 0 0 0 10 0V11a3.2 3.2 0 0 0-6.4 0v13"/>`,
+  },
+  // Sport — a cup and a medal on the right; a football and a stopwatch on
+  // the left.
+  sport: {
+    pop: "#ffd23f",
+    wide: true,
+    svg: `<path class="l" d="M32 14h-7c0 9 3 14 9 15M60 14h7c0 9-3 14-9 15"/>
+      <path class="l c" style="fill:#ffd23f" d="M32 10h28v12a14 14 0 0 1-28 0Z"/>
+      <path class="c" style="fill:#ffffff" d="M46 15 47.5 18.9 51.7 19.1 48.5 21.8 49.5 25.9 46 23.6 42.5 25.9 43.5 21.8 40.3 19.1 44.5 18.9Z"/>
+      <path class="l" d="M46 36v9"/>
+      <path class="l c" style="fill:#e8432e" d="M36 55h20v-3a5 5 0 0 0-5-5H41a5 5 0 0 0-5 5Z"/>
+      <path class="l c" style="fill:#e8432e" d="M8 26h12l-3 11h-6Z"/>
+      <circle class="l c" style="fill:#ffd23f" cx="14" cy="44" r="8"/>
+      <path class="l c" style="fill:#ffd23f" d="M77 6l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8Z"/>`,
+    left: `<circle class="l w" cx="28" cy="34" r="16"/>
+      <path class="l c" style="fill:#10213a" d="M28 28 33.7 32.1 31.5 38.9H24.5L22.3 32.1Z"/>
+      <path class="l" d="M28 28V18M33.7 32.1l9.5-3M31.5 38.9l5.9 8M24.5 38.9l-5.9 8M22.3 32.1l-9.5-3"/>
+      <circle class="l w" cx="68" cy="32" r="12"/>
+      <path class="l" d="M68 20v-5M64 14h8M77 23l3-3M68 32v-7M68 32l5 3"/>`,
+  },
+  // TV-spel — a gamepad, a heart and a coin on the right; an invader and two
+  // coins on the left. All squares; see sprite().
+  arcade: {
+    pop: "#ffd23f",
+    wide: true,
+    svg: sprite(GAMEPAD, 20, 30, 4) + sprite(HEART, 4, 4, 3) + sprite(COIN, 60, 2, 3),
+    left: sprite(INVADER, 4, 24, 4) + sprite(COIN, 58, 8, 3) + sprite(COIN, 60, 36, 3),
+  },
+  // Robot — a robot's head and two sparks on the right; a ringed planet and a
+  // rocket on the left.
+  robot: {
+    pop: "#2de2c8",
+    wide: true,
+    svg: `<path class="l" d="M44 18v-7M26 28h-4v10h4M62 28h4v10h-4"/>
+      <circle class="l c" style="fill:#ff6ad5" cx="44" cy="8" r="3"/>
+      <rect class="l c" style="fill:#1a2942" x="26" y="18" width="36" height="30" rx="7"/>
+      <circle class="l c" style="fill:#2de2c8" cx="37" cy="30" r="4.5"/>
+      <circle class="l c" style="fill:#2de2c8" cx="51" cy="30" r="4.5"/>
+      <path class="l" d="M36 40h16M40 38v4M44 38v4M48 38v4"/>
+      <path class="l" d="M36 48v5h16v-5M22 61c2-5 7-8 14-8h16c7 0 12 3 14 8"/>
+      <path class="l c" style="fill:#2de2c8" d="M76 10l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8Z"/>
+      <path class="l c" style="fill:#b06cff" d="M12 18l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
+    left: `<circle class="l c" style="fill:#b06cff" cx="30" cy="34" r="12"/>
+      <ellipse class="l" cx="30" cy="34" rx="22" ry="6" transform="rotate(-18 30 34)"/>
+      <path class="l c" style="fill:#ffb347" d="M63 42c.7 4 1.7 6.5 3 9 1.3-2.5 2.3-5 3-9Z"/>
+      <path class="l" d="M60 34l-5 8 6-2M72 34l5 8-6-2"/>
+      <path class="l c" style="fill:#e9f7ff" d="M66 12c6 6 8 17 6 28H60c-2-11 0-22 6-28Z"/>
+      <circle class="l c" style="fill:#2de2c8" cx="66" cy="26" r="3"/>
+      <path class="l c" style="fill:#2de2c8" d="M12 8l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
   },
   playful: {
     pop: "#f2c866",

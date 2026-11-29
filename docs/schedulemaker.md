@@ -166,6 +166,25 @@ on the ink-saving sheet. Seen in the editor on A4 landscape, in colour and
 ink-saving, with nothing overflowing; not seen on portrait, in a PDF or on
 paper. The Plus page counts the free styles now instead of saying "åtta".
 
+Three more Plus styles followed, asked for by name, each for a child with one
+great interest. **Sport** is a scoreboard: navy and red, the heading and the
+days in tall condensed capitals (Bebas Neue), each day white on a navy tab, a
+cup, a medal, a football and a stopwatch. **TV-spel** is an old console:
+square boxes with a line set into them, a thick rule, heading and days in a
+face made of pixels (Pixelify Sans) — the subjects stay in the ordinary face,
+because a word made of squares is slower to read — and drawings made of
+squares too, built from rows of letters by `sprite()` in
+`ThemeIllustration.tsx`. Those have no outline, so each colour is marked dark
+or not, and on the ink-saving sheet the dark squares are black and the rest
+paper. **Robot** is a second dark paper beside Skymning's, with a squared face
+(Oxanium), a turquoise that lights the heading and a rule running from
+turquoise to violet. All three fonts load without preload. One thing learnt:
+the build's CSS step drops `border-image: none` as if it said nothing, which
+left Robot's coloured rule on the ink-saving sheet; it is overridden with a
+black gradient instead. Seen in the editor on A4 landscape in colour and
+ink-saving, and at phone width, where the seventeen style dots wrap onto two
+rows. Not seen on portrait, in a PDF or on paper.
+
 Two settings are deliberately *not* styles, because they are not matters of
 taste:
 

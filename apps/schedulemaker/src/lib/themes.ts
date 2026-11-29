@@ -66,6 +66,30 @@ export const THEMES: Theme[] = [
     note: "Tejpade dagar, rubriken på en lapp och klistermärken i hörnen.",
     plus: true,
   },
+  // Three the owner asked for by name, each for a child with one great
+  // interest. Their swatches are two or four colours for the same reason
+  // Regnbåge's is: a seventeenth plain dot would be one more blue or red.
+  {
+    id: "sport",
+    name: "Sport",
+    dot: "linear-gradient(135deg, #10213a 50%, #e8432e 50%)",
+    note: "Marinblått och rött som en resultattavla, med pokal och fotboll.",
+    plus: true,
+  },
+  {
+    id: "arcade",
+    name: "TV-spel",
+    dot: "conic-gradient(#e0483e 0 25%, #ffd23f 0 50%, #38b764 0 75%, #3b82f6 0)",
+    note: "Pixlar som i ett gammalt tv-spel, med handkontroll, mynt och hjärtan.",
+    plus: true,
+  },
+  {
+    id: "robot",
+    name: "Robot",
+    dot: "radial-gradient(circle, #2de2c8 0 36%, #0c1222 40%)",
+    note: "Mörkt och futuristiskt med lysande turkos – och en robot i hörnet.",
+    plus: true,
+  },
 ];
 
 /** The styles anyone may use. */
