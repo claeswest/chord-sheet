@@ -976,8 +976,12 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   background: var(--rule) !important; border: 0;
   --subject-size: 11px;
 }
+/* As heavy as a lesson's subject. It was a step lighter, 600 to their 700, as
+   one more way of being different — and half a step of weight reads as a
+   slip, not as a decision: the owner asked whether it was meant. The band and
+   the spacing say "break"; the weight has no need to. */
 .lesson.pause .subject {
-  font-family: var(--font-body); font-weight: 600;
+  font-family: var(--font-body); font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.13em; color: var(--ink);
 }
 .lesson.pause .time, .lesson.pause .where { color: var(--ink); opacity: 0.6; }
