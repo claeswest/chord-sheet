@@ -25,7 +25,22 @@
 // The markup is static and written here, never built from input, which is why
 // it is set as HTML rather than spelled out as JSX.
 
-const DRAWINGS: Record<string, { svg: string; pop: string }> = {
+/**
+ * A style's drawing. Most are one, 64 by 64, in the header's right corner.
+ *
+ * Regnbåge is the exception the others were waiting for: its drawings are
+ * the point of it, so it has a wider one in that corner and a second in the
+ * left — `wide` and `left`, both on an 88 by 64 grid.
+ *
+ * Its colours are its own and not the style's, so they are written on the
+ * shapes: `c` is a shape filled with a colour of its own, `b` a band of the
+ * rainbow, and `k` a line that is only drawn on the ink-saving sheet, where
+ * the bands are gone and something has to say there were four of them. The
+ * stylesheet knows all three by those names.
+ */
+type Drawing = { svg: string; pop: string; wide?: boolean; left?: string };
+
+const DRAWINGS: Record<string, Drawing> = {
   // Papper — a paper plane with its flight trail.
   "": {
     pop: "#ffffff",
@@ -118,6 +133,27 @@ const DRAWINGS: Record<string, { svg: string; pop: string }> = {
       <path class="l" d="M38 14 50 26"/>
       <path class="l" d="M30 60h24"/>`,
   },
+  // Regnbåge — a rainbow between two clouds on the right; a sun, a star and
+  // a heart on the left.
+  rainbow: {
+    pop: "#ffd76a",
+    wide: true,
+    svg: `<path class="b" style="stroke:#ff9db5" d="M11 56A33 33 0 0 1 77 56"/>
+      <path class="b" style="stroke:#ffd76a" d="M17 56A27 27 0 0 1 71 56"/>
+      <path class="b" style="stroke:#a8e0a0" d="M23 56A21 21 0 0 1 65 56"/>
+      <path class="b" style="stroke:#93cbff" d="M29 56A15 15 0 0 1 59 56"/>
+      <path class="l" d="M8 56A36 36 0 0 1 80 56M32 56A12 12 0 0 1 56 56"/>
+      <path class="l k" d="M14 56A30 30 0 0 1 74 56M20 56A24 24 0 0 1 68 56M26 56A18 18 0 0 1 62 56"/>
+      <path class="l w" d="M6 62a4.5 4.5 0 0 1-.5-8.9 6.5 6.5 0 0 1 12.3-2.2 5.2 5.2 0 0 1 6.2 5 3.2 3.2 0 0 1-1 6.1Z"/>
+      <path class="l w" d="M66 62a4.5 4.5 0 0 1-.5-8.9 6.5 6.5 0 0 1 12.3-2.2 5.2 5.2 0 0 1 6.2 5 3.2 3.2 0 0 1-1 6.1Z"/>
+      <path class="l c" style="fill:#c9b3ff" d="M72 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+      <path class="l c" style="fill:#ff9db5" d="M15 17c-5-3.6-7.3-6.4-5.5-9.3 1.4-2.2 4.4-1.8 5.5.5 1.1-2.3 4.1-2.7 5.5-.5 1.8 2.9-.5 5.7-5.5 9.3Z"/>`,
+    left: `<path class="l" d="M30 11v5M30 52v5M7 34h5M48 34h5M13.7 17.7l3.6 3.6M42.7 46.7l3.6 3.6M46.3 17.7l-3.6 3.6M17.3 46.7l-3.6 3.6"/>
+      <circle class="l c" style="fill:#ffd76a" cx="30" cy="34" r="13"/>
+      <path class="l" d="M25 31h.1M35 31h.1M24 38c3.5 4.5 8.5 4.5 12 0"/>
+      <path class="l c" style="fill:#ffe58a" d="M68 7 70.2 12.9 76.6 13.2 71.6 17.2 73.3 23.3 68 19.8 62.7 23.3 64.4 17.2 59.4 13.2 65.8 12.9Z"/>
+      <path class="l c" style="fill:#ff9db5" d="M72 57c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>`,
+  },
   playful: {
     pop: "#f2c866",
     svg: `<path class="l" d="M32 5v6m0 42v6M5 32h6m42 0h6M13 13l5 5m28 28 5 5m0-38-5 5M18 46l-5 5"/>
@@ -131,14 +167,28 @@ export default function ThemeIllustration({ theme }: { theme: string }) {
   // A style added later without a drawing gets none, rather than another
   // style's — a paper plane on a meadow is a mistake, not a default.
   if (!drawing) return null;
+  const box = drawing.wide ? "0 0 88 64" : "0 0 64 64";
+  const pop = { ["--pop" as string]: drawing.pop };
   return (
-    <svg
-      className="sheet-illo"
-      viewBox="0 0 64 64"
-      aria-hidden
-      focusable="false"
-      style={{ ["--pop" as string]: drawing.pop }}
-      dangerouslySetInnerHTML={{ __html: drawing.svg }}
-    />
+    <>
+      <svg
+        className={drawing.wide ? "sheet-illo wide" : "sheet-illo"}
+        viewBox={box}
+        aria-hidden
+        focusable="false"
+        style={pop}
+        dangerouslySetInnerHTML={{ __html: drawing.svg }}
+      />
+      {drawing.left && (
+        <svg
+          className="sheet-illo wide left"
+          viewBox={box}
+          aria-hidden
+          focusable="false"
+          style={pop}
+          dangerouslySetInnerHTML={{ __html: drawing.left }}
+        />
+      )}
+    </>
   );
 }

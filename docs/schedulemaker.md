@@ -134,6 +134,26 @@ handful of CSS custom properties — paper, ink, muted, rule, accent, accent-sof
 and a display face — and nothing else. It cannot reach the parts that could
 break, which is why there can be a row of them.
 
+**Regnbåge** (29 Nov 2026) is the one exception, and a deliberate one. The
+owner brought a handful of timetables sold as printables — hand-drawn, a
+colour per day, a banner, doodles in the corners — and asked whether something
+of that could be made. It is a ninth free style that adds three things on top
+of its variables, all in `globals.css` under `[data-theme="rainbow"]`: each
+day's name on a tab of its own colour (seven, for a week with a Saturday), the
+heading on a ribbon, and two drawings instead of one, 33 mm wide, in both
+corners of the header (`wide` and `left` in `ThemeIllustration.tsx`). The
+lessons keep their subjects' colours; only the tabs are coloured by day. It
+still touches nothing below the day names, so the fitting is as for any
+style. The ribbon is held between the two drawings and takes a second line
+for a long heading. Ink-saving undoes all of it: tabs without fills, the
+ribbon as a box, the drawings as outlines. The front page's style buttons
+went from four across to three, since nine no longer divide by four. It is
+free; `plus: true` on its line in `lib/themes.ts` would make it a Plus style.
+Seen on the sample, in the editor on portrait with six days and a long
+heading, and ink-saving. Not seen in a PDF or on paper, and the ribbon's
+notched tails need `clip-path`, which the in-browser PDF fallback may draw as
+square ends.
+
 Two settings are deliberately *not* styles, because they are not matters of
 taste:
 

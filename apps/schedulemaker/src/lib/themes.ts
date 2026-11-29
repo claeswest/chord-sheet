@@ -40,6 +40,16 @@ export const THEMES: Theme[] = [
   { id: "schoolbook", name: "Skolbok", dot: "#245e85", note: "Ljusblått med extra tydliga ämnesrubriker." },
   { id: "classic", name: "Klassisk", dot: "#79502e", note: "Elfenbensvitt och klassiska rubriker, lite som en gammal bok." },
   { id: "playful", name: "Lekfull", dot: "#f2c14e", note: "Solgult med handskriven rubrik – glatt och busigt." },
+  // The one style that is more than colours and a typeface: each day's name
+  // on a tab of its own colour, the heading on a ribbon, and drawings on both
+  // sides of it. Its swatch is all of its colours, because no one of them is
+  // the style — and a ninth plain dot would have been one more blue or pink.
+  {
+    id: "rainbow",
+    name: "Regnbåge",
+    dot: "conic-gradient(from 200deg, #ff9db5, #ffd76a, #a8e0a0, #93cbff, #c9b3ff, #ff9db5)",
+    note: "En färg för varje dag, rubriken på en banderoll och små teckningar runt om.",
+  },
   // The Plus styles. Three colours the eight above do not have — a teal, a
   // violet and a grey — so that they read as more to choose from, not as
   // variations on what is already free.

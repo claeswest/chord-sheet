@@ -84,6 +84,59 @@
   --accent: #d9531f; --accent-soft: #ececea;
   --font-display: var(--font-grotesque);
 }
+/* Regnbåge. The one style that reaches past the variables: each day's name
+ * on a tab of its own colour, the heading on a ribbon, and drawings on both
+ * sides of the header (ThemeIllustration). The lessons keep the colours of
+ * their subjects, as in every style — the tabs colour the days, and a box
+ * coloured by its day would have lost "the pink one is maths".
+ * Everything here is undone for the ink-saving sheet further down. */
+[data-theme="rainbow"] {
+  --paper: #fffefb; --ink: #2d2540; --muted: #716a86; --rule: #ebe6f3;
+  --accent: #7a55d8; --accent-soft: #f1ebff;
+  --font-display: var(--font-rounded);
+  --radius: 12px;
+}
+/* The tabs stand on the rule under them, so the row gives up its own space
+   beneath the names. Seven colours, for a week that has a Saturday in it. */
+[data-theme="rainbow"] .thead { padding-bottom: 0; }
+[data-theme="rainbow"] .dayname {
+  margin: 0 1.2mm; padding: 1.3mm 0 1.1mm; border-radius: 9px 9px 0 0;
+  background: #ffe58a;
+}
+[data-theme="rainbow"] .dayname:nth-child(7n + 3) { background: #ffcba6; }
+[data-theme="rainbow"] .dayname:nth-child(7n + 4) { background: #c2ebb5; }
+[data-theme="rainbow"] .dayname:nth-child(7n + 5) { background: #b9defc; }
+[data-theme="rainbow"] .dayname:nth-child(7n + 6) { background: #dccbff; }
+[data-theme="rainbow"] .dayname:nth-child(7n + 7) { background: #ffc2d4; }
+[data-theme="rainbow"] .dayname:nth-child(7n + 8) { background: #b8ece4; }
+/* The ribbon. Its two tails are boxes behind the band with a notch cut out of
+   each; the header is made a layer of its own so that "behind the band" does
+   not come out as "behind the paper". A renderer that cannot cut the notch
+   draws square tails, which is still a ribbon. */
+[data-theme="rainbow"] .sheet-head { position: relative; z-index: 0; }
+[data-theme="rainbow"] .sheet h1.banner {
+  display: inline-block; position: relative;
+  font-family: var(--font-caveat), cursive;
+  font-size: 32px; letter-spacing: 0.03em; line-height: 1.2;
+  padding: 0.6mm 9mm 1mm; margin: 0 0 9px;
+  background: #e6dbff; border-radius: 2px;
+  /* Between the two drawings, never across them: each is 33mm in from its
+     edge, and a tail reaches 5mm past the band. On portrait a long heading
+     ran its ribbon over the sun and under the rainbow; held to this it takes
+     a second line instead. */
+  max-width: calc(100% - 80mm);
+}
+[data-theme="rainbow"] .sheet h1.banner::before,
+[data-theme="rainbow"] .sheet h1.banner::after {
+  content: ""; position: absolute; z-index: -1;
+  top: 1.8mm; bottom: -1.8mm; width: 8mm; background: #cbb9f5;
+}
+[data-theme="rainbow"] .sheet h1.banner::before {
+  left: -5mm; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 32% 50%);
+}
+[data-theme="rainbow"] .sheet h1.banner::after {
+  right: -5mm; clip-path: polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%);
+}
 [data-theme="playful"] .sheet h1.banner {
   font-family: var(--font-caveat), cursive;
   font-size: 32px; letter-spacing: 0.03em;
@@ -156,6 +209,20 @@ body {
 /* Ink-saving: a black outline, not a softened grey one — a thin grey line is
    what a mono laser dithers into a ragged one. Fills become paper rather than
    nothing, so a shape in front still hides what is behind it. */
+/* Regnbåge's two: wider than the rest, and one of them in the left corner.
+   Larger than the 16mm above on purpose — in that style the drawings are
+   what was asked for, not a mark in a corner. */
+.sheet-illo.wide { width: 33mm; height: 24mm; top: 8mm; }
+.sheet-illo.left { right: auto; left: 14mm; }
+/* A band of the rainbow: a thick line in a colour of its own, square-ended so
+   that the bands end level under the clouds. */
+.sheet-illo .b { fill: none; stroke-width: 6; stroke-linecap: butt; }
+/* Lines that only the ink-saving sheet draws. */
+.sheet-illo .k { display: none; }
+[data-ink="save"] .sheet-illo .k { display: inline; }
+[data-ink="save"] .sheet-illo .b { display: none; }
+/* !important, because these colours are written on the shapes themselves. */
+[data-ink="save"] .sheet-illo .c { fill: var(--paper) !important; }
 [data-ink="save"] .sheet-illo .l { stroke: #000000; }
 [data-ink="save"] .sheet-illo .f,
 [data-ink="save"] .sheet-illo .p,
@@ -874,6 +941,13 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    one, "LUNCH" floated on the grid with the rules running through it. */
 [data-ink="save"] .lesson.pause { background: var(--paper) !important; border: 1px dashed #7a7a7a; }
 [data-ink="save"] .week-label { color: #000; }
+/* Regnbåge without its colours: the tabs lose their fills and the ribbon
+   becomes a box drawn round the heading. Its typeface and its drawings, as
+   outlines, are what is left of it — the same as for every other style. */
+[data-ink="save"][data-theme="rainbow"] .dayname { background: none; }
+[data-ink="save"][data-theme="rainbow"] .sheet h1.banner { background: none; border: 1.5px solid #000; }
+[data-ink="save"][data-theme="rainbow"] .sheet h1.banner::before,
+[data-ink="save"][data-theme="rainbow"] .sheet h1.banner::after { display: none; }
 /* The colour dots down a merged box are ink too, and there is nothing left for
    them to key against once the fills are gone. */
 [data-ink="save"] .lesson .dot { display: none; }
@@ -1296,7 +1370,9 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .hero-copy .fineprint { margin-top: 18px; max-width: 54ch; font-size: 12px; line-height: 1.65; }
 .preview-label { margin: 0 0 12px; color: #625d71; font-size: 12px; font-weight: 600; }
 .style-panel { margin-top: 20px; padding: 22px; background: #fff; border: 1px solid #e3e0ec; border-radius: 16px; }
-.style-panel .styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* Three across: there are nine styles to choose from, and four across left
+   the ninth alone on a row. */
+.style-panel .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .style-panel .style { border-radius: 8px; padding: 9px 6px; justify-content: center; font-size: 12px; gap: 5px; }
 /* The three switches, one under the other. */
 .style-panel .inkrow { display: grid; justify-content: start; gap: 12px; border-top: 1px solid #eeeaf3; padding-top: 16px; margin-top: 16px; }
