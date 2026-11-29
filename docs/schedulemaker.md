@@ -307,9 +307,14 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   Now it asks in both cases, and says which. Changed 22 Nov 2026; the editor's
   half was tried with a simulated sign-in; the question in Mina scheman was
   confirmed by the owner on the live site the same day.
-- **Mina scheman** (`/scheman`): open, copy, delete, sign out, and delete the
-  account. Deleting the account is one row; the database removes the rest
+- **Mina scheman** (`/scheman`): open, copy, delete, and delete the account.
+  Deleting the account is one row; the database removes the rest
   (`onDelete: Cascade`).
+- **Signing out** is in the header on every page, with the address of whoever
+  is signed in (29 Nov 2026). It was on Mina scheman alone, so from the editor
+  one had to go somewhere else first to find it. The header is a client
+  component, so the button calls `signOutAction` in `src/app/actions.ts`. On a
+  phone the header drops the address and Mina scheman shows it instead.
 - **Limits** live in `src/lib/plans.ts`, as in the other apps. There is one
   plan, and its 200-schedule ceiling is a guard, not a paywall.
 - **The activity log** records that something happened and how big it was

@@ -665,6 +665,35 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   font-size: 14px; font-weight: 600; color: #45454f; text-decoration: none; border-radius: 10px;
 }
 .site-nav a:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
+/* "Logga ut" is a button, because it does something, dressed as the links it
+   stands among. The address before it is not a link and does not look like
+   one: smaller, greyer, and cut short before it pushes the row onto two. */
+.site-nav form { display: contents; }
+.site-nav button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  font-size: 14px; font-weight: 600; color: #45454f;
+  border: 0; border-radius: 10px; background: none;
+}
+.site-nav button:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
+.site-who {
+  max-width: 17em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-left: 12px; font-size: 13px; color: #6b6b76;
+}
+/* On a phone the row holds the links and nothing else. Whose account it is
+   stands on "Mina scheman", one press away. */
+@media (max-width: 700px) { .site-who { display: none; } }
+/* Signed in with a schedule open, a phone's row holds three things: the
+   schedule, "Mina scheman" and "Logga ut". At full size the last one dropped
+   onto a row of its own. The name gives way first; it is the one of the three
+   that can be cut and still be recognised. */
+@media (max-width: 480px) {
+  .site-nav { margin-right: -8px; }
+  .site-nav a, .site-nav button { padding: 0 8px; }
+  /* .site-header in front, because the rules these two adjust come further
+     down the file and would otherwise win. */
+  .site-header .site-nav a.site-open { padding: 0 11px; margin-right: 2px; }
+  .site-header .site-open-name { max-width: 6.5em; }
+}
 /* The open schedule, by name. Outlined, because it is the one link in the row
    that is about the reader's own thing rather than a place on the site — and
    it took over from a strip across the page, so it should not be missable.
@@ -786,8 +815,10 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 .saved-page { max-width: 760px; }
 .saved-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .saved-head h1 { margin: 0; }
-.saved-who { display: flex; align-items: center; gap: 6px; }
-.saved-who .quiet { margin-left: 0; }
+/* Whose account this is. The header says it where there is room; this is for
+   the phone, where the header leaves it out. */
+.saved-who { display: none; }
+@media (max-width: 700px) { .saved-who { display: inline; } }
 .saved-page h1 { font-family: var(--font-display); font-size: 26px; margin: 26px 0 16px; letter-spacing: -0.01em; }
 .saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .saved-item {

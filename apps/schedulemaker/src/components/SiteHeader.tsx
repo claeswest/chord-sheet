@@ -23,6 +23,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoMark, SITE_NAME } from "@/components/Logo";
+import { signOutAction } from "@/app/actions";
 
 /**
  * Who is signed in, as a page knows it. The plan is for drawing — which doors
@@ -99,6 +100,20 @@ export default function SiteHeader({
         {current === "editor" && <Link href="/">Nytt schema</Link>}
         {account?.enabled && account.email && current !== "saved" && (
           <Link href="/scheman">Mina scheman</Link>
+        )}
+        {/* Who is signed in, and the way out, on every page. They were on
+            "Mina scheman" alone, so signing out from the editor meant going
+            somewhere else first to find the button (the owner, 29 Nov 2026).
+            The address gives way on a phone; the button does not. */}
+        {account?.enabled && account.email && (
+          <>
+            <span className="site-who" title={account.email}>
+              {account.email}
+            </span>
+            <form action={signOutAction}>
+              <button type="submit">Logga ut</button>
+            </form>
+          </>
         )}
         {account?.enabled && !account.email && current !== "other" && (
           <Link href="/login" className="site-login">

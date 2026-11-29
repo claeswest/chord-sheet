@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { accountsEnabled, currentAccount, signOut } from "@/lib/auth";
+import { accountsEnabled, currentAccount } from "@/lib/auth";
 import { PLANS } from "@/lib/plans";
 import SiteHeader from "@/components/SiteHeader";
 import SavedSchedules from "@/components/SavedSchedules";
 
-// "Mina scheman" — everything the signed-in person has saved, and the way out:
-// signing out, and deleting the account with all of it.
+// "Mina scheman" — everything the signed-in person has saved, and the way to
+// delete the account with all of it. Signing out was here too, with the
+// address; both are in the header now, on every page (SiteHeader).
 
 export const metadata = {
   title: "Mina scheman – Fixa schemat",
@@ -27,19 +28,8 @@ export default async function MySchedulesPage() {
       <SiteHeader current="saved" />
       <header className="saved-head">
         <h1>Mina scheman</h1>
-        <div className="saved-who">
-          <span className="hint">{user.email}</span>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/" });
-            }}
-          >
-            <button type="submit" className="quiet">
-              Logga ut
-            </button>
-          </form>
-        </div>
+        {/* On a phone the header has no room for the address; here it has. */}
+        <span className="saved-who hint">{user.email}</span>
       </header>
 
       <SavedSchedules />
