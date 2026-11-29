@@ -119,6 +119,13 @@ sheet — one component, because two would drift.
   it. Not seen in a server-made PDF or on paper.
 - Lunch is a landmark, not a lesson: a grey band in letterspaced capitals.
   Ten subjects get a small stroked icon (`SubjectIcon.tsx`), drawn for 3.5 mm.
+  Redrawn on 29 Nov 2026, when the owner asked for them to be more charming
+  and more professional: each main shape has a faint wash of the line's own
+  colour (off on the ink-saving sheet), and each has one small thing going on
+  — steam over the pot, bubbles over the flask, the line the pencil has just
+  drawn, a second speech bubble, a foot under the globe, four maths signs
+  where there were two. Looked at from 128 px down to 12, on light and dark,
+  and on the sample in all eight styles. Slöjd and Teknik still have none.
 
 ### Styles and settings
 

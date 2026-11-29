@@ -999,6 +999,11 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   stroke-linecap: round; stroke-linejoin: round;
   align-self: center; opacity: 0.8;
 }
+/* The symbols have a faint wash of their own colour (SubjectIcon.tsx). Not on
+   the ink-saving sheet: that one is black lines on white, and a grey patch
+   in every box is what a mono laser turns into a ragged one. The dots that
+   are solid stay — they are the drawing, not a tint of it. */
+[data-ink="save"] .subject-icon [fill-opacity] { fill: none; }
 /* A break in a short box is compact first: it has less room, and giving it a
    shape of its own was never meant to cost it a line. */
 .lesson.pause.compact { --subject-size: 9.5px; }
