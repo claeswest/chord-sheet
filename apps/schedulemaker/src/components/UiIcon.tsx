@@ -35,6 +35,16 @@ export function DiceIcon() {
   );
 }
 
+/** A circled "i": something worth knowing, not something wrong. */
+export function InfoIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.7h.01" />
+    </svg>
+  );
+}
+
 /** An arrow coming round to where it started. */
 export function RestartIcon() {
   return (

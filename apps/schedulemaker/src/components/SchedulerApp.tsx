@@ -20,7 +20,16 @@ import LessonEditor from "@/components/LessonEditor";
 import PrintFit from "@/components/PrintFit";
 import Check from "@/components/Check";
 import Stepper from "@/components/Stepper";
-import { DiceIcon, LockIcon, PdfIcon, PrintIcon, RestartIcon, SaveIcon, ShareIcon } from "@/components/UiIcon";
+import {
+  DiceIcon,
+  InfoIcon,
+  LockIcon,
+  PdfIcon,
+  PrintIcon,
+  RestartIcon,
+  SaveIcon,
+  ShareIcon,
+} from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -965,7 +974,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
               pressing the button before choosing what it prints. Back is on
               the left and onwards on the right, the direction the steps run,
               and onwards is in the same place on steps two and three. */}
-          <div className="toolbar no-print">
+          {/* On the last step the settings and the actions are one panel: how
+              the sheet looks, a hairline, and what to do with it. They were a
+              white panel with a row of loose buttons and grey text on the
+              page's own grey under it, which the owner found less than
+              professional (29 Nov 2026). */}
+          <div className={editing ? "toolbar no-print" : "toolbar is-final no-print"}>
             {!editing && (
               <div className="settings">
                 <div className="setgroup" role="group" aria-label="Stil">
@@ -1077,20 +1091,21 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                 </>
               ) : (
                 <>
-                  {/* Quiet, and gone on a phone: the stepper above already
-                      goes back, and this row had six buttons of the same
-                      weight. Now there is one that matters most (Skriv ut),
-                      two beside it, and the rest step back. */}
-                  <button className="quiet back" onClick={() => setMode("edit")}>
+                  {/* A button like the others, at the far end from them, and
+                      gone on a phone, where the stepper above already goes
+                      back. It was a grey word with an arrow, which beside
+                      three real buttons looked like a label that had lost its
+                      field. */}
+                  <button className="back" onClick={() => setMode("edit")}>
                     ← Redigera
                   </button>
-                  {/* Between the two buttons it is about, rather than a line of
-                      its own under them: the same words, one row less. On a
-                      narrow screen there is no room between them, and it wraps
-                      to its own line below (see .actions-hint). */}
+                  {/* Beside the back button and read from the left, like the
+                      row it is in. It used to be centred in whatever was left
+                      between the buttons, where it broke into a line and a
+                      half with "PDF." alone on the second. Short enough now to
+                      stay on one. */}
                   <p className="hint actions-hint">
-                    Snyggt! Kolla tiderna en sista gång, sen är det bara att trycka på{" "}
-                    <strong>Skriv ut</strong> – eller skapa en PDF.
+                    Snyggt! Kolla tiderna en sista gång innan du skriver ut.
                   </p>
                   {/* The three things to do with a finished sheet. Sharing is
                       only here, on step three: a link made halfway through
@@ -1129,9 +1144,15 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           </div>
 
           {!editing && fit < 0.995 && (
-            <p className="hint no-print" style={{ marginTop: -8 }}>
-              Schemat är lite för långt för en sida, så det krymps till {Math.round(fit * 100)} % när
-              du skriver ut – då får allt plats på ett ark.{" "}
+            // A note with a mark in front of it, not a grey sentence adrift
+            // under the buttons: it is the one thing on this step that says
+            // the paper will differ from the screen.
+            <p className="fit-note no-print">
+              <InfoIcon />
+              <span>
+              Schemat är lite för långt för en sida, så det krymps till{" "}
+              <strong>{Math.round(fit * 100)} %</strong> när du skriver ut. Då får allt plats på ett
+              ark.{" "}
               {/* Below three quarters the type is getting genuinely small — a
                   two-week schedule lands around 66% on A4. A3 is the same
                   document on bigger paper and measured 93% for that case, so
@@ -1150,6 +1171,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                   </button>
                 </>
               )}
+              </span>
             </p>
           )}
 

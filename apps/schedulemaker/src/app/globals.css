@@ -1309,7 +1309,26 @@ button.stepper-item:focus-visible { outline: 2px solid #3b5bdb; outline-offset: 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 /* The ways out of a step, kept together at the right-hand end. */
 .actions-buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-left: auto; }
-.actions .quiet.back { margin-left: 0; padding-left: 4px; }
+/* The last step: settings and actions as one white panel with a hairline
+   between them. The settings' own box is taken off inside it. */
+.toolbar.is-final {
+  background: #fff; border: 1px solid #e6e6ec; border-radius: 14px;
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04);
+}
+.toolbar.is-final > * + * { margin-top: 0; }
+.toolbar.is-final .settings { border: 0; border-radius: 0; background: none; padding: 10px 6px; }
+.toolbar.is-final .actions { border-top: 1px solid #ececf2; padding: 10px 14px; }
+.toolbar.is-final .actions-hint { text-align: left; padding-left: 4px; }
+/* What the paper will do that the screen does not show. */
+.fit-note {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin: -6px 0 18px; padding: 9px 14px;
+  font-size: 13px; line-height: 1.5; color: #45454f;
+  background: #eef1fb; border: 1px solid #dfe4f5; border-radius: 12px;
+}
+.fit-note svg { flex: 0 0 auto; margin-top: 1.5px; color: #4a5fd0; }
+.fit-note strong { color: #1a1a1a; font-weight: 650; }
+.fit-note .linky { margin-top: 0; }
 
 /* A phone. The step's main action used to sit at the top of a page whose
    point is further down: in step two the schedule began almost a full screen
@@ -1402,7 +1421,10 @@ button.with-icon { display: inline-flex; align-items: center; gap: 8px; }
 }
 /* Reserves its width so switching style doesn't shuffle the row along. */
 .setvalue { font-size: 13px; font-weight: 600; color: #45454f; min-width: 6.5em; }
-.swatches { display: flex; gap: 5px; }
+/* Wraps. Eleven dots just fitted a phone on one row; with Regnbåge, Retro and
+   Klippbok there are fourteen, and the row pushed the whole page 100px wider
+   than the screen. */
+.swatches { display: flex; flex-wrap: wrap; gap: 6px 5px; }
 
 /* "Slumpa färger": smaller than the buttons that take you somewhere, because
    it is a thing to play with rather than a step. In the settings row and
