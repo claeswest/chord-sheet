@@ -154,6 +154,33 @@ const DRAWINGS: Record<string, Drawing> = {
       <path class="l c" style="fill:#ffe58a" d="M68 7 70.2 12.9 76.6 13.2 71.6 17.2 73.3 23.3 68 19.8 62.7 23.3 64.4 17.2 59.4 13.2 65.8 12.9Z"/>
       <path class="l c" style="fill:#ff9db5" d="M72 57c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>`,
   },
+  // Retro — a sun coming up over two waves, the way a poster drew it.
+  retro: {
+    pop: "#f0b63f",
+    svg: `<path class="l p" d="M14 40a18 18 0 0 1 36 0Z"/>
+      <path class="l" d="M32 17v-6M17.2 22.4l-3.8-4.6M46.8 22.4l3.8-4.6M10.4 32.1l-5.7-2M53.6 32.1l5.7-2"/>
+      <path class="l" d="M6 47c4.3-3 8.7-3 13 0s8.7 3 13 0 8.7-3 13 0 8.7 3 13 0"/>
+      <path class="l" d="M6 55c4.3-3 8.7-3 13 0s8.7 3 13 0 8.7-3 13 0 8.7 3 13 0"/>`,
+  },
+  // Klippbok — things stuck to the page. A photograph under a strip of tape
+  // and a heart on the right; a star with a face, a heart and a paper clip on
+  // the left.
+  scrapbook: {
+    pop: "#ffd76a",
+    wide: true,
+    svg: `<g transform="rotate(7 48 35)">
+        <rect class="l w" x="28" y="13" width="40" height="46" rx="2"/>
+        <rect class="l c" style="fill:#bfe3f5" x="33" y="18" width="30" height="26"/>
+        <path class="l c" style="fill:#a8d9a0" d="M33 44l9-11 7 7 5-5 9 9Z"/>
+        <circle class="c" style="fill:#ffd76a" cx="55" cy="25" r="3.5"/>
+      </g>
+      <path class="l c" style="fill:#ffd9e2" d="M22 16l19-8 3 7-19 8Z"/>
+      <path class="l c" style="fill:#ff9db5" d="M14 56c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>`,
+    left: `<path class="l c" style="fill:#ffd76a" d="M26 15 30.4 25.9 42.2 26.8 33.1 34.3 36 45.8 26 39.5 16 45.8 18.9 34.3 9.8 26.8 21.6 25.9Z"/>
+      <path class="l" d="M22.5 30h.1M29.5 30h.1M22.5 33.5c2 2.4 5 2.4 7 0"/>
+      <path class="l c" style="fill:#ff9db5" d="M62 54c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>
+      <path class="l" d="M58 9v16a5 5 0 0 0 10 0V11a3.2 3.2 0 0 0-6.4 0v13"/>`,
+  },
   playful: {
     pop: "#f2c866",
     svg: `<path class="l" d="M32 5v6m0 42v6M5 32h6m42 0h6M13 13l5 5m28 28 5 5m0-38-5 5M18 46l-5 5"/>

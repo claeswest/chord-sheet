@@ -137,6 +137,70 @@
 [data-theme="rainbow"] .sheet h1.banner::after {
   right: -5mm; clip-path: polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%);
 }
+/* Retro, a Plus style. A style like the first eight, a handful of variables,
+ * with one face of its own for the heading: the fat slanted script of a
+ * seventies poster, in the orange. It has one weight, so the heading must not
+ * ask for bold and get a smeared imitation of it. */
+[data-theme="retro"] {
+  --paper: #fbf3e1; --ink: #3a2414; --muted: #7d6247; --rule: #ead9b8;
+  --accent: #d9641e; --accent-soft: #fbe4c0;
+  --font-display: var(--font-rounded);
+  --radius: 14px;
+}
+[data-theme="retro"] .sheet h1.banner {
+  font-family: var(--font-shrikhand), var(--font-rounded);
+  font-weight: 400; font-size: 31px; letter-spacing: 0.02em; color: var(--accent);
+}
+/* A heavier rule under the days, as a poster would have it. */
+[data-theme="retro"] .thead { border-bottom-width: 3px; }
+
+/* Klippbok, a Plus style, and like Regnbåge more than its variables: each
+ * day's name on a strip of tape, a little askew, the heading on a slip of
+ * paper held by one more strip, and things stuck in both corners of the
+ * header (ThemeIllustration). The lessons are left square-cornered, like
+ * pieces of paper, and keep their subjects' colours.
+ * Undone for the ink-saving sheet further down. */
+[data-theme="scrapbook"] {
+  --paper: #faf5ea; --ink: #2e2a26; --muted: #776f66; --rule: #e2d9c8;
+  --accent: #c2553b; --accent-soft: #f3e7d3;
+  --font-display: var(--font-rounded);
+  --radius: 4px;
+}
+/* Stitching, not a ruled line. */
+[data-theme="scrapbook"] .thead { border-bottom: 2px dashed var(--accent); padding-bottom: 2mm; }
+/* The tape. Torn at both ends: a notch cut into each short side. A renderer
+   that cannot cut it draws a plain strip. */
+[data-theme="scrapbook"] .dayname {
+  margin: 0 2mm; padding: 0.8mm 0 0.6mm;
+  font-family: var(--font-caveat), cursive; font-size: 21px; line-height: 1.1;
+  background: #f6d98b; transform: rotate(-1.2deg);
+  clip-path: polygon(0 0, 100% 0, 97.5% 25%, 100% 50%, 97.5% 75%, 100% 100%, 0 100%, 2.5% 75%, 0 50%, 2.5% 25%);
+}
+[data-theme="scrapbook"] .dayname:nth-child(2n + 3) { transform: rotate(1deg); }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 3) { background: #f3b7a6; }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 4) { background: #b9dcc0; }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 5) { background: #a9cfe6; }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 6) { background: #d5c1e6; }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 7) { background: #f0c1d2; }
+[data-theme="scrapbook"] .dayname:nth-child(7n + 8) { background: #bfe3dc; }
+/* The slip of paper, and the strip of tape that holds it. Held between the
+   two drawings, as Regnbåge's ribbon is. */
+[data-theme="scrapbook"] .sheet-head { position: relative; z-index: 0; }
+[data-theme="scrapbook"] .sheet h1.banner {
+  display: inline-block; position: relative;
+  font-family: var(--font-caveat), cursive;
+  font-size: 33px; letter-spacing: 0.02em; line-height: 1.15;
+  padding: 2.4mm 8mm 1mm; margin: 2.2mm 0 11px;
+  background: #ffffff; border: 1px solid #e6dcc8;
+  box-shadow: 0 1.5px 4px rgb(60 40 20 / 0.16);
+  transform: rotate(-1.4deg);
+  max-width: calc(100% - 80mm);
+}
+[data-theme="scrapbook"] .sheet h1.banner::before {
+  content: ""; position: absolute; left: 50%; top: -2.4mm;
+  width: 18mm; height: 4.6mm; margin-left: -9mm;
+  background: rgb(246 217 139 / 0.88); transform: rotate(2.5deg);
+}
 [data-theme="playful"] .sheet h1.banner {
   font-family: var(--font-caveat), cursive;
   font-size: 32px; letter-spacing: 0.03em;
@@ -945,6 +1009,12 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    becomes a box drawn round the heading. Its typeface and its drawings, as
    outlines, are what is left of it — the same as for every other style. */
 [data-ink="save"][data-theme="rainbow"] .dayname { background: none; }
+/* Retro's heading is its orange; Klippbok's tape and paper are fills. Black
+   on white, the tape is gone, and the slip is a box round the heading. */
+[data-ink="save"][data-theme="retro"] .sheet h1.banner { color: #000; }
+[data-ink="save"][data-theme="scrapbook"] .dayname { background: none; clip-path: none; }
+[data-ink="save"][data-theme="scrapbook"] .sheet h1.banner { background: none; border: 1.5px solid #000; box-shadow: none; }
+[data-ink="save"][data-theme="scrapbook"] .sheet h1.banner::before { display: none; }
 [data-ink="save"][data-theme="rainbow"] .sheet h1.banner { background: none; border: 1.5px solid #000; }
 [data-ink="save"][data-theme="rainbow"] .sheet h1.banner::before,
 [data-ink="save"][data-theme="rainbow"] .sheet h1.banner::after { display: none; }

@@ -50,12 +50,22 @@ export const THEMES: Theme[] = [
     dot: "conic-gradient(from 200deg, #ff9db5, #ffd76a, #a8e0a0, #93cbff, #c9b3ff, #ff9db5)",
     note: "En färg för varje dag, rubriken på en banderoll och små teckningar runt om.",
   },
-  // The Plus styles. Three colours the eight above do not have — a teal, a
-  // violet and a grey — so that they read as more to choose from, not as
-  // variations on what is already free.
+  // The Plus styles. The first three are colours the free ones do not have —
+  // a teal, a violet and a grey — so that they read as more to choose from,
+  // not as variations on what is already free. The last two are looks the
+  // free ones do not have: a poster from the seventies, and a page somebody
+  // has taped things onto. Klippbok, like Regnbåge, is more than variables.
   { id: "ocean", name: "Hav", dot: "#12a3a8", note: "Turkost och friskt, som en dag vid vattnet.", plus: true },
   { id: "lavender", name: "Lavendel", dot: "#9b7fe8", note: "Mjukt lila med lugna rubriker.", plus: true },
   { id: "graphite", name: "Grafit", dot: "#55555b", note: "Grått och stramt med en orange accent.", plus: true },
+  { id: "retro", name: "Retro", dot: "#e2711d", note: "Senapsgult, orange och brunt – som en affisch från 70-talet.", plus: true },
+  {
+    id: "scrapbook",
+    name: "Klippbok",
+    dot: "linear-gradient(135deg, #f3b7a6 50%, #a9cfe6 50%)",
+    note: "Tejpade dagar, rubriken på en lapp och klistermärken i hörnen.",
+    plus: true,
+  },
 ];
 
 /** The styles anyone may use. */

@@ -1,10 +1,20 @@
 import type { Metadata } from "next";
-import { Lexend, Lora, Caveat } from "next/font/google";
+import { Lexend, Lora, Caveat, Shrikhand } from "next/font/google";
 import "./globals.css";
 
 const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
 const lora = Lora({ subsets: ["latin"], variable: "--font-lora", display: "swap" });
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
+// Retro's heading, and nothing else. One weight, which is all the face has,
+// and not preloaded: it is fetched by the sheet that asks for it, not by
+// every visitor to every page on the chance that one of them will.
+const shrikhand = Shrikhand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-shrikhand",
+  display: "swap",
+  preload: false,
+});
 
 const DESCRIPTION =
   "Fota schemat som kom hem från skolan och få ett tydligt, färgglatt schema med riktiga namn – redo för kylskåpet. Gratis och utan konto.";
@@ -30,7 +40,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sv">
-      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable}`}>{children}</body>
+      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable} ${shrikhand.variable}`}>{children}</body>
     </html>
   );
 }

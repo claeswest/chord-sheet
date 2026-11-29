@@ -154,6 +154,18 @@ heading, and ink-saving. Not seen in a PDF or on paper, and the ribbon's
 notched tails need `clip-path`, which the in-browser PDF fallback may draw as
 square ends.
 
+Two more came the same day, both as **Plus** styles, so the front page keeps
+its nine. **Retro** is a style like the first eight — cream, mustard, burnt
+orange and brown — with one face of its own for the heading, Shrikhand, loaded
+through `next/font` without preload so that only a sheet that uses it fetches
+it. **Klippbok** is the second style that is more than variables: each day's
+name on a strip of tape set a little askew, the heading on a slip of paper
+held by another strip, a stitched line under the days, square-cornered
+lessons, and things stuck in both corners of the header. Both undo themselves
+on the ink-saving sheet. Seen in the editor on A4 landscape, in colour and
+ink-saving, with nothing overflowing; not seen on portrait, in a PDF or on
+paper. The Plus page counts the free styles now instead of saying "åtta".
+
 Two settings are deliberately *not* styles, because they are not matters of
 taste:
 

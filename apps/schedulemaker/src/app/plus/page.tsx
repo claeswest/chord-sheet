@@ -93,6 +93,12 @@ export default async function PlusPage({
       : false;
 
   const plusStyles = THEMES.filter((t) => t.plus);
+  // In words, and counted, not typed: it went on saying "åtta" after a ninth
+  // free style had been added.
+  const free = THEMES.length - plusStyles.length;
+  const freeCount =
+    ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv"][free] ??
+    String(free);
 
   return (
     <main className="legal plus-page">
@@ -173,8 +179,8 @@ export default async function PlusPage({
         <ul className="plus-list">
           <li>
             <span className="plus-tag now">Finns nu</span>
-            <strong>Fler stilar.</strong> {plusStyles.map((t) => t.name).join(", ")} – utöver de
-            åtta som alla har.
+            <strong>Fler stilar.</strong> {plusStyles.map((t) => t.name).join(", ")} – utöver de{" "}
+            {freeCount} som alla har.
             <span className="plus-dots" aria-hidden>
               {plusStyles.map((t) => (
                 <span key={t.id} style={{ background: t.dot }} />
