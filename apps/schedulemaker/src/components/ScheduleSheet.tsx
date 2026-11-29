@@ -80,6 +80,40 @@ const COMPACT_PX = 34;
 const TIGHT_PX = 22;
 
 /**
+ * How much larger the cards' type may be set than the size it was designed at.
+ *
+ * The sizes in the stylesheet — 12.5px for a subject, 10px for a time — were
+ * chosen for the longest day a page has to hold. usePageFill then stretches
+ * the minute for a shorter day, so an F-6 week fills its paper: the boxes grow
+ * and the words in them stayed as they were, a line or two at the top of a
+ * box three times their height. The owner's words: "oftast finns det mycket
+ * plats över".
+ *
+ * So the type follows the minute. A day stretched to 1.3 times the floor has
+ * boxes 1.3 times as tall, and type 1.3 times as large fits them exactly as
+ * the designed size fitted the unstretched ones — nothing that fitted before
+ * can stop fitting for lack of height. That is why the factor is taken from
+ * the stretch and not measured card by card: one size for the whole sheet,
+ * and a long day, which has no room over, is left exactly as it was.
+ *
+ * Capped, because past this a card stops looking like a timetable entry and
+ * starts looking like a poster.
+ */
+const GROW_MAX = 1.3;
+
+/**
+ * The column width, in px, at which the designed sizes are comfortable.
+ *
+ * Height is not the only room type needs. On A4 landscape a five-day column
+ * is 195px and "Samhällskunskap" at 12.5px is 101: a third as much again
+ * still fits beside its icon. On A4 portrait the same column is 115px and the
+ * same word just fits as it is — however tall the boxes are there, larger type
+ * would only wrap or be shrunk back. So the factor is also held to the
+ * column's width over this one.
+ */
+const GROW_COL_PX = 145;
+
+/**
  * The white between two lessons that follow each other with no break.
  *
  * A card fills its slot, and a slot is exactly its minutes, so NO ending at
@@ -103,14 +137,16 @@ const SLOT_GAP_PX = (0.7 * 96) / 25.4;
  * Floored at 6px: past that it stops being readable, and a box that overflows
  * visibly beats one that is silently illegible.
  */
-function optionFit(rows: number, height: number | null): React.CSSProperties | undefined {
+function optionFit(rows: number, height: number | null, grow = 1): React.CSSProperties | undefined {
   if (height === null) return undefined;
-  const TIME_ROW = 13;
+  // The time above the rows is set in the grown size; the rows are sized from
+  // what is left, so only their ceiling moves with it.
+  const TIME_ROW = 13 * grow;
   const PADDING = 8;
   const rowH = Math.max(7, (height - TIME_ROW - PADDING) / rows);
   return {
     ["--opt-h" as string]: `${rowH}px`,
-    ["--opt-font" as string]: `${Math.min(11.5, Math.max(6, rowH * 0.82))}px`,
+    ["--opt-font" as string]: `${Math.min(11.5 * grow, Math.max(6, rowH * 0.82))}px`,
   };
 }
 
@@ -198,8 +234,15 @@ function placeDay(
  *
  * 0.99 of the page, because PrintFit shrinks anything over 0.995 of it.
  */
-function usePageFill(ref: React.RefObject<HTMLDivElement | null>, minutes: number): number {
+function usePageFill(
+  ref: React.RefObject<HTMLDivElement | null>,
+  minutes: number,
+): { pxPerMin: number; colWidth: number } {
   const [pxPerMin, setPxPerMin] = useState(PX_PER_MIN);
+  // The narrowest day column, for GROW_COL_PX. Zero until it has been read.
+  // It depends on the paper and the number of days and on nothing this
+  // component sets, so reading it here cannot start a loop.
+  const [colWidth, setColWidth] = useState(0);
   // Only its setter is used: bumping it re-renders, and the effect above has
   // no dependency list, so it measures again.
   const [, setFontsSettled] = useState(0);
@@ -227,6 +270,12 @@ function usePageFill(ref: React.RefObject<HTMLDivElement | null>, minutes: numbe
     const wanted = (page * 0.99 - fixed) / minutes;
     const next = Math.min(MAX_PX_PER_MIN, Math.max(PX_PER_MIN, wanted));
     if (Math.abs(next - pxPerMin) > 0.002) setPxPerMin(next);
+
+    let narrowest = 0;
+    sheet.querySelectorAll<HTMLElement>(".tbody .col").forEach((c) => {
+      if (c.clientWidth > 0 && (narrowest === 0 || c.clientWidth < narrowest)) narrowest = c.clientWidth;
+    });
+    if (Math.abs(narrowest - colWidth) > 0.5) setColWidth(narrowest);
   });
 
   // A heading in a web font is a different height before and after the face
@@ -237,7 +286,7 @@ function usePageFill(ref: React.RefObject<HTMLDivElement | null>, minutes: numbe
     return () => document.fonts.removeEventListener("loadingdone", settle);
   }, []);
 
-  return pxPerMin;
+  return { pxPerMin, colWidth };
 }
 
 /**
@@ -299,6 +348,11 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
       // Read on every pass: the class comes and goes with the switch, and this
       // effect is set up once.
       const capitals = sheet.classList.contains("caps");
+      // How much the sheet's type has been grown, written on the sheet by the
+      // render that grew it. The floor is a size, not a share: on a grown
+      // sheet the same smallest type is a smaller fraction of the card's.
+      const grow = parseFloat(sheet.dataset.grow ?? "") || 1;
+      const floor = FIT_FLOOR / grow;
       for (const slot of sheet.querySelectorAll<HTMLElement>(".col > .slot")) {
         const card = slot.querySelector<HTMLElement>(":scope > .lesson");
         if (!card) continue;
@@ -314,7 +368,10 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
           // asked, because .subject is an inline box in an ordinary card and
           // has no width of its own to compare. Only with the switch on, so
           // that a sheet without it is fitted exactly as before.
-          if (capitals && card.scrollWidth > card.clientWidth + 1) return false;
+          // Grown type is wider too, and gets the same check: the factor is
+          // held to the column's width, but a lesson sharing its column with
+          // another has half of it.
+          if ((capitals || grow > 1) && card.scrollWidth > card.clientWidth + 1) return false;
           for (const el of card.querySelectorAll<HTMLElement>(".subject, .where")) {
             if (el.scrollWidth > el.clientWidth + 1) return false;
           }
@@ -328,8 +385,8 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
         let scale = 1;
         // Height first, and it is not optional: a card taller than its slot
         // sits on top of the next lesson.
-        for (let i = 0; i < 8 && scale > FIT_FLOOR && !tallEnough(); i++) {
-          scale = Math.max(FIT_FLOOR, scale * 0.92);
+        for (let i = 0; i < 8 && scale > floor && !tallEnough(); i++) {
+          scale = Math.max(floor, scale * 0.92);
           set(scale);
         }
 
@@ -337,8 +394,8 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
         // room number. Worth a couple of steps — Friday's pair of options wins
         // it at 78% on landscape.
         const forHeight = scale;
-        for (let i = 0; i < 8 && scale > FIT_FLOOR && !wideEnough(); i++) {
-          scale = Math.max(FIT_FLOOR, scale * 0.92);
+        for (let i = 0; i < 8 && scale > floor && !wideEnough(); i++) {
+          scale = Math.max(floor, scale * 0.92);
           set(scale);
         }
         // But in a 129px portrait column "Extra studietid Matematik · 403 ·
@@ -609,7 +666,13 @@ export default function ScheduleSheet({
     const s = weekSpan(w, editable);
     return n + (s ? s.to - s.from : 0);
   }, 0);
-  const pxPerMin = usePageFill(sheetRef, minutes);
+  const { pxPerMin, colWidth } = usePageFill(sheetRef, minutes);
+  // See GROW_MAX. Two decimals, so the same sheet always writes the same
+  // number; 1 until the column has been measured.
+  const grow =
+    Math.round(
+      Math.max(1, Math.min(GROW_MAX, pxPerMin / PX_PER_MIN, colWidth ? colWidth / GROW_COL_PX : 1)) * 100,
+    ) / 100;
 
   const patch = (next: Partial<Schedule>) => onChange?.({ ...schedule, ...next });
 
@@ -662,7 +725,7 @@ export default function ScheduleSheet({
             choosing={asking}
             // An open question keeps its full size and floats over the grid;
             // it has buttons to hit, and it stops existing once answered.
-            fit={asking ? undefined : optionFit(kept.length, room)}
+            fit={asking ? undefined : optionFit(kept.length, room, grow)}
             onKeepAll={() => onPickOption?.(week.id, day.id, null, slot[0].start)}
             onEditLesson={(l) =>
               // Undecided: the row is the answer to the question the box is
@@ -675,6 +738,12 @@ export default function ScheduleSheet({
             lesson={kept[0]}
             glossary={glossary}
             editable={editable}
+            // These two heights do not move with the grown type. They did at
+            // first, and on the sample every half-hour box — each break, each
+            // short lesson — went from two lines to one row, to make room for
+            // type it then set smaller than the rest anyway. A card keeps the
+            // layout its height earned, and useFitCards takes the grown type
+            // down a step where a short one cannot hold all of it.
             compact={room !== null && room < COMPACT_PX}
             tight={room !== null && room < TIGHT_PX}
             icons={icons}
@@ -694,7 +763,7 @@ export default function ScheduleSheet({
   }
 
   return (
-    <div className={caps ? "sheet caps" : "sheet"} ref={sheetRef}>
+    <div className={caps ? "sheet caps" : "sheet"} ref={sheetRef} data-grow={grow > 1 ? grow : undefined}>
       <div className="sheet-head">
         {/* undefined is a schedule read before this line existed and gets the
             default; "" is someone who deleted it on purpose and gets nothing. */}
@@ -771,7 +840,16 @@ export default function ScheduleSheet({
               </div>
 
               {span && (
-                <div className="tbody" style={{ height: (span.to - span.from) * pxPerMin }}>
+                <div
+                  className="tbody"
+                  // --grow is set here and not on the sheet: the untimed strip
+                  // below is part of what the minute is sized against, and type
+                  // that grew there would change the measurement it came from.
+                  style={{
+                    height: (span.to - span.from) * pxPerMin,
+                    ...(grow > 1 ? { ["--grow" as string]: grow } : null),
+                  }}
+                >
                   <div className="gutter">
                     {marks.map((m) =>
                       m % 60 === 0 ? (

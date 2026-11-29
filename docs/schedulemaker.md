@@ -100,6 +100,23 @@ sheet — one component, because two would drift.
   important fact about the code**: the layout is defined by browser text
   metrics, not by numbers in a file. See Part 2 — it decides how a
   server-side renderer has to work.
+- **The cards' type grows with the page fill** (29 Nov 2026). `usePageFill`
+  stretches the minute for a short day, and the words stayed the designed
+  size in boxes three times their height; the owner asked for larger text
+  because "oftast finns det mycket plats över". The whole time grid now gets
+  one factor, `--grow`: the stretch over the floor, held to the column's width
+  over 145 px and capped at 1.3 (`GROW_MAX`, `GROW_COL_PX` in ScheduleSheet).
+  A five-day F-6 week on A4 landscape gets the full 1.3 (subjects 16 px from
+  12.5); a day that fills the page at the floor gets 1 and is untouched;
+  portrait columns are too narrow and also get 1. `useFitCards` still shrinks
+  the card that cannot hold it, to a floor that is the same size as before.
+  The heights at which a card goes to one row were scaled too at first, which
+  put every half-hour box on one row; they are left alone. Measured against
+  the same boxes at the designed size, on the sample and five made-up sheets
+  (short and long day, landscape, portrait, A3, capitals): no card smaller, no
+  card overflowing. Day names and hour labels do not grow — they are part of
+  what the minute is measured against, and growing them would feed back into
+  it. Not seen in a server-made PDF or on paper.
 - Lunch is a landmark, not a lesson: a grey band in letterspaced capitals.
   Ten subjects get a small stroked icon (`SubjectIcon.tsx`), drawn for 3.5 mm.
 
