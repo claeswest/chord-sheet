@@ -201,6 +201,8 @@ export default function Landing({
   onIcons,
   illustration,
   onIllustration,
+  caps,
+  onCaps,
   accounts = false,
 }: {
   busy: boolean;
@@ -216,6 +218,8 @@ export default function Landing({
   onIcons: (on: boolean) => void;
   illustration: boolean;
   onIllustration: (on: boolean) => void;
+  caps: boolean;
+  onCaps: (on: boolean) => void;
   /** Whether this site has accounts. Decides what the privacy text may promise. */
   accounts?: boolean;
 }) {
@@ -428,6 +432,7 @@ export default function Landing({
                 icons={icons}
                 theme={theme}
                 illustration={illustration}
+                caps={caps}
               />
             </FitToWidth>
           </div>
@@ -468,6 +473,14 @@ export default function Landing({
                 hint="en liten bild vid varje ämne, för den som inte läser än"
                 on={icons}
                 onChange={onIcons}
+              />
+              {/* Next to the symbols: both are about how a subject is shown
+                  to a child who is only starting to read. */}
+              <Check
+                label="Versaler"
+                hint="ämnena med STORA BOKSTÄVER, för den som nyss har börjat läsa"
+                on={caps}
+                onChange={onCaps}
               />
               <Check
                 label="Illustration"

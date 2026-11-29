@@ -125,7 +125,7 @@ model Schedule {
   /// Class and school, for telling two schedules with the same name apart.
   detail String?
 
-  /// SheetState: { schedule, glossary, theme, paper, ink, icons, illustration }
+  /// SheetState: { schedule, glossary, theme, paper, ink, icons, illustration, caps }
   state Json
 
   createdAt DateTime @default(now())

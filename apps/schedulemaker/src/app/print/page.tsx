@@ -73,7 +73,7 @@ export default function PrintPage() {
       <PrintFit
         pageHeightMm={parseInt(paper.h, 10)}
         pageWidthMm={parseInt(paper.w, 10)}
-        deps={`${state.paper}|${state.theme}|${state.ink}|${state.icons}|${state.illustration}`}
+        deps={`${state.paper}|${state.theme}|${state.ink}|${state.icons}|${state.illustration}|${state.caps}`}
       />
       <div
         className="sheet-theme"
@@ -86,6 +86,7 @@ export default function PrintPage() {
           icons={state.icons}
           theme={state.theme}
           illustration={state.illustration}
+          caps={state.caps}
         />
       </div>
     </main>

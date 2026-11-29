@@ -296,6 +296,9 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
     let queued = 0;
     const fit = (pass = 0) => {
       let unsettled = false;
+      // Read on every pass: the class comes and goes with the switch, and this
+      // effect is set up once.
+      const capitals = sheet.classList.contains("caps");
       for (const slot of sheet.querySelectorAll<HTMLElement>(".col > .slot")) {
         const card = slot.querySelector<HTMLElement>(":scope > .lesson");
         if (!card) continue;
@@ -304,6 +307,14 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
 
         const tallEnough = () => card.scrollHeight <= room;
         const wideEnough = () => {
+          // Capitals are wider: "Samhällskunskap" just fits a portrait column
+          // and "SAMHÄLLSKUNSKAP" ran 19px past its card into the next day.
+          // Hyphenation is not to be counted on to save it — the browser this
+          // was tried in hyphenated no Swedish at all. The card itself is
+          // asked, because .subject is an inline box in an ordinary card and
+          // has no width of its own to compare. Only with the switch on, so
+          // that a sheet without it is fitted exactly as before.
+          if (capitals && card.scrollWidth > card.clientWidth + 1) return false;
           for (const el of card.querySelectorAll<HTMLElement>(".subject, .where")) {
             if (el.scrollWidth > el.clientWidth + 1) return false;
           }
@@ -560,6 +571,7 @@ export default function ScheduleSheet({
   icons = true,
   theme = "",
   illustration = true,
+  caps = false,
   onChange,
   onEditLesson,
   onAddLesson,
@@ -576,6 +588,8 @@ export default function ScheduleSheet({
   theme?: string;
   /** The style's small drawing in the header corner. */
   illustration?: boolean;
+  /** Subject names in capitals. A class on the sheet; the rest is CSS. */
+  caps?: boolean;
   onChange?: (next: Schedule) => void;
   onEditLesson?: (weekId: string, dayId: string, lesson: Lesson) => void;
   onAddLesson?: (weekId: string, dayId: string) => void;
@@ -680,7 +694,7 @@ export default function ScheduleSheet({
   }
 
   return (
-    <div className="sheet" ref={sheetRef}>
+    <div className={caps ? "sheet caps" : "sheet"} ref={sheetRef}>
       <div className="sheet-head">
         {/* undefined is a schedule read before this line existed and gets the
             default; "" is someone who deleted it on purpose and gets nothing. */}

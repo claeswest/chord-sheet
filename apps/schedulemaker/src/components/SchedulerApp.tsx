@@ -89,6 +89,7 @@ const DEFAULTS = {
   ink: false,
   icons: true,
   illustration: true,
+  caps: false,
 } as const;
 
 /**
@@ -116,6 +117,8 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   /** Little subject drawings. Fun, and findable by a child who cannot read yet. */
   const [icons, setIcons] = useState<boolean>(DEFAULTS.icons);
   const [illustration, setIllustration] = useState<boolean>(DEFAULTS.illustration);
+  /** Subject names in capitals: the letters a six-year-old learns first. */
+  const [caps, setCaps] = useState<boolean>(DEFAULTS.caps);
   /** "Börja om" is armed before it fires. See the toolbar. */
   const [resetting, setResetting] = useState(false);
   // The original photograph, for checking against while editing. Held in
@@ -207,12 +210,14 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
             ink: s.ink ?? s.theme === "plain",
             icons: s.icons ?? DEFAULTS.icons,
             illustration: s.illustration ?? DEFAULTS.illustration,
+            caps: s.caps ?? DEFAULTS.caps,
           };
           setGlossary(restored.glossary);
           setTheme(restored.theme);
           setInk(restored.ink);
           setIcons(restored.icons);
           setIllustration(restored.illustration);
+          setCaps(restored.caps);
           setPaper(restored.paper);
           const id = typeof s.savedId === "string" ? s.savedId : undefined;
           setSavedId(id);
@@ -232,7 +237,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
 
   /** Everything a save sends, as text — also what "has it changed since?" compares. */
   const sheetNow = schedule
-    ? JSON.stringify({ schedule, glossary, theme, paper, ink, icons, illustration } satisfies SheetState)
+    ? JSON.stringify({ schedule, glossary, theme, paper, ink, icons, illustration, caps } satisfies SheetState)
     : null;
   const unsaved = sheetNow !== null && sheetNow !== savedAs;
 
@@ -250,6 +255,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
             ink,
             icons,
             illustration,
+            caps,
             savedId,
             dirty: savedId ? unsaved : undefined,
           } satisfies Stored),
@@ -258,7 +264,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     } catch {
       /* a full or disabled store just means edits don't survive a reload */
     }
-  }, [loaded, schedule, glossary, theme, paper, ink, icons, illustration, savedId, unsaved]);
+  }, [loaded, schedule, glossary, theme, paper, ink, icons, illustration, caps, savedId, unsaved]);
   /**
    * The open schedule exists nowhere but in this browser, in whole or in part:
    * nobody is signed in, or it was never saved, or it has changed since.
@@ -357,7 +363,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
       let blob: Blob | null = null;
       if (PRINT_ON_SERVER) {
         try {
-          const state: SheetState = { schedule, glossary, theme, paper, ink, icons, illustration };
+          const state: SheetState = { schedule, glossary, theme, paper, ink, icons, illustration, caps };
           const res = await fetch("/api/pdf", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -512,7 +518,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
         try {
           localStorage.setItem(
             STORE,
-            JSON.stringify({ schedule: data.schedule, glossary: named, theme, paper, ink, icons, illustration }),
+            JSON.stringify({ schedule: data.schedule, glossary: named, theme, paper, ink, icons, illustration, caps }),
           );
         } catch {
           /* no storage: the editor will find nothing and send them back here */
@@ -584,6 +590,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     setInk(DEFAULTS.ink);
     setIcons(DEFAULTS.icons);
     setIllustration(DEFAULTS.illustration);
+    setCaps(DEFAULTS.caps);
     setMode("edit");
     setOpenLesson(null);
     setError(null);
@@ -843,6 +850,8 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           onIcons={setIcons}
           illustration={illustration}
           onIllustration={setIllustration}
+          caps={caps}
+          onCaps={setCaps}
           accounts={Boolean(account?.enabled)}
         />
       )}
@@ -972,6 +981,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                   {/* Beside the styles, not among them: they apply to whichever
                       one is chosen. */}
                   <Check label="Ämnessymboler" on={icons} onChange={setIcons} />
+                  <Check label="Versaler" on={caps} onChange={setCaps} />
                   <Check label="Illustration" on={illustration} onChange={setIllustration} />
                   <Check label="Bläcksnål utskrift" on={ink} onChange={setInk} />
                 </div>
@@ -1131,7 +1141,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           <PrintFit
             pageHeightMm={parseInt(sheetPaper.h, 10)}
             pageWidthMm={parseInt(sheetPaper.w, 10)}
-            deps={`${JSON.stringify(schedule)}|${editing}|${paper}|${theme}|${ink}|${icons}|${illustration}`}
+            deps={`${JSON.stringify(schedule)}|${editing}|${paper}|${theme}|${ink}|${icons}|${illustration}|${caps}`}
             onFit={setFit}
           />
 
@@ -1147,6 +1157,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                 icons={icons}
                 theme={theme}
                 illustration={illustration}
+                caps={caps}
                 onChange={setSchedule}
                 onEditLesson={(weekId, dayId, lesson) => setOpenLesson({ weekId, dayId, lesson })}
                 onAddLesson={addLesson}

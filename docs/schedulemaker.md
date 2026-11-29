@@ -124,6 +124,17 @@ taste:
   like the icons, and stored with them. Drawn in the style's own accent colours
   through CSS classes, so ink-saving turns each into a black outline.
   Absolutely positioned: switching it changes nothing else on the sheet.
+- **Capitals** ("Versaler", 29 Nov 2026) sets the subject names in capitals,
+  the way breaks already were. Also a fact about the reader's age: the letters
+  a six-year-old learns first. Off by default and a choice rather than the
+  rule, because it costs width — at the same size "Samhällskunskap" was 29%
+  wider, so it is set at 88% with a little letterspacing, which is 18%. That
+  is still enough to push a long word out of a portrait column, so with the
+  switch on the fit pass also shrinks a card whose text runs past its edge
+  (`useFitCards`); without it, sheets are fitted exactly as before. `caps` in
+  `SheetState`, absent in everything saved earlier and read as off. Tried on
+  the sample in all eight styles and on a made-up portrait sheet of long
+  names; not tried through the server's PDF or a shared link.
 
 Both are checkboxes (`Check.tsx`), not pills, because a setting that looks like
 a command gets read as one.

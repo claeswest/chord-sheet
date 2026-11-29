@@ -247,7 +247,8 @@ body {
    line its box didn't have. */
 .lesson { --subject-size: 12.5px; }
 .lesson .subject {
-  font-family: var(--font-display); font-size: calc(var(--subject-size) * var(--card-scale, 1));
+  font-family: var(--font-display);
+  font-size: calc(var(--subject-size) * var(--card-scale, 1) * var(--subject-caps, 1));
   /* text-wrap-style, not the text-wrap shorthand. The shorthand also sets
      text-wrap-mode, so `text-wrap: pretty` here quietly overrode the
      `white-space: nowrap` a merged option row inherits from its parent: in a
@@ -257,6 +258,18 @@ body {
      nothing. */
   font-weight: 700; hyphens: auto; text-wrap-style: pretty;
 }
+/* "Versaler": the subject in capitals, for a child who learnt those letters
+   first. A choice and not the rule, because it costs width — capitals at the
+   same size made "Samhällskunskap" 29% wider, and in a narrow column that is
+   the teacher's name pushed onto a line of its own. Set at 88% with a little
+   air between the letters it is 18%, and the capitals stand about as tall as
+   the lower case did.
+   Breaks are left alone: they were in capitals already, and stay different in
+   kind by their grey band, lighter weight and wider spacing. */
+.sheet.caps .lesson:not(.pause) { --subject-caps: 0.88; }
+.sheet.caps .lesson:not(.pause) .subject { text-transform: uppercase; letter-spacing: 0.06em; }
+/* A merged row sizes its subject in em, not from --subject-size. */
+.sheet.caps .lesson.merged .subject { font-size: 0.88em; }
 /* Tabular figures so room numbers line up down a column, as on the original. */
 .lesson .where {
   font-size: calc(10px * var(--card-scale, 1)); color: var(--card-muted, var(--muted));

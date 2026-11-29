@@ -79,6 +79,7 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
             icons={state.icons}
             theme={state.theme}
             illustration={state.illustration}
+            caps={state.caps}
           />
         </div>
       </FitToWidth>
