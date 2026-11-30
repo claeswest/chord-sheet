@@ -395,6 +395,17 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   Now it asks in both cases, and says which. Changed 22 Nov 2026; the editor's
   half was tried with a simulated sign-in; the question in Mina scheman was
   confirmed by the owner on the live site the same day.
+  **Taken back for the second case on 30 Nov 2026.** Having used it, the owner
+  found the question about unsaved changes in the way: whoever made the
+  changes is the one to save them, and opening a schedule from the list should
+  not depend on what was last done in another. Mina scheman asks again only
+  when the open schedule was never saved — there is no other copy of that one.
+  A saved schedule with changes since is replaced without a word, as before 22
+  Nov. `dirty` is still written, for the editor after a reload. The editor
+  shows the state on its save button ("Spara ändringar" / "Sparat"); if
+  anything is ever to ask, the owner's view is that it belongs there. Tried
+  signed in with a test account: a changed saved schedule opened another
+  straight away, a never-saved one was asked about.
 - **Mina scheman** (`/scheman`): open, copy, delete, and delete the account.
   Deleting the account is one row; the database removes the rest
   (`onDelete: Cascade`).

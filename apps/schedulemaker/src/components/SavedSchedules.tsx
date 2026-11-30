@@ -4,8 +4,17 @@
 //
 // Opening a saved schedule puts it where the editor keeps the one being worked
 // on (this browser's localStorage) and goes there. The editor has room for one
-// schedule, so if there is unsaved work in it, opening asks first: the saved
-// one can always be fetched again, the unsaved one cannot.
+// schedule. If the one in it has never been saved, opening asks first: there
+// is no other copy of it anywhere.
+//
+// It does not ask about a saved schedule that has been changed since. It did,
+// from 22 to 30 Nov 2026 — "Schemat du har öppet har ändringar som inte är
+// sparade. De försvinner." — and the owner found it in the way: whoever made
+// the changes is the one to save them, and opening a schedule from this list
+// should not depend on what was last done in another one. The editor already
+// says which state it is in, on the button that saves: "Spara ändringar" or
+// "Sparat". If anything is ever to ask, it belongs there, where the changes
+// are made.
 //
 // Both kinds of delete are armed before they fire, like "Börja om" in the
 // editor. Neither can be undone, and the buttons sit next to "Öppna".
@@ -36,8 +45,8 @@ export default function SavedSchedules() {
   const [busy, setBusy] = useState<string | null>(null);
   /** The id whose delete is armed, or "account" for the whole account. */
   const [armed, setArmed] = useState<string | null>(null);
-  /** The id waiting for "yes, replace what is in the editor", and what would be lost. */
-  const [replacing, setReplacing] = useState<{ id: string; lost: "schedule" | "changes" } | null>(null);
+  /** The id waiting for "yes, replace the unsaved schedule in the editor". */
+  const [replacing, setReplacing] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -59,11 +68,11 @@ export default function SavedSchedules() {
 
   async function open(id: string, confirmed = false) {
     const local = localSheet();
-    // Work in the editor that exists nowhere else: ask before it goes. That
-    // is a schedule never saved — and also a saved one changed since, which
-    // this used to replace without a word, even with its own saved version.
-    if (!confirmed && local && (!local.savedId || local.dirty)) {
-      setReplacing({ id, lost: local.savedId ? "changes" : "schedule" });
+    // A schedule in the editor that was never saved exists nowhere else: ask
+    // before it goes. A saved one with changes since is replaced without a
+    // word — see the note at the top.
+    if (!confirmed && local && !local.savedId) {
+      setReplacing(id);
       return;
     }
     setBusy(id);
@@ -175,11 +184,9 @@ export default function SavedSchedules() {
                 </p>
               </div>
 
-              {replacing?.id === item.id ? (
+              {replacing === item.id ? (
                 <span className="confirm">
-                  {replacing.lost === "changes"
-                    ? "Schemat du har öppet har ändringar som inte är sparade. De försvinner."
-                    : "Schemat du har öppet är inte sparat och försvinner."}
+                  Schemat du har öppet är inte sparat och försvinner.
                   <button className="danger" onClick={() => open(item.id, true)}>
                     Öppna ändå
                   </button>
