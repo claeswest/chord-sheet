@@ -214,6 +214,19 @@ taste:
 Both are checkboxes (`Check.tsx`), not pills, because a setting that looks like
 a command gets read as one.
 
+**Fritids** (30 Nov 2026). The owner's point: the school's sheet ends with
+the last lesson, and for a child in the lower years the day does not — and
+adding what comes after has always been possible here, from "+ Lektion / paus"
+under each day, with nothing on the front page saying so. It says so now, as
+one of the six benefits ("Fritids får också plats"); it took the place of "Det
+viktiga först", which the list under the photograph repeats as "Ämnet syns
+först". Trying it found that a lesson added by hand had no colour until the
+page was next opened, and then got exactly the colour of the schedule's first
+subject: `withDefaultColors` counted its hues from nought every time. It
+counts on from the colours in use, and `saveLesson` gives a new subject its
+colour at once (`withColorFor`). Still true, and not addressed: fritids has to
+be added one day at a time, five dialogs for a week, and it has no symbol.
+
 **"Slumpa färger"** (29 Nov 2026) gives every subject a new colour at once
 (`withShuffledColors` in `lib/glossary.ts`). It turns the colour wheel to a
 random place and deals the subjects onto it in a random order; the spacing is

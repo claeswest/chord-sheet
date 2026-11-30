@@ -181,10 +181,32 @@ function hslToHex(h: number, s: number, l: number): string {
   return `#${f(0)}${f(8)}${f(4)}`;
 }
 
+/**
+ * A colour for one subject that has none, for the lesson somebody adds by hand
+ * — "Fritids" after the last lesson of the day, which no school prints.
+ *
+ * It takes the next hue along from however many are in use, so it is told
+ * apart from every colour the schedule already has. A break gets none, as
+ * everywhere.
+ */
+export function withColorFor(glossary: Glossary, subject: string): Glossary {
+  const code = subject.trim();
+  const colors = normalizeGlossary(glossary).colors;
+  if (!code || isBreak(code) || colors[code]) return glossary;
+  const inUse = Object.values(colors).filter((c) => typeof c === "string" && c !== "").length;
+  return { ...glossary, colors: { ...colors, [code]: tintFor(inUse) } };
+}
+
 /** Fills in a colour for every subject that hasn't got one. */
 export function withDefaultColors(glossary: Glossary, subjects: string[]): Glossary {
   const colors = { ...normalizeGlossary(glossary).colors };
-  let next = 0;
+  // On from the colours already there, not from the first hue again. It
+  // counted from nought, which is right for a schedule just read — none of its
+  // subjects has a colour yet — and wrong for one that somebody has added a
+  // lesson to: a hand-made "Fritids" had no colour until the page was next
+  // opened, and then came out in exactly the colour of the schedule's first
+  // subject. With none in use this is still nought.
+  let next = Object.values(colors).filter((c) => typeof c === "string" && c !== "").length;
   for (const code of subjects) {
     if (colors[code]) continue;
     // Breaks stay uncoloured — they are not a subject, and the sheet gives

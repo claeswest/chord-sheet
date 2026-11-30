@@ -38,6 +38,7 @@ import {
   EMPTY_GLOSSARY,
   codesIn,
   normalizeGlossary,
+  withColorFor,
   withDefaultColors,
   withShuffledColors,
   withKnownNames,
@@ -656,6 +657,10 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   function saveLesson(next: Lesson) {
     if (!schedule || !openLesson) return;
     const { weekId, dayId } = openLesson;
+    // A subject the schedule did not have before — fritids, football practice
+    // — gets a colour of its own, like the ones that were read from the photo.
+    // Without it the new box was the one pale blue thing on the sheet.
+    setGlossary((g) => withColorFor(g, next.subject));
     setSchedule({
       ...schedule,
       weeks: schedule.weeks.map((w) =>

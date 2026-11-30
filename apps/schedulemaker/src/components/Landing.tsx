@@ -56,7 +56,16 @@ const STEPS: [string, string, string][] = [
 const BENEFITS: [string, string][] = [
   ["Namn i stället för förkortningar", "MA blir Matematik och KRN blir Karin. Lärarnas namn skriver du in en gång – sen står de överallt."],
   ["Du ser hur lång dagen är", "En lång lektion blir en stor ruta och en kort blir liten. Du ser direkt när det är rast och när skoldagen slutar."],
-  ["Det viktiga först", "Ämnet syns tydligast. Tid, lärare och sal står i mindre text bredvid."],
+  // The owner's idea (30 Nov 2026): the school's sheet ends with the last
+  // lesson, and for a child in the lower years the day does not — there is
+  // fritids after it, and nobody has written that down anywhere. Adding it was
+  // always possible here, from the button under each day, and nothing on this
+  // page said so.
+  // It stands where "Det viktiga först" stood — the subject largest, the rest
+  // smaller beside it — which the list under the photograph further down says
+  // again as "Ämnet syns först". Six of these fill two rows of three; a
+  // seventh would have sat alone on a third.
+  ["Fritids får också plats", "Skolans schema slutar med sista lektionen. Lägg till fritids, läxhjälp eller fotbollsträningen, så syns hela dagen – inte bara skoldagen."],
   ["En färg per ämne", "Matten har alltid samma färg, så den är lätt att hitta hela veckan. Byt färger om ni vill."],
   // Not "jämna och udda veckor kan hållas isär": they are deliberately not
   // held apart. Two grids are folded into one week and the lesson that only
