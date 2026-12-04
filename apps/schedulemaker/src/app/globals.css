@@ -1559,3 +1559,101 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 }
 
 @media (max-width: 420px) { .style-panel .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── /admin ────────────────────────────────────────────────────────────────
+   For whoever runs the site, so it is plain: the app's own greys, its display
+   face for figures and headings, and nothing borrowed from the sheet's styles.
+   Wide enough for a table of people; everything else on the site is narrower
+   because it is read, and this is scanned. */
+.admin { max-width: 1040px; margin: 0 auto; padding: 32px 20px 96px; color: #1a1a1a; }
+.admin h2 { font-family: var(--font-display); font-size: 19px; margin: 40px 0 12px; letter-spacing: -0.01em; }
+.admin h3 { font-family: var(--font-display); font-size: 17px; margin: 0 0 10px; }
+.admin a { color: inherit; text-decoration: none; }
+.admin a:hover { text-decoration: underline; }
+.admin-nav {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px;
+  padding-bottom: 14px; border-bottom: 1px solid #e4e4ea; font-size: 14px; color: #5b5865;
+}
+.admin-mark { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: #1a1a1a; }
+.admin-faint { color: #8a8a99; font-weight: 400; }
+.admin-label {
+  margin: 0; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: #8a8a99;
+}
+.admin-hint { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: #6b6b76; }
+.admin-note { margin: 14px 0 0; max-width: 70ch; font-size: 13px; line-height: 1.5; color: #6b6b76; }
+.admin-empty { margin: 0; font-size: 14px; color: #8a8a99; }
+
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.admin-stats-minor { margin-top: 12px; }
+.admin-stat, .admin-card {
+  background: #fff; border: 1px solid #e6e6ec; border-radius: 14px; padding: 14px 16px;
+}
+.admin-figure { margin: 4px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+.admin-stats-minor .admin-figure { font-size: 22px; }
+.admin-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.admin-card-title { margin: 0; font-size: 14px; font-weight: 650; }
+
+/* A list of rows: the thing on the left, what is worth knowing about it on the
+   right. */
+.admin-rows { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; }
+.admin-rows li {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
+  padding: 7px 0; border-top: 1px solid #efeff3;
+}
+.admin-rows li:first-child { border-top: 0; }
+.admin-rows li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.admin-aside { margin-left: auto; font-size: 12.5px; color: #6b6b76; text-align: right; }
+.admin-rows-wide { background: #fff; border: 1px solid #e6e6ec; border-radius: 14px; padding: 4px 16px; margin-top: 0; }
+.admin-when { display: inline-block; min-width: 9.5em; color: #8a8a99; font-variant-numeric: tabular-nums; }
+.admin-more { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: #6b6b76 !important; margin-left: 8px; }
+
+.admin-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px; margin-top: 30px; }
+.admin-head h2 { margin: 0; }
+.admin-search { display: flex; align-items: center; gap: 8px; }
+.admin-search input {
+  width: 15em; font: inherit; font-size: 14px; padding: 7px 14px;
+  border: 1px solid #d6d6de; border-radius: 999px; color: #1a1a1a; background: #fff;
+}
+.admin-search button { font-size: 13px; padding: 7px 14px; }
+.admin-clear { font-size: 13px; color: #6b6b76 !important; }
+.admin-pills { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0; }
+.admin-pills a {
+  font-size: 13px; padding: 5px 12px; border: 1px solid #d6d6de; border-radius: 999px;
+  background: #fff; color: #45454f;
+}
+.admin-pills a:hover { text-decoration: none; border-color: #1a1a1a; }
+.admin-pills a[aria-current] { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.admin-pills strong { font-weight: 700; }
+
+.admin-scroll { overflow-x: auto; background: #fff; border: 1px solid #e6e6ec; border-radius: 14px; }
+.admin-table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 14px; }
+.admin-table th {
+  padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em; color: #8a8a99; white-space: nowrap;
+}
+.admin-table td { padding: 9px 16px; border-top: 1px solid #efeff3; color: #45454f; vertical-align: top; }
+.admin-table td:first-child { color: #1a1a1a; }
+.admin-name { font-weight: 600; }
+.admin-sub { display: block; font-size: 12.5px; color: #8a8a99; }
+.admin-sorted { color: #1a1a1a; }
+.admin-pages { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 14px; }
+
+.admin-back { margin: 22px 0 0; font-size: 14px; color: #6b6b76; }
+.admin-person h2 { margin: 12px 0 4px; font-size: 24px; overflow-wrap: anywhere; }
+.admin-person p { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 14px; color: #5b5865; }
+.admin-facts {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
+  margin: 20px 0 0; padding: 16px 18px;
+  background: #fff; border: 1px solid #e6e6ec; border-radius: 14px;
+}
+.admin-facts dd { margin: 5px 0 0; font-size: 14px; }
+.admin-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; margin-top: 34px; }
+
+@media (max-width: 760px) {
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-groups, .admin-two { grid-template-columns: minmax(0, 1fr); }
+  .admin-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-search input { width: 11em; }
+  .admin-aside { margin-left: 0; text-align: left; flex-basis: 100%; }
+}

@@ -1,0 +1,170 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/admin";
+import { getAttention, getOverview, recentUsers, type Person } from "@/lib/adminData";
+import { ago, billingLabel, day } from "@/lib/adminFormat";
+import { plusPrice, priceInWords } from "@/lib/stripe";
+
+// Read-only on purpose. This answers "what is happening" and offers no way to
+// change anything — an admin panel that can edit accounts is a much larger
+// thing to get right, and nothing here needs it yet.
+//
+// And it counts accounts, not use. Most schedules are made by someone who
+// never signs in, and nothing records those: the privacy page promises no
+// measurement of visitors, and the activity log has a row only when an
+// account does something. The line under the figures says so, because a page
+// of numbers that leaves out most of what happens should not look complete.
+
+function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+  return (
+    <div className="admin-stat">
+      <p className="admin-label">{label}</p>
+      <p className="admin-figure">{value}</p>
+      {hint && <p className="admin-hint">{hint}</p>}
+    </div>
+  );
+}
+
+/** One of the attention lists. Draws nothing when the list is empty. */
+function Group({
+  title,
+  why,
+  people,
+}: {
+  title: string;
+  /** What to do about it, in a line. */
+  why: string;
+  people: (Person & { detail: string })[];
+}) {
+  if (people.length === 0) return null;
+  return (
+    <div className="admin-card">
+      <p className="admin-card-title">
+        {title} <span className="admin-faint">{people.length}</span>
+      </p>
+      <p className="admin-hint">{why}</p>
+      <ul className="admin-rows">
+        {people.map((p) => (
+          <li key={p.id}>
+            <Link href={`/admin/users/${p.id}`}>{p.name || p.email}</Link>
+            <span className="admin-aside">{p.detail}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default async function AdminOverview() {
+  await requireAdmin();
+
+  const [o, users, attention, price] = await Promise.all([
+    getOverview(),
+    recentUsers(10),
+    getAttention(),
+    plusPrice(),
+  ]);
+
+  const nothingToDo =
+    attention.paymentProblems.length +
+      attention.leaving.length +
+      attention.interested.length +
+      attention.neverStarted.length ===
+    0;
+
+  return (
+    <>
+      <section className="admin-stats">
+        <Stat label="People" value={o.users.total} hint={`${o.users.last7} in the last 7 days`} />
+        <Stat
+          label="Saved schedules"
+          value={o.schedules.total}
+          hint={`${o.schedules.last7} in the last 7 days`}
+        />
+        <Stat
+          label="Paying for Plus"
+          value={o.plus.paying}
+          // Only said when Stripe has a price to say: Plus is not on sale
+          // until its three settings are there.
+          hint={price ? priceInWords(price) : "Plus is not on sale yet"}
+        />
+        <Stat
+          label="Asked about Plus"
+          value={o.interested}
+          hint="pressed the button to be told"
+        />
+      </section>
+
+      <section className="admin-stats admin-stats-minor">
+        <Stat
+          label="With a schedule"
+          value={o.users.withSchedule}
+          hint={o.users.total > 0 ? `of ${o.users.total} people` : undefined}
+        />
+        <Stat label="Live links" value={o.schedules.linked} />
+        <Stat label="New this month" value={o.users.last30} />
+        <Stat
+          label="Plus, given"
+          value={o.plus.given}
+          hint={o.plus.leaving + o.plus.failing > 0 ? `${o.plus.leaving} leaving · ${o.plus.failing} failing` : "through PLUS_EMAILS"}
+        />
+      </section>
+
+      <p className="admin-note">
+        These are accounts. Schedules made without signing in are not counted anywhere: the site
+        measures no visitors, and says so on its privacy page.
+      </p>
+
+      <h2>Needs attention</h2>
+      {nothingToDo ? (
+        <p className="admin-empty">
+          Nobody right now: no failed payment, nobody leaving, nobody waiting to hear about Plus,
+          nobody stuck at the start.
+        </p>
+      ) : (
+        <div className="admin-groups">
+          <Group
+            title="Payment failed"
+            why="Stripe is retrying. A note from you often gets the card fixed."
+            people={attention.paymentProblems.map((p) => ({ ...p, detail: p.status }))}
+          />
+          <Group
+            title="Leaving"
+            why="Cancelled, access still running. Worth asking why."
+            people={attention.leaving.map((p) => ({ ...p, detail: `until ${day(p.at)}` }))}
+          />
+          <Group
+            title="Asked about Plus"
+            why="They pressed the button to be told when it can be bought, and are not on it."
+            people={attention.interested.map((p) => ({ ...p, detail: ago(p.at) }))}
+          />
+          <Group
+            title="Signed up, saved nothing"
+            why="In the last two weeks. They may have printed and left, which is fine."
+            people={attention.neverStarted.map((p) => ({ ...p, detail: `joined ${ago(p.joined)}` }))}
+          />
+        </div>
+      )}
+
+      <h2>
+        Newest people{" "}
+        <Link href="/admin/users" className="admin-more">
+          all {o.users.total} →
+        </Link>
+      </h2>
+      {users.length === 0 ? (
+        <p className="admin-empty">Nobody has signed up yet.</p>
+      ) : (
+        <ul className="admin-rows admin-rows-wide">
+          {users.map((u) => (
+            <li key={u.id}>
+              <Link href={`/admin/users/${u.id}`}>{u.name || u.email}</Link>
+              <span className="admin-aside">
+                {u.schedules} saved · {billingLabel(u)} · joined {ago(u.createdAt)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

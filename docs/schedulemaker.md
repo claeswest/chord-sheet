@@ -414,6 +414,32 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   one had to go somewhere else first to find it. The header is a client
   component, so the button calls `signOutAction` in `src/app/actions.ts`. On a
   phone the header drops the address and Mina scheman shows it instead.
+- **Admin** (`/admin`, 4 Dec 2026), asked for "similar to the other sites".
+  Three read-only views modelled on the recipe app's: an overview (people,
+  saved schedules, Plus, who asked about Plus, and a short list of who needs
+  attention), the people (search, filter, sort, paging, all in the URL), one
+  person, and the activity log. Gated by `ADMIN_EMAILS`, a new setting; unset,
+  nobody is an admin and every page answers 404. The check is in the layout
+  *and* at the top of every page (`requireAdmin`, `src/lib/admin.ts`), for the
+  reason the recipe app learnt on 26 Nov. In English, like the other two.
+  **It differs from them in one thing on purpose: it never shows what is on a
+  schedule.** The recipe admin opens people's recipes; here that would be a
+  child's name, class, school and teachers, and the privacy page says a stored
+  schedule is shown to nobody but its owner. So `adminData.ts` never selects a
+  schedule's `state`, `title` or `detail`, and a person's schedules appear as
+  dates and whether there is a live link. It also counts accounts, not use:
+  schedules made without signing in are recorded nowhere, and the overview
+  says so under its figures. Tried locally with two test accounts: all four
+  addresses answered 404 signed out and for the non-admin, 200 for the admin,
+  and no admin markup came back when a page was asked for as page data alone.
+  One thing the build caught: with `ADMIN_EMAILS` unset, `isAdmin` returned
+  before it ever needed a request, and the build wrote three of the pages out
+  as fixed ones (○ in its route list). `isAdmin` now starts with
+  `await connection()`, and all four are rendered per request (ƒ). The access
+  checks above were run in the dev server, which renders everything per
+  request anyway; in a production build only the route list was looked at.
+  No build stamp (this app's `next.config.ts` sets no commit), no "Open in
+  Stripe" link, no charts.
 - **Limits** live in `src/lib/plans.ts`, as in the other apps. There is one
   plan, and its 200-schedule ceiling is a guard, not a paywall.
 - **The activity log** records that something happened and how big it was
