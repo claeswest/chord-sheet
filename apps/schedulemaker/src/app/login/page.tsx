@@ -10,7 +10,10 @@ import SiteHeader from "@/components/SiteHeader";
 // being worked on stays in the browser while its owner signs in, and `/schema?spara=1`
 // on the way back is what tells the editor to save it without being asked twice.
 
-export const metadata = { title: "Logga in – Fixa schemat" };
+export const metadata = {
+  title: "Logga in – Fixa schemat",
+  robots: { index: false, follow: false },
+};
 
 // Rendered for each request, never at build time: what it shows depends on
 // who is signed in, and on settings that exist only where it runs.

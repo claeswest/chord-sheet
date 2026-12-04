@@ -724,6 +724,15 @@ kbd {
 .landing-foot p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); max-width: 68ch; }
 .landing-foot p + p { margin-top: 8px; }
 .landing-foot a { color: #3b5bdb; text-underline-offset: 3px; }
+/* The links to the five search pages, under everything else. */
+.landing-more { margin-top: 28px; padding: 0 4px; }
+.landing-more h2 {
+  margin: 0 0 8px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: #8a8a99;
+}
+.landing-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.landing-more a { font-size: 14px; color: #45454f; text-underline-offset: 3px; }
+.landing-more a:hover { color: #1a1a1a; }
 
 /* Dropping an image anywhere on the page works, so the page says so. */
 .landing.dropping::after {
@@ -1657,3 +1666,29 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   .admin-search input { width: 11em; }
   .admin-aside { margin-left: 0; text-align: left; flex-basis: 100%; }
 }
+
+/* ── The search pages (app/[slug], lib/guides.tsx) ─────────────────────────
+   The privacy page's column and type, since these are read the same way, with
+   three things of their own: a button to the start page, a table for the
+   list of abbreviations, and the links to the other four. */
+.guide h1 { line-height: 1.2; margin-bottom: 14px; }
+.guide ol { margin: 0 0 10px; padding-left: 22px; }
+.guide li + li { margin-top: 4px; }
+.guide-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 22px 0 6px; }
+.guide-go span { font-size: 13.5px; color: #6b6b76; }
+.guide table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 15px; }
+.guide th {
+  text-align: left; padding: 0 12px 6px 0; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em; color: #8a8a99;
+}
+.guide td { padding: 8px 12px 8px 0; border-top: 1px solid #e6e6ec; vertical-align: top; line-height: 1.5; color: #33333b; }
+.guide td:first-child { white-space: nowrap; font-weight: 650; color: #1a1a1a; width: 9.5em; }
+.guide-end {
+  margin-top: 40px; padding: 20px 24px 22px;
+  background: #eeecf5; border: 1px solid #e3e0ec; border-radius: 16px;
+}
+.guide-end .guide-go { margin: 14px 0 0; }
+.guide-more { margin-top: 36px; }
+.guide-more ul { list-style: none; padding: 0; }
+.guide-more li + li { margin-top: 6px; }
+@media (max-width: 480px) { .guide td:first-child { white-space: normal; width: 6.5em; } }

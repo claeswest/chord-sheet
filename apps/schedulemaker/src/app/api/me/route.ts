@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { accountsEnabled, currentAccount, currentUserId, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { closeCustomer } from "@/lib/subscription";
+import { isAdminEmail } from "@/lib/admin";
 
 // GET    — is anyone signed in, and does this site have accounts at all?
 // DELETE — remove the signed-in person's account and everything in it.
@@ -17,7 +18,20 @@ export async function GET() {
   if (!account) return NextResponse.json({ enabled: true, user: null }, fresh);
   // The plan is sent so the page can draw the right doors open. It is not
   // what opens them: every route that depends on a plan asks again itself.
-  return NextResponse.json({ enabled: true, user: { email: account.email, plan: account.plan } }, fresh);
+  //
+  // `admin` likewise: it is there only for someone who is one, and all it
+  // does is make the header draw a link. /admin asks again for itself.
+  return NextResponse.json(
+    {
+      enabled: true,
+      user: {
+        email: account.email,
+        plan: account.plan,
+        ...(isAdminEmail(account.email) ? { admin: true } : {}),
+      },
+    },
+    fresh,
+  );
 }
 
 /**

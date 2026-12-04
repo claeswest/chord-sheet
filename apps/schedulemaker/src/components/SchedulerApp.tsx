@@ -199,7 +199,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
       .then(
         (d) =>
           live &&
-          setAccount({ enabled: Boolean(d.enabled), email: d.user?.email ?? null, plan: d.user?.plan }),
+          setAccount({
+            enabled: Boolean(d.enabled),
+            email: d.user?.email ?? null,
+            plan: d.user?.plan,
+            admin: d.user?.admin === true,
+          }),
       )
       .catch(() => live && setAccount({ enabled: false, email: null }));
     return () => {

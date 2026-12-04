@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
 const lora = Lora({ subsets: ["latin"], variable: "--font-lora", display: "swap" });
@@ -34,6 +35,11 @@ const TITLE = "Fixa schemat – ett skolschema som barnen faktiskt kan läsa";
 // The favicon and the iPhone home-screen icon are files next to this one
 // (icon.svg, apple-icon.png), which Next links on its own.
 export const metadata: Metadata = {
+  // What the short addresses in each page's metadata are short for: a page
+  // that says its canonical address is "/veckoschema-for-barn" means this
+  // site's. Without it those are built against the address of whichever
+  // deployment happened to render the page.
+  metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
   applicationName: "Fixa schemat",

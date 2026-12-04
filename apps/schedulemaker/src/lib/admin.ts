@@ -26,16 +26,30 @@ export async function isAdmin(): Promise<boolean> {
   // trap is described at currentUserId in lib/auth.ts.
   await connection();
 
-  const admins = (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  if (admins.length === 0) return false;
+  if (adminEmails().length === 0) return false;
 
   const id = await currentUserId();
   if (!id) return false;
   const user = await prisma.user.findUnique({ where: { id }, select: { email: true } });
-  return Boolean(user?.email && admins.includes(user.email.toLowerCase()));
+  return isAdminEmail(user?.email);
+}
+
+function adminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * Whether an address is on the list — for a caller that already knows whose
+ * address it is, having looked the account up for its own reasons.
+ *
+ * /api/me uses it to tell the header to draw a link to /admin. That link is a
+ * convenience and nothing else: the pages check for themselves, with isAdmin.
+ */
+export function isAdminEmail(email: string | null | undefined): boolean {
+  return Boolean(email && adminEmails().includes(email.trim().toLowerCase()));
 }
 
 /**

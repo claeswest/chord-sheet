@@ -4,7 +4,10 @@ import SiteHeader from "@/components/SiteHeader";
 // Shown after "Mejla mig en inloggningslänk". The link in the mail does the
 // signing in; this page only says where to look.
 
-export const metadata = { title: "Kolla din mejl – Fixa schemat" };
+export const metadata = {
+  title: "Kolla din mejl – Fixa schemat",
+  robots: { index: false, follow: false },
+};
 
 export default function VerifyRequestPage() {
   return (

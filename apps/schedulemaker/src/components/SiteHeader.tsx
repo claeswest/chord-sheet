@@ -30,7 +30,13 @@ import { signOutAction } from "@/app/actions";
  * to show open — and never for deciding: every route that depends on a plan
  * works it out again on the server.
  */
-export type Account = { enabled: boolean; email: string | null; plan?: "free" | "plus" };
+export type Account = {
+  enabled: boolean;
+  email: string | null;
+  plan?: "free" | "plus";
+  /** Draws the link to /admin. Nothing more: the pages there check for themselves. */
+  admin?: boolean;
+};
 
 /** What a schedule is called where it is named: its banner, else its class. */
 export function scheduleName(s: { heading?: string; title: string } | null | undefined): string {
@@ -64,7 +70,12 @@ export default function SiteHeader({
       .then(
         (d) =>
           live &&
-          setFound({ enabled: Boolean(d.enabled), email: d.user?.email ?? null, plan: d.user?.plan }),
+          setFound({
+            enabled: Boolean(d.enabled),
+            email: d.user?.email ?? null,
+            plan: d.user?.plan,
+            admin: d.user?.admin === true,
+          }),
       )
       .catch(() => live && setFound({ enabled: false, email: null }));
     return () => {
@@ -101,6 +112,9 @@ export default function SiteHeader({
         {account?.enabled && account.email && current !== "saved" && (
           <Link href="/scheman">Mina scheman</Link>
         )}
+        {/* For whoever runs the site, and nobody else is told it exists: the
+            server says `admin` only to an address on its list. */}
+        {account?.admin && <Link href="/admin">Admin</Link>}
         {/* Who is signed in, and the way out, on every page. They were on
             "Mina scheman" alone, so signing out from the editor meant going
             somewhere else first to find the button (the owner, 29 Nov 2026).

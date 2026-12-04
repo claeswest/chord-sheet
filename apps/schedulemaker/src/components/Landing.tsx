@@ -22,6 +22,7 @@ import Stepper from "./Stepper";
 import { SAMPLE_SCHEDULE, SAMPLE_TEACHERS } from "@/lib/sample";
 import { EMPTY_GLOSSARY, codesIn, withDefaultColors, withKnownNames } from "@/lib/glossary";
 import { FREE_THEMES, THEMES } from "@/lib/themes";
+import { GUIDE_LINKS } from "@/lib/guideLinks";
 
 const SAMPLE_SUBJECTS = codesIn(SAMPLE_SCHEDULE).subjects;
 const SAMPLE_GLOSSARY = withDefaultColors(
@@ -624,6 +625,22 @@ export default function Landing({
           <a href="/integritet">Allt om hur vi hanterar era uppgifter</a>
         </p>
       </footer>
+
+      {/* The five pages in lib/guides.tsx. They are written for people who
+          arrive from a search, and this is how a crawler that starts on the
+          front page finds them — and a parent who wants to know what IDH
+          means. Quiet, at the very bottom: nothing here is a step in making a
+          schedule. */}
+      <nav className="landing-more" aria-label="Läs mer">
+        <h2>Läs mer</h2>
+        <ul>
+          {GUIDE_LINKS.map((g) => (
+            <li key={g.slug}>
+              <a href={`/${g.slug}`}>{g.linkText}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {dragging && (
         <div className="dropnote" aria-hidden>

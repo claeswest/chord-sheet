@@ -440,6 +440,29 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   request anyway; in a production build only the route list was looked at.
   No build stamp (this app's `next.config.ts` sets no commit), no "Open in
   Stripe" link, no charts.
+  Since the same day the header has an "Admin" link for admins: `/api/me`
+  adds `admin: true` for an address on the list and for nobody else, and the
+  header draws the link from that. A convenience only — the pages still check
+  for themselves.
+- **Pages for search** (4 Dec 2026). The owner asked for about five pages
+  "loaded with good SEO terms". What was built is five pages that each answer
+  one thing people search for, in the words they search in, and that say
+  nothing the app does not do: `/skolschema-att-skriva-ut`,
+  `/forkortningar-pa-skolschemat` (a table of the subject abbreviations, the
+  one page that is useful to someone who never uses the app),
+  `/veckoschema-for-barn`, `/skolschema-med-symboler` and
+  `/hogstadiet-schema`. The text is in `src/lib/guides.tsx`, with its three
+  rules at the top; the addresses and names are in `src/lib/guideLinks.ts`,
+  apart, so that the start page can link to them without downloading their
+  text. One route draws all five (`app/[slug]`, a fixed list, anything else
+  404). With them came what the site lacked for a search engine: a
+  `sitemap.xml`, a `robots.txt`, the site's address as `metadataBase` so each
+  page can say its canonical address, and "noindex" on the sign-in pages. The
+  start page links to the five at the very bottom. Two of them say what the
+  app is *not* (no picture-support tool, no chore chart). No school system is
+  named: reading a Skola24 or SchoolSoft printout has not been tried as such,
+  so no page claims it. Nothing has been measured — whether they rank is not
+  known and will not be for weeks.
 - **Limits** live in `src/lib/plans.ts`, as in the other apps. There is one
   plan, and its 200-schedule ceiling is a guard, not a paywall.
 - **The activity log** records that something happened and how big it was
