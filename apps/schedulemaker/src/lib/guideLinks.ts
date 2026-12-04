@@ -12,6 +12,11 @@ export const GUIDE_LINKS = [
   { slug: "veckoschema-for-barn", linkText: "Veckoschema för barn" },
   { slug: "skolschema-med-symboler", linkText: "Schema med bilder för de minsta" },
   { slug: "hogstadiet-schema", linkText: "Schema för högstadiet" },
+  { slug: "sa-laser-du-skolschemat", linkText: "Så läser du skolschemat" },
+  { slug: "skriva-ut-skolschema", linkText: "Skriv ut skolschemat" },
+  { slug: "dela-klassens-schema", linkText: "Dela klassens schema" },
+  { slug: "fargkoda-skolschemat", linkText: "Färgkoda skolschemat" },
+  { slug: "skolschema-i-mobilen", linkText: "Skolschemat i mobilen" },
 ] as const;
 
 export type GuideSlug = (typeof GUIDE_LINKS)[number]["slug"];

@@ -457,6 +457,348 @@ const PAGES: Guide[] = [
       },
     ],
   },
+
+  // ── Five more, 4 Dec 2026, the same day and on the same rules ────────────
+  // The first is the other page that is useful to someone who never uses the
+  // app; the third is written for a mentor or a class parent, not for one
+  // family.
+  {
+    slug: "sa-laser-du-skolschemat",
+    metaTitle: "Så läser du skolschemat: veckor, grupper och tider | Fixa schemat",
+    description:
+      "Udda och jämna veckor, halvklass, grupper och små klockslag i hörnen. Så läser du ett skolschema, del för del – och gör det lättare att läsa.",
+    h1: "Så läser du skolschemat – veckor, grupper och klockslag",
+    lead: "Ett skolschema ska svara på en enda fråga: vad har jag nu? Ändå är det ofta svårt att läsa. Här går vi igenom delarna, en i taget.",
+    sections: [
+      {
+        heading: "Dagar och klockslag",
+        body: (
+          <p>
+            Veckans dagar står som kolumner, och tiden går uppifrån och ned. Klockslagen längs kanten
+            visar oftast bara hela timmar. När en lektion börjar och slutar står i stället med små
+            siffror i rutans hörn – det är dem du ska titta på.
+          </p>
+        ),
+      },
+      {
+        heading: "Vad som står i en ruta",
+        body: (
+          <p>
+            En ruta har oftast tre saker: ämnet, läraren och salen, alla förkortade. ”MA KRN 401”
+            betyder matematik med läraren KRN i sal 401. Vad ämnena heter i klartext står i listan
+            över <Link href="/forkortningar-pa-skolschemat">förkortningar på skolschemat</Link>.
+          </p>
+        ),
+      },
+      {
+        heading: "Udda och jämna veckor",
+        body: (
+          <p>
+            En del lektioner är bara varannan vecka. Då står det i rutan, till exempel ”udda veckor”
+            eller ”jämn v.”, eller så har skolan gjort två scheman, ett för varje. Vilket veckonummer
+            det är just nu ser du i kalendern i mobilen.
+          </p>
+        ),
+      },
+      {
+        heading: "Halvklass och grupper",
+        body: (
+          <p>
+            Två rutor bredvid varandra på samma tid betyder oftast att klassen är delad: halva klassen
+            har slöjd medan den andra har hemkunskap, och sedan byter de. Vilken grupp ditt barn hör
+            till står sällan på schemat. Fråga barnet eller mentorn.
+          </p>
+        ),
+      },
+      {
+        heading: "Flera språk i samma ruta",
+        body: (
+          <p>
+            När klassen har börjat med moderna språk läser eleverna olika språk samtidigt, och schemat
+            visar ofta alla i en och samma ruta. Bara ett av dem gäller ditt barn.
+          </p>
+        ),
+      },
+      {
+        heading: "Gör det lättare att läsa",
+        body: (
+          <p>
+            I Fixa schemat fotar du schemat och får det omgjort: ämnena utskrivna i klartext, tiden
+            inne i varje ruta, en ruta som är lika hög som lektionen är lång, och bara den grupp och
+            det språk som gäller ditt barn. En lektion som är varannan vecka får det utskrivet i
+            rutan.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    slug: "skriva-ut-skolschema",
+    metaTitle: "Skriv ut skolschemat på A4 eller A3 – eller som PDF | Fixa schemat",
+    description:
+      "Så får du ett skolschema som går att läsa på kylskåpet: liggande eller stående, A4 eller A3, färg eller bläcksnålt, utskrift eller PDF.",
+    h1: "Skriv ut skolschemat – A4 eller A3, färg eller svartvitt",
+    lead: "Ett schema som sitter på kylskåpet ska gå att läsa från andra sidan köket. Här är de val som avgör om det gör det – och hur du gör dem i Fixa schemat.",
+    sections: [
+      {
+        heading: "Liggande eller stående?",
+        body: (
+          <p>
+            Liggande passar de flesta. Fem dagar bredvid varandra får breda rutor, och ämne, lärare
+            och sal ryms på en rad. Stående ger smalare kolumner men mer plats på höjden, vilket kan
+            passa en lång skoldag. Du ser på skärmen hur det blir innan du skriver ut.
+          </p>
+        ),
+      },
+      {
+        heading: "A4 eller A3?",
+        body: (
+          <>
+            <p>
+              A4 räcker för en vanlig skolvecka. Är schemat för långt för ett ark krymps det så att
+              allt får plats, och du får veta hur mycket. Blir texten liten är A3 svaret: samma
+              schema på större papper.
+            </p>
+            <p>
+              Har du ingen A3-skrivare kan du spara schemat som PDF och skriva ut det på jobbet eller
+              biblioteket.
+            </p>
+          </>
+        ),
+      },
+      {
+        heading: "Färg eller svartvitt?",
+        body: (
+          <p>
+            Färgerna är ljusa med flit, så att de inte drar mycket bläck och texten syns ovanpå. Vill
+            du inte använda färg alls finns bläcksnål utskrift: svart på vitt med tunna ramar. Namn,
+            tider och symboler är kvar.
+          </p>
+        ),
+      },
+      {
+        heading: "Skriv ut eller spara som PDF",
+        body: (
+          <p>
+            Skriv ut öppnar webbläsarens vanliga utskrift. Välj samma pappersformat där som du valde i
+            schemat. Skapa PDF ger dig i stället en fil direkt – bra att skicka till den andra
+            föräldern, eller att skriva ut någon annanstans.
+          </p>
+        ),
+      },
+      {
+        heading: "Tre saker som gör det läsbart på håll",
+        body: (
+          <ul>
+            <li>
+              <strong>Större text när det finns plats.</strong> Är skoldagen kort görs texten större av
+              sig själv, så att rutorna inte står halvtomma.
+            </li>
+            <li>
+              <strong>Barnets namn överst.</strong> Det syns vems schema det är, också när det sitter
+              tre bredvid varandra.
+            </li>
+            <li>
+              <strong>Stora bokstäver</strong> för den som nyss har börjat läsa, om du vill.
+            </li>
+          </ul>
+        ),
+      },
+    ],
+  },
+  {
+    slug: "dela-klassens-schema",
+    metaTitle: "Dela klassens schema med föräldrarna – med en länk | Fixa schemat",
+    description:
+      "Gör klassens schema en gång och skicka en länk i klasschatten. Varje familj sätter sitt barns namn överst, gör sina val och skriver ut.",
+    h1: "Dela klassens schema – en gör jobbet, alla får schemat",
+    lead: "Alla i klassen har samma schema. Ändå sitter trettio föräldrar och tyder samma förkortningar var för sig. Det räcker att en gör det.",
+    sections: [
+      {
+        heading: "En gör schemat",
+        body: (
+          <p>
+            Mentorn eller en förälder fotar klassens schema, kollar tiderna och skriver in vad lärarna
+            heter. Det tar några minuter och görs en gång.
+          </p>
+        ),
+      },
+      {
+        heading: "Skicka en länk",
+        body: (
+          <p>
+            I sista steget finns Dela med klassen. Där får du en länk som du skickar i klasschatten
+            eller veckobrevet. Den som öppnar länken får schemat direkt och behöver varken fota eller
+            skapa något konto.
+          </p>
+        ),
+      },
+      {
+        heading: "Vad som följer med – och inte",
+        body: (
+          <ul>
+            <li>
+              <strong>Följer med:</strong> dagar, tider, ämnen, lärarnas namn, salar och anteckningar.
+            </li>
+            <li>
+              <strong>Följer inte med:</strong> rubriken med ditt barns namn, era val av språk och
+              grupp och den stil ni valt.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        heading: "Varje familj gör det till sitt",
+        body: (
+          <p>
+            Den som får länken skriver sitt eget barns namn överst, väljer barnets språk och grupp,
+            väljer stil och skriver ut. Det de ändrar stannar hos dem.
+          </p>
+        ),
+      },
+      {
+        heading: "Var ligger schemat?",
+        body: (
+          <p>
+            I själva länken, inte hos oss. Den som har länken har schemat, och det finns ingenting att
+            ta bort efteråt.
+          </p>
+        ),
+      },
+      {
+        heading: "Om schemat ändras",
+        body: (
+          <p>
+            Länken är en kopia av schemat som det såg ut när du skickade den. Byter en lektion sal får
+            du skicka en ny. I <Link href="/plus">Plus</Link> ingår en länk som alltid visar den senast
+            sparade versionen, så att ingen behöver få en ny.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    slug: "fargkoda-skolschemat",
+    metaTitle: "Färgkoda skolschemat – en färg per ämne | Fixa schemat",
+    description:
+      "Med en färg per ämne hittar barnet matten med en blick. Så färgkodar du ett skolschema, med färger som går att läsa och skriva ut.",
+    h1: "Färgkoda skolschemat – en färg per ämne",
+    lead: "Ögat hittar en färg långt innan det har läst ett ord. Därför fungerar ett färgkodat schema också för den som inte läser än: ”den gröna är matte” räcker.",
+    sections: [
+      {
+        heading: "En färg per ämne, inte per dag",
+        body: (
+          <p>
+            Det är ämnet som ska ha färgen. Då har matten samma färg på måndag som på torsdag, och det
+            syns direkt hur veckan ser ut: mycket svenska i början, idrott två gånger. En färg per dag
+            säger bara det som redan står överst i kolumnen.
+          </p>
+        ),
+      },
+      {
+        heading: "Det som brukar gå fel",
+        body: (
+          <ul>
+            <li>
+              <strong>För starka färger.</strong> Texten blir svår att läsa ovanpå, och bläcket tar
+              slut.
+            </li>
+            <li>
+              <strong>För få färger.</strong> När tre ämnen delar på samma gröna säger färgen ingenting
+              längre.
+            </li>
+            <li>
+              <strong>Raster i färg.</strong> Då ser lunchen ut som en lektion bland de andra.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        heading: "Så görs det här",
+        body: (
+          <p>
+            När schemat är avläst får varje ämne en egen ljus färg, och färgerna sprids så att de går
+            att skilja åt även när ämnena är många. Texten anpassar sig efter färgen så att den alltid
+            syns. Rast och lunch får ett grått band i stället för en färg.
+          </p>
+        ),
+      },
+      {
+        heading: "Byt till era egna färger",
+        body: (
+          <p>
+            Vill barnet att idrotten ska vara blå? Byt färg på ett ämne i taget, eller låt Slumpa
+            färger ge alla ämnen nya på en gång. Ångra tar dig tillbaka om det blev fel.
+          </p>
+        ),
+      },
+      {
+        heading: "Utan färgskrivare",
+        body: (
+          <p>
+            Skriver du ut i svartvitt finns bläcksnål utskrift, som tar bort färgerna helt. Då gör de
+            små symbolerna vid ämnena samma jobb: en boll för idrott, noter för musik.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    slug: "skolschema-i-mobilen",
+    metaTitle: "Skolschema i mobilen – utan att ladda ner en app | Fixa schemat",
+    description:
+      "Fota skolschemat med mobilen och gör om det direkt i webbläsaren. Ingen app att installera. Spara som PDF, dela med klassen eller skriv ut.",
+    h1: "Skolschemat i mobilen – utan att ladda ner en app",
+    lead: "Schemat kom hem på ett papper, och mobilen har du i handen. Mer behövs inte. Fixa schemat är en webbsida, så det finns ingen app att ladda ner.",
+    sections: [
+      {
+        heading: "Fota direkt",
+        body: (
+          <p>
+            Öppna sidan i mobilens webbläsare och tryck på Ladda upp schemat. Du kan fota schemat direkt
+            eller välja en bild du redan har. Lite snett eller skrynkligt går bra.
+          </p>
+        ),
+      },
+      {
+        heading: "Ändra med tummen",
+        body: (
+          <p>
+            Tryck på det som behöver ändras: en rubrik, en dag eller en lektion. Ett veckoschema är
+            bredare än en mobilskärm, så du sveper åt sidan för att se hela veckan.
+          </p>
+        ),
+      },
+      {
+        heading: "Ha schemat med dig",
+        body: (
+          <p>
+            Tryck på PDF, så får du schemat som en fil. Spara den i mobilen, eller skicka den till den
+            andra föräldern. Med ett konto kan du också spara schemat och öppna det på en annan mobil
+            eller dator.
+          </p>
+        ),
+      },
+      {
+        heading: "Skriva ut från mobilen",
+        body: (
+          <p>
+            Hittar mobilen din skrivare kan du skriva ut direkt. Annars sparar du PDF:en och skriver ut
+            den från en dator, eller mejlar den dit det finns en skrivare.
+          </p>
+        ),
+      },
+      {
+        heading: "Bra att veta",
+        body: (
+          <p>
+            Schemat är gjort för att skrivas ut och sitta på väggen, och det är där det är som bäst. På
+            mobilen fungerar allt, men själva redigeringen går fortare på en större skärm.
+          </p>
+        ),
+      },
+    ],
+  },
 ];
 
 /**

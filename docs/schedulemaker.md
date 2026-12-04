@@ -463,6 +463,15 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   named: reading a Skola24 or SchoolSoft printout has not been tried as such,
   so no page claims it. Nothing has been measured — whether they rank is not
   known and will not be for weeks.
+  Five more the same day, at the owner's request, on the same rules:
+  `/sa-laser-du-skolschemat` (how to read a timetable: odd and even weeks,
+  half classes, the small times in the corners — the second page that is
+  useful without the app), `/skriva-ut-skolschema`, `/dela-klassens-schema`
+  (written for a mentor or a class parent; what the share link carries and
+  does not is taken from the share dialog's own words), `/fargkoda-skolschemat`
+  and `/skolschema-i-mobilen` (which says plainly that there is no app, and
+  that editing is quicker on a larger screen). Ten in all; the start page
+  lists them in two rows at the bottom.
 - **Limits** live in `src/lib/plans.ts`, as in the other apps. There is one
   plan, and its 200-schedule ceiling is a guard, not a paywall.
 - **The activity log** records that something happened and how big it was
