@@ -679,8 +679,10 @@ Three things follow from the start page being reachable with a schedule open:
   inte sparat", "har ändringar som inte är sparade". That makes it the third
   header link to the open schedule (see `SiteHeader.tsx`); unlike the first
   two it is on the start page only and under this condition only.
-- Uploading there makes a new schedule. If the open one is not safely saved,
-  that is the same loss "Börja om" asks about, so it asks too.
+- Uploading there makes a new schedule in the open one's place, without
+  asking. Until 5 Dec 2026 it asked first when the open one was not safely
+  saved ("Ja, ersätt / Avbryt"); the owner took that out: whoever uploads a
+  new timetable expects it to replace the old one. "Börja om" still asks.
 - "Nytt schema" is therefore just a link to the start page. The open schedule
   stays where it is until something replaces it.
 

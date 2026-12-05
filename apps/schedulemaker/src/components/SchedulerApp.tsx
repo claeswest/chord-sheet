@@ -656,16 +656,13 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   }
 
   // ── Replacing a schedule from the start page ─────────────────────────
-  // The start page can now be reached with a schedule open, and uploading
-  // there makes a new one. If the open one is not safely saved, that is the
-  // same loss "Börja om" asks about — so this asks too, and holds the upload
-  // until it is answered.
-  const [pendingRead, setPendingRead] = useState<null | { run: () => void }>(null);
-  function guarded(run: () => void) {
-    const atRisk = schedule !== null && (!savedId || unsaved);
-    if (atRisk) setPendingRead({ run });
-    else run();
-  }
+  // The start page can be reached with a schedule open, and uploading there
+  // makes a new one in its place — without asking. It did ask ("Du har redan
+  // ett schema öppet som inte är sparat. Ja, ersätt / Avbryt") whenever the
+  // open one was not safely saved. The owner took the question out on 5 Dec
+  // 2026: whoever uploads a new timetable expects it to take the old one's
+  // place, and a question in the way of that is one more thing to read.
+  // "Börja om" still asks, because there nothing comes instead.
 
   /**
    * A PDF with more than one page, waiting for the page to be pointed out.
@@ -992,7 +989,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   // matter needed (29 Nov 2026): a whole row above the headline, to say that
   // something is where it was left. The sentence is the link's tooltip now.
   const openLink =
-    view === "start" && schedule && settled && openOnlyHere && !pendingRead && !busy && phase === null
+    view === "start" && schedule && settled && openOnlyHere && !busy && phase === null
       ? {
           name: scheduleName(schedule) || "Ditt schema",
           note: !account?.email
@@ -1034,30 +1031,6 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           and an A3 schedule comes out cropped. */}
       <style>{`@page { size: ${sheetPaper.css}; margin: 0; }
         .sheet { width: ${sheetPaper.w}; min-height: ${sheetPaper.h}; }`}</style>
-      {view === "start" && pendingRead && (
-        <div className="notice no-print" role="alertdialog" aria-label="Ersätta schemat?">
-          <p>
-            <strong>Du har redan ett schema öppet som inte är sparat.</strong> Ett nytt ersätter
-            det.
-          </p>
-          <span className="confirm">
-            <button
-              className="danger"
-              onClick={() => {
-                const { run } = pendingRead;
-                setPendingRead(null);
-                run();
-              }}
-            >
-              Ja, ersätt
-            </button>
-            <button className="quiet" onClick={() => setPendingRead(null)}>
-              Avbryt
-            </button>
-          </span>
-        </div>
-      )}
-
       {view === "start" && pdfPick && (
         <div className="overlay no-print" onClick={closePdfPick}>
           <div
@@ -1105,8 +1078,8 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           busy={busy}
           phase={phase}
           error={error}
-          onPhoto={(file) => guarded(() => pickPhoto(file))}
-          onText={(t) => guarded(() => read({ text: t }))}
+          onPhoto={(file) => void pickPhoto(file)}
+          onText={(t) => void read({ text: t })}
           theme={sample.theme}
           onTheme={(id) => setSample((s) => ({ ...s, theme: id }))}
           ink={sample.ink}
