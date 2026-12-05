@@ -259,16 +259,17 @@ const inUse = (colors: Record<string, string>) =>
  * white does — so this is the choice the contrast formula would make, not a
  * guess at one.
  *
- * The small text — the times, the room — is a grey, and a grey that reads on
- * a card as pale as paper does not on the palette's deeper colours: 3.3 to 1
- * on Slöjd's terracotta, in ten-pixel type. Under 0.75 the grey is a darker
- * one, which is 4.5 or better on every colour in the palette and still
- * plainly lighter than the subject's name above it.
+ * The small text — the times, the room — is a grey, and a dark one: 7 to 1 or
+ * better on the palette's pale colours and 4.8 on its deepest, and still
+ * plainly lighter than the subject's name above it. It was a paler grey on
+ * the pale cards, 4.2 to 5.3 to 1, which passes on a screen; a review of a
+ * real sheet found it too light, above all in print, where a home printer
+ * makes small grey type out of dots.
  */
 export function inkOn(hex: string): { ink: string; muted: string } {
-  const lum = luminance(hex);
-  if (lum <= 0.179) return { ink: "#f4f5ff", muted: "#c5cae8" };
-  return { ink: "#1a1a1a", muted: lum > 0.75 ? "#5f5f68" : "#45454d" };
+  return luminance(hex) > 0.179
+    ? { ink: "#1a1a1a", muted: "#45454d" }
+    : { ink: "#f4f5ff", muted: "#c5cae8" };
 }
 
 /**

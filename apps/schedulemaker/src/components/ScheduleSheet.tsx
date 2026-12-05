@@ -363,6 +363,7 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
         const card = slot.querySelector<HTMLElement>(":scope > .lesson");
         if (!card) continue;
         card.style.removeProperty("--card-scale");
+        card.removeAttribute("data-snug");
         const room = slot.clientHeight;
 
         const tallEnough = () => card.scrollHeight <= room;
@@ -387,6 +388,13 @@ function useFitCards(ref: React.RefObject<HTMLDivElement | null>) {
           s === 1
             ? card.style.removeProperty("--card-scale")
             : card.style.setProperty("--card-scale", String(s));
+
+        // The small text — the times, the room — is set larger than it used to
+        // be, where the box can hold it. Where it cannot, the box goes back to
+        // the old size before anything is shrunk (data-snug, in the
+        // stylesheet), and from there on is fitted exactly as it always was:
+        // a full day must not pay for the larger type with a smaller subject.
+        if (!tallEnough() || !wideEnough()) card.setAttribute("data-snug", "");
 
         let scale = 1;
         // Height first, and it is not optional: a card taller than its slot

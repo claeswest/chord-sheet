@@ -382,6 +382,40 @@ fits its column. Portrait measured in Papper only. Not seen in a PDF or on
 paper; the margins are the part a printer could disagree with, and 10–11mm is
 well inside what home printers reach.
 
+**The small text** (5 Dec 2026, the same review; the owner said where it
+came from — he showed one sheet to ChatGPT and asked for its opinion on the
+typography — and to act on it only where it was right). Its point: the
+times, the room and the teacher are too small and too pale, above all in
+print; make them darker and 15–20% larger. Right about the colour, half
+right about the size.
+
+- **Darker, everywhere.** On a coloured card the small text is one dark
+  grey (`inkOn`): 7 to 1 or better on the pale colours where it was 4.2 to
+  5.3, which passes on a screen and is dots on a home printer. On a break it
+  is the ink at 0.8 where it was 0.6, which was 4 to 1 on the grey band. On a
+  subject nobody has coloured it is the style's muted colour brought halfway
+  to its ink.
+- **Larger only where the box has room** (`--meta-size`, and `data-snug` set
+  by `useFitCards`). 11px where it was 10, and 9.5 where a one-row box had
+  8.5. Giving it to every box was tried first, at three sizes, and measured
+  on five sheets: on a full day it made more boxes too small for their text,
+  and such a box is scaled down whole, so the times came out the size they
+  had been and the subject's name smaller. So a box that cannot hold the
+  larger text goes back to the old size first and is then fitted exactly as
+  before. On all five sheets the same boxes are shrunk by the same amount as
+  before; on a made-up full day of thirteen things 35 of 50 lessons have the
+  larger text, on an ordinary week all but one.
+- **Ten per cent, not fifteen.** At 11.5px the time was 92% of the subject's
+  size, and on a sheet whose type has been grown they read as one line in two
+  weights. A break keeps the old size: its name is set smaller than a
+  subject's, and its time must not be the larger. The box that holds several
+  options keeps it too, because its rows are sized from that line.
+
+What the review could not see from one sheet is the reason for the second
+point: the same rule has to hold on a day with five lessons and on one with
+thirteen. Not seen in a PDF or on paper, which is where this change is meant
+to matter, and not looked at in the Plus styles.
+
 ### Privacy — the constraint everything else bends around
 
 There is no account, no database and nothing stored on a server. The schedule
