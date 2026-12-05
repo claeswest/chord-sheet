@@ -510,6 +510,23 @@ without a schedule open: never more than two rows, nothing wider than the
 window. Not looked at on a real phone, and not in a browser too old for
 container queries, where the name is kept and the links drop.
 
+**The pages under it.** With the bar one width everywhere, the owner saw the
+same day that "Mina scheman" was not: its column was 760px and centred, so
+its heading stood 170px in from the logo, where the start page's stands
+under it. Now the page is the bar's width and what is on it keeps 760px,
+from the left (`.saved-page > *`); a row of the list is not better for being
+1100px long. `/admin` was 1040px and is 1100. The pages that are text to
+read — the guides, the privacy page, Plus, signing in — are still narrow
+and centred, on purpose: they are reading columns.
+
+The bar also stood 7px further right on a page too short to scroll than on
+one that scrolls, the scrollbar's width halved. `html { overflow-y: scroll }`
+on screen takes the scrollbar's place on every page. `scrollbar-gutter` was
+tried first and does the same to the layout, but leaves an empty strip
+beside the white bar. Measured: the logo is at the same place on a page that
+scrolls and one that does not. What the strip looks like on a short page has
+not been seen; the preview's pictures do not include scrollbars.
+
 **A link in the strip to the schedule that is open has come and gone.** It was
 there twice in one day, on every page: as "Mitt schema", which beside "Mina
 scheman" raised the question it should have answered (someone with three saved
