@@ -1226,19 +1226,31 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    beside .subject, not inside it, so an em here is the card's inherited size
    and the icon would have stayed put while the fit measurement shrank the
    words next to it. */
+/* In colour since 4 Dec 2026 (SubjectIcon.tsx), so: a finer line than the
+   2.1 the outlines had, to leave the colour some room; full strength, where
+   they were faded to 80% to sit back beside the word; and a little larger,
+   1.25 of the subject's size against 1.2, which is as large as fits in the
+   subject's own line without making any card taller. */
 .subject-icon {
   flex: 0 0 auto;
-  width: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.2);
-  height: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.2);
-  fill: none; stroke: currentColor; stroke-width: 2.1;
+  width: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.25);
+  height: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.25);
+  fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round;
-  align-self: center; opacity: 0.8;
+  align-self: center;
 }
 /* The symbols have a faint wash of their own colour (SubjectIcon.tsx). Not on
    the ink-saving sheet: that one is black lines on white, and a grey patch
    in every box is what a mono laser turns into a ragged one. The dots that
    are solid stay — they are the drawing, not a tint of it. */
 [data-ink="save"] .subject-icon [fill-opacity] { fill: none; }
+/* The coloured symbols without their colours: every fill that is not the
+   line's own ink turns to paper, a white line drawn on a colour turns to ink,
+   and a dab that had no line of its own gets one, or the palette would be
+   left without its paint. What is left is the drawing as an outline. */
+[data-ink="save"] .subject-icon [fill]:not([fill="currentColor"]):not([fill="none"]):not([fill="#1a1a1a"]) { fill: #ffffff; }
+[data-ink="save"] .subject-icon [stroke="#ffffff"] { stroke: currentColor; }
+[data-ink="save"] .subject-icon circle[stroke="none"]:not([fill="currentColor"]) { stroke: currentColor; }
 /* A break in a short box is compact first: it has less room, and giving it a
    shape of its own was never meant to cost it a line. */
 .lesson.pause.compact { --subject-size: 9.5px; }

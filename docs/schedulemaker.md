@@ -126,6 +126,21 @@ sheet — one component, because two would drift.
   drawn, a second speech bubble, a foot under the globe, four maths signs
   where there were two. Looked at from 128 px down to 12, on light and dark,
   and on the sample in all eight styles. Slöjd and Teknik still have none.
+  **Redrawn again on 4 Dec 2026, in colour**, after the owner looked at them
+  once more and found them "lite simpla och inte så bra". An outline with a
+  tint was still an outline, and at five millimetres that is a few grey lines
+  beside a word. Each is now a small picture of the thing in its own colours —
+  a football with its black patches, a palette with four dabs of paint, a blue
+  globe with green land, four coloured keys for maths — with the line kept, in
+  the card's own ink. Three subjects got one for the first time: scissors for
+  slöjd (and a hammer where a schedule says träslöjd), a cog for teknik and a
+  kite for fritids. The colours are attributes on the shapes; the ink-saving
+  sheet turns every fill to paper and every white line to ink, so each one is
+  still a drawing as an outline. They are 1.25 of the subject's size, the
+  height of its line exactly: at 1.3 two short cards on the sample were shrunk
+  a step for it. Looked at from 96 px down to 13, on light and dark, on the
+  sample in the nine free styles and ink-saving, with no card overflowing and
+  no card shrunk that was not before. Not seen in a PDF or on paper.
 
 ### Styles and settings
 

@@ -333,9 +333,10 @@ const PAGES: Guide[] = [
         body: (
           <>
             <p>
-              Nio ämnen har en egen liten bild: en boll för idrott, noter för musik, en penna för bild,
-              en bok för svenska, pratbubblor för engelska och andra språk, en kolv för NO, en jordglob
-              för SO, räknetecken för matte och en gryta för hemkunskap. Lunchen har kniv och gaffel.
+              Elva ämnen har en egen liten bild i färg: en fotboll för idrott, noter för musik, en
+              palett för bild, en bok för svenska, pratbubblor för engelska och andra språk, en kolv för
+              NO, en jordglob för SO, räknetecken för matte, en gryta för hemkunskap, en sax för slöjd
+              och ett kugghjul för teknik. Lunchen har tallrik och bestick, och fritids en drake.
             </p>
             <p>Symbolerna går att stänga av den dag barnet inte behöver dem längre.</p>
           </>
