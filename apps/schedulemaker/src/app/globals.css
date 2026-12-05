@@ -239,8 +239,14 @@
 [data-theme="arcade"] .sheet h1.banner {
   display: inline-block; max-width: calc(100% - 80mm);
   font-family: var(--font-pixelify), var(--font-grotesque);
-  font-weight: 700; font-size: 31px; letter-spacing: 0.04em; line-height: 1.15;
-  text-shadow: 2px 2px 0 var(--accent);
+  /* 600 with a pale shadow. It was 700 with a red one, and the owner could not
+     read it: in this face the bold closes the letters up, and a shadow as
+     strong as the text, two pixels off, fills in what was left — the C of
+     SCHEMA was an O. Tried six ways side by side on "HANNAS COOLA SCHEMA";
+     the lighter weight is what makes it readable, and a shadow only a little
+     darker than the paper keeps the depth without touching the letters. */
+  font-weight: 600; font-size: 32px; letter-spacing: 0.06em; line-height: 1.15;
+  text-shadow: 2px 2px 0 #b9d6f2;
 }
 [data-theme="arcade"] .thead { border-bottom: 4px solid var(--ink); }
 [data-theme="arcade"] .dayname {
