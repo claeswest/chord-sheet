@@ -34,6 +34,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoMark, SITE_NAME } from "@/components/Logo";
 import { signOutAction } from "@/app/actions";
+import { SHEET_STORE, type StoredSheet } from "@/lib/sheetState";
 
 /**
  * Who is signed in, as a page knows it. The plan is for drawing — which doors
@@ -48,6 +49,22 @@ export type Account = {
   admin?: boolean;
 };
 
+/**
+ * The schedule open in this browser, if it is one that is saved in an account.
+ *
+ * Read where it is kept and not handed down from the page: "Logga ut" is on
+ * every page, and most of them know nothing about the schedule.
+ */
+function savedCopyHere(): { name: string; changed: boolean } | null {
+  try {
+    const raw = localStorage.getItem(SHEET_STORE);
+    const s = raw ? (JSON.parse(raw) as StoredSheet) : null;
+    return s?.schedule && s.savedId ? { name: scheduleName(s.schedule), changed: Boolean(s.dirty) } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** What a schedule is called where it is named: its banner, else its class. */
 export function scheduleName(s: { heading?: string; title: string } | null | undefined): string {
   return s ? s.heading?.trim() || s.title.trim() : "";
@@ -58,6 +75,7 @@ export default function SiteHeader({
   section,
   account: given,
   open,
+  onSignOut,
 }: {
   /**
    * Which page this is: its link is marked, not left out. "login" is the two
@@ -78,8 +96,49 @@ export default function SiteHeader({
    * The note finishes the sentence the name starts: "… är öppet".
    */
   open?: { name: string; note: string; unsaved: boolean };
+  /**
+   * Called as "Logga ut" goes through, after the browser's copy of a saved
+   * schedule has been removed — for a page that also holds that schedule in
+   * memory and would otherwise go on showing it.
+   */
+  onSignOut?: () => void;
 }) {
   const [found, setFound] = useState<Account | null>(null);
+  /** Set while "Logga ut" is waiting for an answer: the schedule whose changes would go. */
+  const [leaving, setLeaving] = useState<string | null>(null);
+
+  /**
+   * Signing out takes the account's schedule out of this browser.
+   *
+   * It used to stay. The owner signed out and found the schedule he had
+   * saved in his account still named in the bar, one press from open, for
+   * whoever sat down next (5 Dec 2026). A saved schedule is the account's:
+   * it is there to be opened again after signing in, and privacy page and
+   * list both say it is shown to nobody else.
+   *
+   * A schedule that was never saved stays. It is not the account's — nothing
+   * of it is anywhere but here, and removing it would be throwing away work
+   * with no copy, which is exactly what it is for someone who never signed in.
+   *
+   * Changes made since the last save go with the copy, so those are asked
+   * about first. Returns false when it has asked instead of gone ahead.
+   */
+  function forgetSaved(asked: boolean): boolean {
+    const copy = savedCopyHere();
+    if (copy?.changed && !asked) {
+      setLeaving(copy.name || "Schemat");
+      return false;
+    }
+    if (copy) {
+      try {
+        localStorage.removeItem(SHEET_STORE);
+      } catch {
+        /* nothing to be done about a store that cannot be written */
+      }
+    }
+    onSignOut?.();
+    return true;
+  }
 
   // A page that did not ask who is signed in — the server-rendered ones —
   // leaves it to this.
@@ -168,7 +227,12 @@ export default function SiteHeader({
             <span className="site-who" title={account.email}>
               {account.email}
             </span>
-            <form action={signOutAction}>
+            <form
+              action={signOutAction}
+              onSubmit={(e) => {
+                if (!forgetSaved(false)) e.preventDefault();
+              }}
+            >
               <button type="submit">Logga ut</button>
             </form>
           </>
@@ -180,6 +244,26 @@ export default function SiteHeader({
         )}
       </nav>
       </div>
+      {/* Under the bar and as wide as it, not in the row: on a phone the row
+          has no room for a sentence. */}
+      {leaving !== null && (
+        <div className="site-ask" role="alertdialog" aria-label="Logga ut utan att spara?">
+          <p>
+            <strong>{leaving} har ändringar som inte är sparade.</strong> Loggar du ut försvinner
+            de; schemat finns kvar i kontot som det var när du sparade senast.
+          </p>
+          <span className="confirm">
+            <form action={signOutAction} onSubmit={() => void forgetSaved(true)}>
+              <button type="submit" className="danger">
+                Logga ut ändå
+              </button>
+            </form>
+            <button type="button" className="quiet" onClick={() => setLeaving(null)}>
+              Avbryt
+            </button>
+          </span>
+        </div>
+      )}
     </header>
   );
 }

@@ -13,8 +13,11 @@ import { signOut } from "@/lib/auth";
  *
  * The header's "Logga ut", on every page. Nothing to check first: it ends the
  * session of whoever sent the request, and for someone not signed in it does
- * nothing at all. A schedule open in the browser stays there — it was never
- * the account's until it was saved.
+ * nothing at all.
+ *
+ * What happens to the schedule open in the browser is decided before this is
+ * called, by the header (forgetSaved in SiteHeader.tsx): one saved in the
+ * account is taken out of the browser, one never saved stays.
  */
 export async function signOutAction() {
   await signOut({ redirectTo: "/" });

@@ -168,6 +168,11 @@ export default function PrivacyPage() {
           reklam.
         </p>
         <p>
+          <strong>När du loggar ut.</strong> Är schemat du har öppet sparat i kontot tas det bort
+          ur webbläsaren; det finns kvar i kontot. Ett schema som du aldrig har sparat ligger kvar
+          i webbläsaren, eftersom det inte finns någon annanstans.
+        </p>
+        <p>
           <strong>Så tar du bort det.</strong> Under Mina scheman kan du ta bort ett schema i taget,
           eller trycka på Ta bort mitt konto. Då försvinner kontot, alla sparade scheman och
           inloggningen direkt. Räkningen blir kvar, men utan koppling till dig. Ett schema som du

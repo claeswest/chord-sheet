@@ -684,6 +684,25 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   one had to go somewhere else first to find it. The header is a client
   component, so the button calls `signOutAction` in `src/app/actions.ts`. On a
   phone the header drops the address and Mina scheman shows it instead.
+  **Signing out takes a saved schedule out of the browser (5 Dec 2026).** The
+  owner signed out and the header still offered his saved schedule by name:
+  the copy in `localStorage` outlived the session, so whoever used the browser
+  next could open it. Now the form's `onSubmit` (`forgetSaved` in
+  `SiteHeader.tsx`) removes the stored sheet when it carries a `savedId` — it
+  is in the account, nothing is lost. If that sheet is `dirty`, the changes
+  exist nowhere else, so the submit is stopped and a row under the bar asks
+  first ("Logga ut ändå" / "Avbryt"). A schedule that was never saved stays:
+  the browser is the only place it is, and somebody who signs out to hand the
+  computer over can remove it with "Börja om". It is done in the browser and
+  not in `signOutAction` because the server cannot reach `localStorage`. On
+  the start page the editor is told too (`onSignOut`), so the name leaves the
+  bar at once; inside the editor it is not, since letting go of the schedule
+  there sends the editor to the start page in a race with the sign-out. A
+  session that ends by itself (30 days) clears nothing — nothing runs then.
+  The privacy page says the same in section 5. Tried locally with test
+  accounts: from the start page, from Mina scheman with unsaved changes (both
+  answers, desktop and 375px), from the editor with a never-saved schedule
+  and with a saved one. Not tried on the live site.
 - **Admin** (`/admin`, 4 Dec 2026), asked for "similar to the other sites".
   Three read-only views modelled on the recipe app's: an overview (people,
   saved schedules, Plus, who asked about Plus, and a short list of who needs

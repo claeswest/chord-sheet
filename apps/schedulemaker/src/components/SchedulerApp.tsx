@@ -895,6 +895,16 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
         section={view === "editor" && schedule ? (savedMode ? "saved" : "new") : undefined}
         account={account}
         open={openLink}
+        // The header has taken the saved schedule out of the browser's
+        // store. On the start page this page still holds it, and signing out
+        // lands on the start page: without this it would go on being named
+        // in the bar, and be written back to the store at the next change.
+        // In the editor it is left alone until the page is left, which is
+        // at once — letting go of it there sends the editor to the start
+        // page by itself, in a race with the signing out.
+        onSignOut={() => {
+          if (view === "start" && savedId) startOver();
+        }}
       />
       <main className={view === "editor" && schedule ? "app has-bar" : "app"}>
       {/* @page can't be set from a class, so the chosen size is injected.

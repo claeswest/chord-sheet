@@ -996,6 +996,15 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
 }
 /* 140px: the mark and the name are 139.3px wide together. */
 @container (max-width: 140px) { .site-brand .wordmark { display: none; } }
+/* The question "Logga ut" asks when there are unsaved changes: a row under
+   the links, in the bar and as wide as its contents. */
+.site-ask {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  max-width: 1100px; margin: 0 auto; padding: 10px 20px 12px;
+  border-top: 1px solid #ececf2; font-size: 14px; line-height: 1.45; color: #1a1a1a;
+}
+.site-ask p { flex: 1 1 280px; margin: 0; }
+.site-ask form { display: contents; }
 /* The page starts a little closer under the bar than it did under nothing.
    On screen only: the bar is not printed but is still there in front of the
    page, and this rule outranks the one that takes the page's padding away
