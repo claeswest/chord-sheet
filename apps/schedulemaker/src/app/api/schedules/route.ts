@@ -3,7 +3,7 @@ import { currentAccount, currentUserId, withinPlan } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { PLANS } from "@/lib/plans";
 import { cleanState } from "@/lib/sheetState";
-import { countSchedules, createSchedule, lessonCount, listSchedules } from "@/lib/scheduleDb";
+import { countSchedules, createSchedule, lessonCount, listLooks, listSchedules, type Look } from "@/lib/scheduleDb";
 import { linkedIds } from "@/lib/linkDb";
 
 // The signed-in person's saved schedules: list them, add one.
@@ -24,13 +24,15 @@ export async function GET() {
   if (!userId) return unauthorized();
   // Which of them have a link is asked separately and allowed to fail: the
   // list is what this page is for, and it must not go blank because the
-  // links' table could not be read.
-  const [schedules, linked] = await Promise.all([
+  // links' table could not be read. The same goes for what each one looks
+  // like — without it a row gets a plain picture, and is still a row.
+  const [schedules, linked, looks] = await Promise.all([
     listSchedules(userId),
     linkedIds(userId).catch(() => [] as string[]),
+    listLooks(userId).catch(() => ({}) as Record<string, Look>),
   ]);
   return NextResponse.json(
-    { schedules: schedules.map((s) => ({ ...s, linked: linked.includes(s.id) })) },
+    { schedules: schedules.map((s) => ({ ...s, linked: linked.includes(s.id), look: looks[s.id] })) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

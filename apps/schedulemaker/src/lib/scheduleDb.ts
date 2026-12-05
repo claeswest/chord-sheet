@@ -38,6 +38,46 @@ export function listSchedules(userId: string): Promise<SavedItem[]> {
   });
 }
 
+/** What a schedule looks like from across the room: its style, and its colours. */
+export type Look = { theme: string; ink: boolean; colors: string[] };
+
+/**
+ * The look of each of their schedules, by id, for the small picture beside
+ * its name in the list.
+ *
+ * Asked of the database as three values out of the stored sheet, not by
+ * reading the sheets: a sheet is some 15 kB, an account may keep hundreds, and
+ * the list needs a style's name and a few colours from each. One statement,
+ * which is what the HTTP driver can run (see updateSchedule).
+ *
+ * Nothing in the answer is from the timetable itself — no name, class, school
+ * or subject. The colours come back in no order that means anything: the
+ * database keeps a sheet's keys sorted its own way.
+ */
+export async function listLooks(userId: string): Promise<Record<string, Look>> {
+  const rows = await prisma.$queryRaw<{ id: string; theme: string | null; ink: boolean | null; colors: unknown }[]>`
+    SELECT "id",
+           "state"->>'theme' AS "theme",
+           ("state"->>'ink') = 'true' AS "ink",
+           "state"->'glossary'->'colors' AS "colors"
+    FROM "Schedule"
+    WHERE "userId" = ${userId}`;
+  const looks: Record<string, Look> = {};
+  for (const r of rows) {
+    const found =
+      r.colors && typeof r.colors === "object" && !Array.isArray(r.colors)
+        ? Object.values(r.colors as Record<string, unknown>)
+        : [];
+    // Checked again on the way out, though cleanState checked them on the way
+    // in: these end up in a style attribute.
+    const colors = [
+      ...new Set(found.filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase())),
+    ].slice(0, 4);
+    looks[r.id] = { theme: typeof r.theme === "string" ? r.theme : "", ink: r.ink === true, colors };
+  }
+  return looks;
+}
+
 export function countSchedules(userId: string): Promise<number> {
   return prisma.schedule.count({ where: { userId } });
 }

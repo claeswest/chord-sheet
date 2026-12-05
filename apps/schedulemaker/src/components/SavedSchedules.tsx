@@ -18,12 +18,54 @@
 //
 // Both kinds of delete are armed before they fire, like "Börja om" in the
 // editor. Neither can be undone, and the buttons sit next to "Öppna".
+//
+// The whole row opens the schedule, not only its button (5 Dec 2026, the
+// owner's ask). It is still one control: "Öppna" is stretched over the row
+// with a pseudo-element, and the two buttons beside it stand above that. A
+// row made clickable with a handler of its own would have been a second way
+// to do the same thing that a keyboard could not reach.
+//
+// Each row has a small picture of its schedule, in that schedule's own style
+// and colours (Tile, below). Two children's schedules are told apart by it
+// before either name is read — and it is the same paper that is on the fridge.
+//
+// Under the list is the account: who is signed in, which plan, and the way to
+// delete it all. Those were three things in three places — the address in
+// the heading on a phone, the plan as a line at the very bottom, under the
+// button that deletes the account — and are one card now.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SHEET_STORE, type StoredSheet } from "@/lib/sheetState";
+import { isPlusTheme } from "@/lib/themes";
 
-type Item = { id: string; title: string; detail: string | null; updatedAt: string; linked?: boolean };
+type Look = { theme: string; ink: boolean; colors: string[] };
+type Item = { id: string; title: string; detail: string | null; updatedAt: string; linked?: boolean; look?: Look };
+
+/**
+ * A schedule, at the size of a thumbnail: the style's paper, the rule under
+ * the day names in its accent, and four lessons in the schedule's own colours.
+ *
+ * It wears the style the way the sheet does — `data-theme` and `data-ink`
+ * set the same variables — so a new style needs nothing here. A schedule
+ * whose look could not be fetched gets the default paper with pale boxes.
+ */
+function Tile({ look }: { look?: Look }) {
+  const ink = look?.ink === true;
+  return (
+    <span className="saved-tile" data-theme={look?.theme || undefined} data-ink={ink ? "save" : undefined} aria-hidden>
+      <span className="saved-tile-rule" />
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className="saved-tile-box"
+          // Ink-saving has no fills: there the boxes are outlines, as on the sheet.
+          style={!ink && look?.colors[i] ? { background: look.colors[i] } : undefined}
+        />
+      ))}
+    </span>
+  );
+}
 
 const dateOf = (iso: string) =>
   new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
@@ -39,10 +81,21 @@ function localSheet(): StoredSheet | null {
   }
 }
 
-export default function SavedSchedules() {
+export default function SavedSchedules({
+  email,
+  planName,
+  plus,
+}: {
+  email: string;
+  planName: string;
+  /** Whether the account has Plus: decides what is said about the plan, and whether a Plus style is drawn. */
+  plus: boolean;
+}) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  /** The id being opened, so its button can say so while the page changes. */
+  const [opening, setOpening] = useState<string | null>(null);
   /** The id whose delete is armed, or "account" for the whole account. */
   const [armed, setArmed] = useState<string | null>(null);
   /** The id waiting for "yes, replace the unsaved schedule in the editor". */
@@ -76,6 +129,7 @@ export default function SavedSchedules() {
       return;
     }
     setBusy(id);
+    setOpening(id);
     setError(null);
     try {
       const res = await fetch(`/api/schedules/${id}`);
@@ -87,6 +141,7 @@ export default function SavedSchedules() {
     } catch (e) {
       setError((e instanceof Error && e.message) || "Det gick inte att öppna schemat. Försök igen.");
       setBusy(null);
+      setOpening(null);
     }
   }
 
@@ -157,19 +212,48 @@ export default function SavedSchedules() {
         </p>
       )}
 
-      {items === null && !error && <p className="hint">Hämtar dina scheman…</p>}
+      {/* Rows of the shape the list will have, so the page does not jump when
+          it arrives. Said in words to whoever cannot see them. */}
+      {items === null && !error && (
+        <>
+          <p className="visually-hidden" role="status">
+            Hämtar dina scheman…
+          </p>
+          <ul className="saved-list" aria-hidden>
+            {[0, 1].map((i) => (
+              <li key={i} className="saved-item saved-ghost">
+                <span className="saved-tile" />
+                <div className="saved-text">
+                  <span className="ghost-line" style={{ width: "34%" }} />
+                  <span className="ghost-line" style={{ width: "52%" }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {items !== null && items.length === 0 && (
-        <p className="saved-empty">
-          Du har inga sparade scheman än. Gör ett schema och tryck på <strong>Spara</strong>, så
-          hamnar det här. <Link href="/">Gör ett schema</Link>
-        </p>
+        <div className="saved-empty">
+          <p>
+            <strong>Inga sparade scheman än.</strong> Gör ett schema och tryck på <strong>Spara</strong>, så
+            hamnar det här.
+          </p>
+          <Link href="/" className="btn primary">
+            Gör ett schema
+          </Link>
+        </div>
       )}
 
       {items !== null && items.length > 0 && (
         <ul className="saved-list">
           {items.map((item) => (
             <li key={item.id} className="saved-item">
+              {/* A Plus style on an account without Plus opens in the default
+                  style, so that is what its picture shows. */}
+              <Tile
+                look={item.look && !plus && isPlusTheme(item.look.theme) ? { ...item.look, theme: "" } : item.look}
+              />
               <div className="saved-text">
                 <p className="saved-title">
                   {item.title}
@@ -178,11 +262,11 @@ export default function SavedSchedules() {
                       link itself is in the schedule's share dialog. */}
                   {item.linked && <span className="saved-linked">Delas med länk</span>}
                 </p>
-                <p className="hint">
-                  {item.detail ? `${item.detail} · ` : ""}
-                  ändrat {dateOf(item.updatedAt)}
-                </p>
+                {item.detail && <p className="hint">{item.detail}</p>}
               </div>
+              {/* A column of its own where there is room, so the dates line up
+                  down the list; under the name where there is not. */}
+              <p className="saved-when hint">Ändrat {dateOf(item.updatedAt)}</p>
 
               {replacing === item.id ? (
                 <span className="confirm">
@@ -206,8 +290,15 @@ export default function SavedSchedules() {
                 </span>
               ) : (
                 <div className="saved-actions">
-                  <button className="primary" onClick={() => open(item.id)} disabled={busy !== null}>
-                    Öppna
+                  {/* Named for the schedule it opens: a list of these read
+                      aloud was "Öppna, Öppna, Öppna". */}
+                  <button
+                    className="primary saved-open"
+                    onClick={() => open(item.id)}
+                    disabled={busy !== null}
+                    aria-label={`Öppna ${item.title}`}
+                  >
+                    {opening === item.id ? "Öppnar…" : "Öppna"}
                   </button>
                   <button onClick={() => copy(item.id)} disabled={busy !== null}>
                     Kopiera
@@ -226,29 +317,52 @@ export default function SavedSchedules() {
           "the schedule" is nobody in particular; the strip at the top already
           has "Mitt schema" for the one that is open, and the logo for home. */}
 
-      <section className="saved-account">
-        <h2>Ta bort kontot</h2>
-        <p className="hint">
-          Tar bort kontot och alla scheman du har sparat här. Det går inte att ångra. Ett schema som
-          ligger öppet i den här webbläsaren finns kvar där. Betalar du för Plus avslutas abonnemanget
-          på en gång.{" "}
-          <Link href="/integritet">Vad vi sparar och varför</Link>
-        </p>
-        {armed === "account" ? (
-          <span className="confirm">
-            Ta bort kontot och alla sparade scheman?
-            <button className="danger" onClick={removeAccount} disabled={busy === "account"}>
-              Ja, ta bort allt
-            </button>
-            <button className="quiet" onClick={() => setArmed(null)}>
-              Avbryt
-            </button>
-          </span>
-        ) : (
-          <button className="danger" onClick={() => setArmed("account")}>
-            Ta bort mitt konto
-          </button>
-        )}
+      <section className="saved-account" aria-labelledby="saved-account-h">
+        <h2 id="saved-account-h">Konto</h2>
+        <dl className="saved-facts">
+          <div>
+            <dt>Inloggad som</dt>
+            <dd>{email}</dd>
+          </div>
+          <div>
+            <dt>Plan</dt>
+            <dd>
+              {planName}.{" "}
+              {plus ? (
+                <Link href="/plus">Vad som ingår</Link>
+              ) : (
+                <>
+                  Gör du scheman åt andra? <Link href="/plus">Läs om Plus</Link>
+                </>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Ta bort kontot</dt>
+            <dd className="saved-leave">
+              <p className="hint">
+                Tar bort kontot och alla scheman du har sparat här. Det går inte att ångra. Ett schema som
+                ligger öppet i den här webbläsaren finns kvar där. Betalar du för Plus avslutas
+                abonnemanget på en gång. <Link href="/integritet">Vad vi sparar och varför</Link>
+              </p>
+              {armed === "account" ? (
+                <span className="confirm">
+                  Ta bort kontot och alla sparade scheman?
+                  <button className="danger" onClick={removeAccount} disabled={busy === "account"}>
+                    Ja, ta bort allt
+                  </button>
+                  <button className="quiet" onClick={() => setArmed(null)}>
+                    Avbryt
+                  </button>
+                </span>
+              ) : (
+                <button className="danger" onClick={() => setArmed("account")}>
+                  Ta bort mitt konto
+                </button>
+              )}
+            </dd>
+          </div>
+        </dl>
       </section>
     </>
   );

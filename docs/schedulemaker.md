@@ -724,6 +724,44 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   anything is ever to ask, the owner's view is that it belongs there. Tried
   signed in with a test account: a changed saved schedule opened another
   straight away, a never-saved one was asked about.
+- **Mina scheman, gone through on 5 Dec 2026.** The owner asked for the whole
+  row to open a schedule, not only its button, and for the page's design to
+  be gone through. Three things came of it:
+  - *The row opens the schedule.* "Öppna" is still the control; a
+    pseudo-element stretches it over the row, and "Kopiera" and "Ta bort"
+    stand above that. One thing to tab to, named for what it opens ("Öppna
+    Hannas schema" — a list of these read aloud was "Öppna, Öppna, Öppna"),
+    and the focus ring is drawn round the row. A row with a question in it
+    ("Ta bort för gott?") is not clickable: the button is not there. The
+    price is that a name in the list cannot be selected as text.
+  - *Each schedule has a small picture of itself* (`Tile` in
+    `SavedSchedules.tsx`): its style's paper and accent, and four boxes in
+    its own subject colours, or outlines if it is ink-saving. It is dressed
+    by `data-theme` and `data-ink`, the way the sheet is, so a new style
+    needs nothing there. The list's answer carries a `look` for each
+    schedule — the style's id, the ink switch and up to four colours —
+    which `listLooks` in `scheduleDb.ts` asks the database for as three
+    values out of the stored sheet, in one raw statement, instead of reading
+    the sheets (some 15 kB each, and an account may keep hundreds). Nothing
+    in a look is from the timetable. It is allowed to fail: a row without
+    one gets a plain picture. A Plus style on an account without Plus is
+    drawn as the default, which is how it opens.
+  - *The account is one card under the list*: who is signed in, the plan,
+    and deleting the account. They were in three places — the address in
+    the heading on a phone, the plan as a line at the very bottom, under the
+    button that deletes everything.
+
+  Also: the date has a column of its own where there is room, so the dates
+  and buttons line up down the list; the list shows grey rows of its own
+  shape while it loads; the empty list has a button. Tried signed in with a
+  test account holding five schedules in different styles, at 1333 and
+  390px: a click on the name, the picture, the date and the empty middle
+  all land on "Öppna" and open the schedule; "Kopiera" copies and "Ta bort"
+  asks, without opening; a never-saved schedule in the editor is still
+  asked about. The empty and the loading list were looked at. Not tried:
+  the keyboard's focus ring by eye, a real phone, an account with Plus
+  (its plan line and a Plus style's picture), a browser without `:has()`
+  (it loses the row's hover and nothing else).
 - **Mina scheman** (`/scheman`): open, copy, delete, and delete the account.
   Deleting the account is one row; the database removes the rest
   (`onDelete: Cascade`).

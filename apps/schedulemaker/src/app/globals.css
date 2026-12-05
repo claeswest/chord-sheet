@@ -1185,8 +1185,6 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 .plus-ask { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
 .plus-ask .hint { margin: 0; }
 .plus-thanks { background: #f3faf5; border: 1px solid #cfe6d5; border-radius: 14px; padding: 14px 16px; }
-.saved-plan { margin: 18px 0 0; }
-.saved-plan a { color: #3b5bdb; }
 
 /* The second way to share, in the share dialog — see components/LiveLink. */
 .dialog.share { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; }
@@ -1219,30 +1217,104 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    read by being wide. The one thing here that is a paragraph, under "Ta bort
    kontot", has a measure of its own. The pages that are text to read — the
    guides, the privacy page, signing in — stay narrow and centred. */
-.saved-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.saved-head h1 { margin: 0; }
-/* Whose account this is. The header says it where there is room; this is for
-   the phone, where the header leaves it out. */
-.saved-who { display: none; }
-@media (max-width: 700px) { .saved-who { display: inline; } }
-.saved-page h1 { font-family: var(--font-display); font-size: 26px; margin: 26px 0 16px; letter-spacing: -0.01em; }
+.saved-page h1 { font-family: var(--font-display); font-size: 26px; margin: 26px 0 18px; letter-spacing: -0.01em; }
 .saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* A row: the schedule's picture, its name and class, when it was changed, and
+   what can be done with it. Four columns where there is room, so the dates and
+   the buttons line up down the list; on a narrow window the date goes under
+   the name and the buttons get a row of their own. One grid for both, placed
+   by area, so the row is written once. */
 .saved-item {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap;
-  background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; padding: 14px 18px;
+  position: relative;
+  display: grid; align-items: center; gap: 0 16px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "tile text when actions";
+  background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; padding: 13px 18px 13px 14px;
+  transition: border-color 0.12s, box-shadow 0.12s;
 }
-.saved-text { min-width: 0; flex: 1 1 220px; }
-.saved-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; margin: 0 0 2px; color: #1a1a1a; overflow-wrap: anywhere; }
-.saved-text .hint { margin: 0; }
+.saved-text { grid-area: text; min-width: 0; }
+.saved-title { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; line-height: 1.3; margin: 0; color: #1a1a1a; overflow-wrap: anywhere; }
+.saved-text .hint { margin: 2px 0 0; overflow-wrap: anywhere; }
+.saved-when { grid-area: when; margin: 0 14px 0 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.saved-actions, .saved-item > .confirm { grid-area: actions; }
 .saved-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .saved-actions .quiet, .saved-item .confirm { margin-left: 0; }
-.saved-item .confirm { flex-wrap: wrap; }
-.saved-empty { background: #fff; border: 1px dashed #d6d6de; border-radius: 14px; padding: 18px 20px; font-size: 15px; line-height: 1.55; }
-.saved-back { margin: 20px 0 0; font-size: 14px; }
-.saved-account { margin-top: 48px; padding-top: 20px; border-top: 1px solid #e4e4ea; }
-.saved-account h2 { font-family: var(--font-display); font-size: 16px; margin: 0 0 4px; }
-.saved-account .hint { margin: 0 0 12px; max-width: 56ch; line-height: 1.5; }
-.saved-account .confirm { margin-left: 0; flex-wrap: wrap; }
+.saved-item .confirm { flex-wrap: wrap; justify-content: flex-end; }
+/* The whole row opens the schedule. "Öppna" is the control, and this is its
+   reach: laid over the row, under the other two buttons. So a click anywhere
+   that is not "Kopiera" or "Ta bort" is a click on "Öppna", for a mouse, a
+   finger and a keyboard alike, and there is still one thing to tab to. The
+   price is that a name in the list cannot be selected as text. */
+.saved-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.saved-actions > :not(.saved-open) { position: relative; z-index: 1; }
+/* The row answers, since it is the row that is pressed. :has(), so a browser
+   without it loses the answer and nothing else. */
+.saved-item:has(.saved-open:hover:not(:disabled)) { border-color: #c2c2ce; box-shadow: 0 2px 10px rgb(20 20 40 / 0.07); }
+.saved-item:has(.saved-open:active:not(:disabled)) { box-shadow: none; }
+/* Focus is drawn round what will be opened, not round the small button. */
+.saved-open:focus-visible { outline: none; }
+.saved-open:focus-visible::after { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .saved-item { transition: none; } }
+
+/* The schedule's picture: its paper, the rule under the day names, and four
+   lessons in its own colours — two days, a long lesson and a short in each.
+   data-theme and data-ink on it set the same variables the sheet reads, which
+   is the whole of how it comes to look like the sheet. */
+.saved-tile {
+  grid-area: tile; box-sizing: border-box; width: 46px; height: 46px; padding: 7px 7px 6px;
+  display: grid; gap: 2.5px 3px;
+  grid-template-columns: 1fr 1fr; grid-template-rows: 2px repeat(5, 1fr);
+  background: var(--paper); border: 1px solid color-mix(in srgb, var(--rule) 70%, #b9b9c6); border-radius: 10px;
+}
+.saved-tile-rule { grid-column: 1 / -1; grid-row: 1; background: var(--accent); border-radius: 1px; }
+.saved-tile-box { border-radius: 2.5px; background: var(--accent-soft); }
+.saved-tile-box:nth-child(2) { grid-column: 1; grid-row: 2 / 5; }
+.saved-tile-box:nth-child(3) { grid-column: 1; grid-row: 5 / 7; }
+.saved-tile-box:nth-child(4) { grid-column: 2; grid-row: 2 / 4; }
+.saved-tile-box:nth-child(5) { grid-column: 2; grid-row: 4 / 7; }
+.saved-tile[data-ink="save"] .saved-tile-box { background: none; border: 1px solid var(--box); }
+
+/* While the list is on its way: rows of its shape, in grey. */
+.saved-ghost { grid-template-areas: "tile text"; grid-template-columns: auto minmax(0, 1fr); }
+.saved-ghost .saved-tile { background: #ececf1; border-color: transparent; }
+.ghost-line { display: block; height: 11px; margin: 5px 0; border-radius: 6px; background: #ececf1; }
+.ghost-line + .ghost-line { height: 9px; background: #f2f2f5; }
+
+.saved-empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  background: #fff; border: 1px dashed #d6d6de; border-radius: 14px; padding: 18px 20px; font-size: 15px; line-height: 1.55;
+}
+.saved-empty p { margin: 0; flex: 1 1 260px; }
+
+@media (max-width: 860px) {
+  .saved-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "tile text" "tile when" "actions actions";
+    align-items: start; padding: 14px;
+  }
+  .saved-when { margin: 2px 0 0; }
+  .saved-actions, .saved-item > .confirm { margin-top: 12px; }
+  .saved-item .confirm { justify-content: flex-start; }
+}
+
+/* The account, under the list: three facts, each a label and what it says.
+   A card like a row of the list, so the page is two things of one kind — the
+   schedules and the account — and not a list followed by loose paragraphs. */
+.saved-account { margin-top: 40px; }
+.saved-account h2 { font-family: var(--font-display); font-size: 17px; margin: 0 0 10px; letter-spacing: -0.005em; }
+.saved-facts { margin: 0; background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; }
+.saved-facts > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 16px; padding: 14px 18px; }
+.saved-facts > div + div { border-top: 1px solid #ececf2; }
+.saved-facts dt { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.saved-facts dd { margin: 0; font-size: 14px; color: #45454f; overflow-wrap: anywhere; }
+.saved-facts a { color: #3b5bdb; }
+/* The last of them is something to do, with the reasons not to beside it. */
+.saved-leave { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.saved-leave .hint { margin: 0; flex: 1 1 320px; max-width: 62ch; line-height: 1.5; }
+.saved-leave .confirm { margin-left: 0; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .saved-facts > div { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ── Ink-saving: thin lines, no fills, black on white ──────────────────────
  * A switch over the top of any style rather than a style of its own, because
