@@ -534,9 +534,17 @@ container queries, where the name is kept and the links drop.
 **The pages under it.** With the bar one width everywhere, the owner saw the
 same day that "Mina scheman" was not: its column was 760px and centred, so
 its heading stood 170px in from the logo, where the start page's stands
-under it. Now the page is the bar's width and what is on it keeps 760px,
-from the left (`.saved-page > *`); a row of the list is not better for being
-1100px long. `/admin` was 1040px and is 1100. The pages that are text to
+under it. The page was made the bar's width with its contents still held to
+760px from the left, on the reasoning that a row of the list is not better
+for being 1100px long. The owner's next question was why the rows stopped
+two thirds of the way across, and he was right: with the left edge under the
+logo, a right edge under nothing reads as a mistake. So the limit is gone
+and the rows end under "Logga ut". A row is a name and three buttons, not a
+paragraph; the one paragraph on the page, under "Ta bort kontot", has its
+own measure. Measured signed in with a test account: at 1400px the rows run
+163–1223, the bar's own inner edges; at 900 and 375 they fill the window
+less its margins, with nothing wider than it. The empty list's box was not
+looked at. `/admin` was 1040px and is 1100. The pages that are text to
 read — the guides, the privacy page, Plus, signing in — are still narrow
 and centred, on purpose: they are reading columns.
 

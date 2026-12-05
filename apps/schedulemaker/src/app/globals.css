@@ -1209,13 +1209,16 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 .shared-foot { margin: 14px 0 0; text-align: center; }
 
 /* Mina scheman */
-/* The page is as wide as the bar above it and starts under the bar's mark;
-   what is on it keeps the width a row of the list reads well at. The page
-   itself was 760px and centred, which was fine until the bar became one
-   width on every page (5 Dec 2026): the heading then stood 170px in from the
-   mark, where the start page's stands under it. The pages that are text to
-   read — the guides, the privacy page, signing in — stay narrow and centred. */
-.saved-page > * { max-width: 760px; }
+/* The page is as wide as the bar above it: the list starts under the bar's
+   mark and ends under "Logga ut", as the start page does. The page itself was
+   760px and centred, which was fine until the bar became one width on every
+   page (5 Dec 2026): the heading then stood 170px in from the mark. It was
+   moved under the mark with its contents still held to 760px, and the owner's
+   next question was why the rows stopped two thirds of the way across. A row
+   is a name and three buttons, not a paragraph; nothing in it gets harder to
+   read by being wide. The one thing here that is a paragraph, under "Ta bort
+   kontot", has a measure of its own. The pages that are text to read — the
+   guides, the privacy page, signing in — stay narrow and centred. */
 .saved-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .saved-head h1 { margin: 0; }
 /* Whose account this is. The header says it where there is room; this is for
