@@ -297,8 +297,10 @@ schedule with more than twenty subjects.
 - **Breaks are untouched.** The review asked for a neutral grey Lunch. A
   break has never had a subject colour: it is a band in the style's own rule
   colour (`--rule`), which is grey on Papper and takes the paper's cast in a
-  tinted style. Which style the reviewed sheet was in is not known, so that
-  was left alone. One real fault turned up on the way: "Lunchrast" and
+  tinted style. The same review's next picture has pink hour labels, so the
+  sheet was most likely in Godis, where that band is pink; whether a break
+  should be one neutral grey in every style is the owner's to decide and has
+  been put to him. One real fault turned up on the way: "Lunchrast" and
   "Mellis" were a meal to the knife and fork and a lesson to everything else,
   so they came out as a coloured box with cutlery. `isBreak` now takes them,
   and any word ending in "rast".
@@ -316,6 +318,34 @@ Looked at on a made-up sheet of seventeen subjects in three styles, one of
 them the dark one, with nothing overflowing; "Slumpa färger" and "Ångra" and
 a lesson added by hand tried there. Not seen in a PDF or on paper, where a
 deeper colour costs more ink than anything the old rule produced.
+
+**The time axis and the boxes' edges** (5 Dec 2026, the same review). Its
+point: the hour lines and the hours were too discreet, and the boxes' corners
+so round that where a lesson starts and ends was hard to place. Four things,
+all in `globals.css` but the last:
+
+- **The hours** are in ink and bold and say "08:00", as the cards do. They
+  were a muted "08".
+- **The hour rule** is halfway from the style's rule colour to its muted
+  text (`color-mix`), so it is a line in every style without any style
+  setting it, and it starts 1.5mm out in the gutter, towards its label. It
+  was the style's rule colour, the faintest line on the sheet. The dashed
+  half-hour is the old colour at 0.8 where it was 0.45: still subordinate.
+- **The corners** are about two thirds of what they were (`--radius`: 6px
+  where it was 10, and each style that sets its own in proportion, so the
+  styles still run from round to square in the same order). In the editor
+  the boxes have been 6px all along (`.editable`).
+- **A bar down the left edge** of every lesson, 3px, in the subject's own
+  colour made stronger (`edgeOn` in `lib/glossary.ts`, set as `--edge` beside
+  the tint). Not on a break and not on the box that holds several options.
+  The text moved 1.5px right; the same boxes are shrunk to fit as before, on
+  the sample and on a portrait sheet in capitals. The ink-saving sheet has no
+  bar: its outline goes all the way round, as it did.
+
+Looked at on a made-up week in Papper, Godis, Skymning and ink-saving, and
+measured in all seventeen styles with nothing overflowing. Not seen in a PDF
+or on paper, and the last step and the shared page were not opened: they draw
+the same sheet.
 
 ### Privacy — the constraint everything else bends around
 

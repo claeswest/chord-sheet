@@ -271,6 +271,38 @@ export function inkOn(hex: string): { ink: string; muted: string } {
   return { ink: "#1a1a1a", muted: lum > 0.75 ? "#5f5f68" : "#45454d" };
 }
 
+/**
+ * The colour of the bar down a card's left edge: the card's own colour, a
+ * good deal stronger.
+ *
+ * The fill is pale so that the words can be read, and a pale box against pale
+ * paper has an edge that is hard to place — which is the edge that says when
+ * the lesson starts and ends. The bar is the same hue, three tenths darker
+ * and no more saturated than ink can afford, so the box has a side that can
+ * be seen from across the kitchen. On a card somebody has made dark it goes
+ * the other way.
+ */
+export function edgeOn(hex: string): string {
+  const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!m) return "transparent";
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  const dark = luminance(hex) <= 0.179;
+  return hslToHex(h, Math.min(s, 0.6), dark ? Math.min(0.8, l + 0.3) : Math.max(0.36, l - 0.3));
+}
+
 function luminance(hex: string): number {
   const m = hex.trim().match(/^#?([0-9a-f]{6})$/i);
   if (!m) return 1; // unparseable: assume a light card and keep dark ink

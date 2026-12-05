@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Day, Lesson, Schedule, Week } from "@/types/schedule";
 import { slotSpan, slotsOf, weekSpan } from "@/types/schedule";
-import { inkOn, isBreak, say, type Glossary } from "@/lib/glossary";
+import { edgeOn, inkOn, isBreak, say, type Glossary } from "@/lib/glossary";
 import SubjectIcon from "./SubjectIcon";
 import ThemeIllustration from "./ThemeIllustration";
 import EditableText from "./EditableText";
@@ -299,7 +299,13 @@ function usePageFill(
 function tintedStyle(tint: string | undefined, pause: boolean): React.CSSProperties | undefined {
   if (!tint || pause) return undefined;
   const { ink, muted } = inkOn(tint);
-  return { background: tint, color: ink, ["--card-muted" as string]: muted };
+  return {
+    background: tint,
+    color: ink,
+    ["--card-muted" as string]: muted,
+    // The bar down the left edge. See edgeOn.
+    ["--edge" as string]: edgeOn(tint),
+  };
 }
 
 /** Past this the type stops being readable, so a box overflows visibly instead. */
@@ -854,7 +860,10 @@ export default function ScheduleSheet({
                     {marks.map((m) =>
                       m % 60 === 0 ? (
                         <span className="hlabel" key={m} style={{ top: y(m) }}>
-                          {String(m / 60).padStart(2, "0")}
+                          {/* "08:00", as the cards write it. It was a grey "08",
+                              and a review of a real sheet found the hours too
+                              discreet to read the day against. */}
+                          {String(m / 60).padStart(2, "0")}:00
                         </span>
                       ) : null,
                     )}

@@ -24,7 +24,12 @@
 
   --font-display: var(--font-rounded);
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius: 10px;
+  /* The corner of a lesson's box. Every value here and in the styles below was
+     about two thirds larger until 5 Dec 2026: a corner of ten pixels on a box
+     twenty-five high leaves very little straight edge, and the straight edge
+     is what shows where the lesson starts and ends. The styles still differ
+     from each other in the same order, round to square. */
+  --radius: 6px;
 }
 
 /* Existing themes use system fonts. New themes use self-hosted Google fonts.
@@ -94,7 +99,7 @@
   --paper: #fffefb; --ink: #2d2540; --muted: #716a86; --rule: #ebe6f3;
   --accent: #7a55d8; --accent-soft: #f1ebff;
   --font-display: var(--font-rounded);
-  --radius: 12px;
+  --radius: 8px;
 }
 /* The tabs stand on the rule under them, so the row gives up its own space
    beneath the names. Seven colours, for a week that has a Saturday in it. */
@@ -145,7 +150,7 @@
   --paper: #fbf3e1; --ink: #3a2414; --muted: #7d6247; --rule: #ead9b8;
   --accent: #d9641e; --accent-soft: #fbe4c0;
   --font-display: var(--font-rounded);
-  --radius: 14px;
+  --radius: 9px;
 }
 [data-theme="retro"] .sheet h1.banner {
   font-family: var(--font-shrikhand), var(--font-rounded);
@@ -164,7 +169,7 @@
   --paper: #faf5ea; --ink: #2e2a26; --muted: #776f66; --rule: #e2d9c8;
   --accent: #c2553b; --accent-soft: #f3e7d3;
   --font-display: var(--font-rounded);
-  --radius: 4px;
+  --radius: 3px;
 }
 /* Stitching, not a ruled line. */
 [data-theme="scrapbook"] .thead { border-bottom: 2px dashed var(--accent); padding-bottom: 2mm; }
@@ -208,7 +213,7 @@
   --paper: #f6f8fb; --ink: #10213a; --muted: #56657d; --rule: #d5deea;
   --accent: #e8432e; --accent-soft: #e3ecf7;
   --font-display: var(--font-rounded);
-  --radius: 8px;
+  --radius: 5px;
 }
 [data-theme="sport"] .sheet h1.banner {
   display: inline-block; max-width: calc(100% - 80mm);
@@ -264,7 +269,7 @@
   --paper: #0c1222; --ink: #e9f7ff; --muted: #8fa6bd; --rule: #223049;
   --accent: #2de2c8; --accent-soft: #132138;
   --font-display: var(--font-oxanium), var(--font-grotesque);
-  --radius: 6px;
+  --radius: 4px;
 }
 [data-theme="robot"] .sheet h1.banner {
   display: inline-block; max-width: calc(100% - 80mm);
@@ -425,15 +430,23 @@ body {
    the day names. */
 .tbody { position: relative; display: flex; margin-top: 3mm; }
 .tbody .gutter { position: relative; flex: 0 0 var(--gutter); }
+/* In ink and bold, with its minutes. It was a muted "08", and the hour rule
+   beside it the faintest line on the sheet — the scale every box is measured
+   against was the one thing that could not be seen (a review of a real sheet,
+   5 Dec 2026). The label runs left into the sheet's own margin if it must;
+   nothing is there. */
 .hlabel {
   position: absolute; right: 2.5mm; transform: translateY(-0.42em);
-  font-size: 11px; font-weight: 600; color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  font-size: 11px; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 
 .lanes { position: relative; flex: 1 1 auto; display: flex; min-width: 0; }
 .rule { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
-.rule.hour { border-top: 1px solid var(--rule); }
+/* Halfway from the style's rule colour to its muted text, so it is a line in
+   every style without any style having to say so, and it starts a little out
+   in the gutter so that it reaches for its label. */
+.rule.hour { left: -1.5mm; border-top: 1px solid color-mix(in srgb, var(--muted) 50%, var(--rule)); }
 /* The half-hour tick is the scale the school prints. It has to be faint enough
    that a page of them doesn't read as a table of empty rows.
    Dashed, not dotted: the rule renders at 0.8px, and at that width a dotted
@@ -441,7 +454,7 @@ body {
    it read as a thin solid rule rather than a subordinate one, most visibly in
    the ink-saving style where it shares its colour with the hour line. A dash
    is about three times the border width and survives. */
-.rule.half { border-top: 1px dashed var(--rule); opacity: 0.45; }
+.rule.half { border-top: 1px dashed var(--rule); opacity: 0.8; }
 
 .col { position: relative; flex: 1 1 0; min-width: 0; }
 .col + .col { border-left: 1px solid var(--rule); }
@@ -463,6 +476,18 @@ body {
 /* Every size is scaled by --card-scale, which useFitCards sets on a card whose
    text won't fit its own minutes. 1 unless measurement says otherwise. */
 .lesson { break-inside: avoid; padding: 1mm 2mm; border-radius: var(--radius); background: var(--accent-soft); margin-bottom: 1.5mm; }
+/* A bar down the left edge in the subject's own colour, stronger (--edge, set
+   with the tint; see edgeOn in lib/glossary.ts). A pale box on pale paper has
+   an edge that is hard to place, and the top and bottom of that edge are the
+   lesson's start and end. A subject nobody has coloured gets the style's
+   accent, thinned. Not a break, which is a band and has no subject, and not
+   the box that holds several options.
+   The text keeps nearly the left edge it had: the bar is 3px and the padding
+   gives back a little over one of them. */
+.lesson:not(.pause):not(.merged) {
+  border-left: 3px solid var(--edge, color-mix(in srgb, var(--accent) 45%, var(--accent-soft)));
+  padding-left: 1.6mm;
+}
 /* --card-muted is set on a tinted card by tintedStyle, so the secondary text
    contrasts with the card too. Falls back to the style's muted everywhere
    else — a break, or a subject nobody has coloured. */
@@ -1105,6 +1130,10 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 /* A break keeps its capitals but not its band, and gets a dashed outline: a
    shape of its own, still distinct from a lesson, for no ink at all. Without
    one, "LUNCH" floated on the grid with the rules running through it. */
+/* The coloured bar is ink, and its colour is the subject's: an outline all the
+   way round instead, as before. Spelled out because the bar's own rule is the
+   more specific one. */
+[data-ink="save"] .lesson:not(.pause):not(.merged) { border-left: 1px solid #7a7a7a; padding-left: 2mm; }
 [data-ink="save"] .lesson.pause { background: var(--paper) !important; border: 1px dashed #7a7a7a; }
 [data-ink="save"] .week-label { color: #000; }
 /* Regnbåge without its colours: the tabs lose their fills and the ribbon
