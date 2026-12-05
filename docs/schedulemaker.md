@@ -214,6 +214,25 @@ taste:
   like the icons, and stored with them. Drawn in the style's own accent colours
   through CSS classes, so ink-saving turns each into a black outline.
   Absolutely positioned: switching it changes nothing else on the sheet.
+  **Redrawn on 5 Dec 2026.** The owner found them "lite grova och
+  ogenomtänkta" and asked for charming, neat and clean. The line went from
+  2.8 to 2.1 for all seventeen, and the twelve older drawings were redrawn
+  with a few colours of their own, where they had the style's accent and one
+  tint: the plane has sparks behind it, the slate a heart in chalk, the moon
+  is asleep with a cloud across its foot, the sweet is a lollipop with a sweet
+  beside it, the quill has its ink bottle. Three were the first thing that
+  came to mind and are now the thing that belongs: Lavendel was a butterfly
+  and is sprigs of lavender, Skolbok was an open book (the Svenska symbol,
+  larger) and is two books with an apple on them, Retro's sun goes down in
+  three bands. The five newer ones (Regnbåge, Klippbok, Sport, TV-spel, Robot)
+  kept their drawings and got the finer line; Sport's football got its
+  patches. Single drawings are 18 mm, from 16. Three classes came with it in
+  the stylesheet: `ch`, a white line on a colour; `s`, a small solid shape
+  with no line; `k`, a line only the ink-saving sheet draws. Looked at side
+  by side on each style's own paper (a scratch page built from the source
+  file, not kept), and on the sample in the nine free styles and ink-saving
+  with nothing overflowing. The eight Plus styles were seen on that page
+  only, not on a sheet. Not seen in a PDF or on paper.
 - **Capitals** ("Versaler", 29 Nov 2026) sets the subject names in capitals,
   the way breaks already were. Also a fact about the reader's age: the letters
   a six-year-old learns first. Off by default and a choice rather than the
