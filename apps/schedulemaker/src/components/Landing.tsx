@@ -338,7 +338,9 @@ export default function Landing({
     >
       <section className="hero">
         <div className="hero-copy">
-          <h1>Ett skolschema som barnen faktiskt kan läsa</h1>
+          <h1>
+            Ett skolschema som barnen <span className="hl">faktiskt kan läsa</span>
+          </h1>
           <p className="lead">
             Fota schemat som kom hem från skolan. Efter några minuter har du ett tydligt,
             färgglatt schema där det står Matematik och Karin i stället för MA och KRN – redo

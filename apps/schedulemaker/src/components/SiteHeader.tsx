@@ -40,7 +40,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogoMark, SITE_NAME } from "@/components/Logo";
+import { LogoMark, SITE_NAME, Wordmark } from "@/components/Logo";
 import { signOutAction } from "@/app/actions";
 import { SHEET_STORE, type StoredSheet } from "@/lib/sheetState";
 
@@ -186,7 +186,7 @@ export default function SiteHeader({
       <div className="site-brand">
         <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
           <LogoMark size={28} />
-          <span className="wordmark">{SITE_NAME}</span>
+          <Wordmark />
         </Link>
       </div>
 

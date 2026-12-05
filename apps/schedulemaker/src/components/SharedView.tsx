@@ -13,7 +13,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import FitToWidth from "@/components/FitToWidth";
-import { LogoMark, SITE_NAME } from "@/components/Logo";
+import { LogoMark, SITE_NAME, Wordmark } from "@/components/Logo";
 import PrintFit from "@/components/PrintFit";
 import ScheduleSheet from "@/components/ScheduleSheet";
 import { PrintIcon } from "@/components/UiIcon";
@@ -54,7 +54,7 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
         <div className="site-brand">
           <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
             <LogoMark size={28} />
-            <span className="wordmark">{SITE_NAME}</span>
+            <Wordmark />
           </Link>
         </div>
         <div className="shared-actions">

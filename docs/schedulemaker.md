@@ -25,6 +25,39 @@ the same audience, one letter away. The mark (`components/Logo.tsx`, and the
 same drawing as `app/icon.svg`) is a school day as the sheet draws it: morning
 lessons ending at different times, a lunch band, afternoon lessons.
 
+**The site's own look (5 Dec 2026).** The owner found the name, the mark and
+the start page's headline dull: a black tile, and black Segoe UI. He chose
+between three directions drawn on the real start page (a yellow highlighter,
+indigo, and the sheet's own colours) and took indigo. What that is:
+
+- **One colour of the site's own**, `--brand` (#4a3ee0) in `globals.css`. It
+  is the mark's tile (a slant from #6657f5 to #3b2fc4), the second word of
+  the name, the words "faktiskt kan läsa" in the start page's headline, and
+  every link and focus ring on the site's own pages, which until then were
+  #3b5bdb. That blue is still `--accent`, the sheet's default, and the two
+  must not be mixed up: `--accent` belongs to the style a sheet is wearing
+  and ends up on paper.
+- **One face for the site's own headings, name and buttons**, `--font-site`:
+  Lexend, which every page already fetched for the style that uses it. They
+  were `--font-display`, which outside a sheet meant the computer's rounded
+  face — Segoe UI on Windows. `--font-display` is now the sheet's alone.
+  `--font-site` is set on `body`, not `:root`: the layout puts Lexend's
+  own variable on `body`, and a variable that refers to one defined further
+  in comes out empty (it did, and the first pictures were still in Segoe UI).
+- **The mark** keeps its drawing, in white with a lesson each in yellow, pink
+  and green. `icon.svg` is the same drawing; `apple-icon.png` is the same
+  with square corners and no transparency, made from it with sharp.
+- **The name** is `<Wordmark />` where it is shown and `SITE_NAME` where it
+  is said (labels, titles).
+- The start page's headline is a size smaller than it was (38px at most, from
+  42): Lexend is wider, and at 42 it took three lines beside the example.
+
+Not changed: the black buttons, the sign-in email (which has the name in
+black and a black button, in `lib/auth.ts`), and nothing on any sheet.
+Seen in a headless Chrome on a laptop: every kind of page at 1280px, the
+start page and the bar at 390, 375 and 360px. Not seen: a real phone, the
+icon on a phone's home screen, the tab icon in Safari.
+
 ### Status
 
 Working end to end, and **not deployed anywhere**. It runs locally on port 3002
