@@ -55,6 +55,7 @@ export function scheduleName(s: { heading?: string; title: string } | null | und
 
 export default function SiteHeader({
   current,
+  section,
   account: given,
   open,
 }: {
@@ -63,6 +64,13 @@ export default function SiteHeader({
    * pages where "Logga in" would lead to where you are.
    */
   current: "start" | "editor" | "saved" | "admin" | "login" | "other";
+  /**
+   * In the editor, which of the two things is being done: making a schedule
+   * ("new") or working on one opened from the list ("saved"). The link that
+   * belongs to it is marked, as the part of the site you are in rather than
+   * the page: it still leads somewhere else.
+   */
+  section?: "new" | "saved";
   /** Who is signed in, where the page already asked. Null means "asked, not answered yet". */
   account?: Account | null;
   /**
@@ -98,7 +106,12 @@ export default function SiteHeader({
 
   const account = given !== undefined ? given : found;
   const signedIn = Boolean(account?.enabled && account.email);
-  const here = (page: typeof current) => (current === page ? ("page" as const) : undefined);
+  const here = (page: typeof current) =>
+    current === page
+      ? ("page" as const)
+      : (page === "start" && section === "new") || (page === "saved" && section === "saved")
+        ? ("true" as const)
+        : undefined;
 
   return (
     <header className="site-header no-print">

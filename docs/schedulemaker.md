@@ -527,6 +527,42 @@ beside the white bar. Measured: the logo is at the same place on a page that
 scrolls and one that does not. What the strip looks like on a short page has
 not been seen; the preview's pictures do not include scrollbars.
 
+**Two kinds of schedule are edited, and since 5 Dec 2026 they look it.** The
+owner's point was that the app is a mix: somebody making a schedule has three
+steps, somebody signed in has a list, and the flow is not the same in the
+two. It was not. A schedule opened from "Mina scheman" came into the editor
+under the same row of steps, with "Ladda upp" ticked off though nothing had
+been uploaded, and with a "Börja om" that asked "Ta bort det här schemat och
+börja om?" about a schedule it does not remove.
+
+The line is not drawn at signed in or not, but at whether the schedule is
+being made or was saved and has been opened again (`savedMode` in
+`SchedulerApp.tsx`):
+
+- **Being made:** the three steps, as before, for everyone.
+- **Saved and opened again:** `SavedBar.tsx` stands where the steps stand —
+  "Mina scheman › the schedule's name", and two tabs, "Redigera" and "Skriv
+  ut", which are the editor's two modes without numbers. No "Börja om":
+  nothing needs throwing away, and another schedule is "Nytt schema" in the
+  bar. The button onwards says "Skriv ut →" and not "Nästa: …", and the hint
+  drops the sentence about comparing with the original.
+- **The bar marks which of the two it is:** "Nytt schema" while one is being
+  made, "Mina scheman" for a saved one (`section` on `SiteHeader`,
+  `aria-current="true"` rather than `"page"`, since the link leads elsewhere).
+
+Pressing Spara in the middle of the steps does not swap the row: the job
+that was started with steps is finished with them, and the schedule is a
+saved one the next time it is opened (`openedSaved`, set when the browser's
+copy is read). The tab "Skriv ut" is refused while a choice is open, with
+the reason on it, the same rule the step follows.
+
+Not done, and on purpose: a start page of its own for someone signed in
+("Nytt schema" for a heading, without the pitch). The start page is one
+static page, sent before it is known who is asking, so the heading would be
+swapped a moment after it was drawn, at every visit. Doing it without that
+needs the browser to remember that it has been signed in, and what is kept
+in the browser is listed on the privacy page; that is the owner's to decide.
+
 **A link in the strip to the schedule that is open has come and gone.** It was
 there twice in one day, on every page: as "Mitt schema", which beside "Mina
 scheman" raised the question it should have answered (someone with three saved
@@ -1154,6 +1190,7 @@ day. Setting it to `false` sends everyone back to the picture.
 | --- | --- |
 | `components/SchedulerApp.tsx` | All app state: schedule, glossary, theme, ink, icons, illustration, paper, mode. Rendered as the start page by `app/page.tsx` and as the editor by `app/schema/page.tsx` |
 | `components/SiteHeader.tsx` | The bar across the top of every page |
+| `components/SavedBar.tsx` | The row above a saved schedule in the editor: where it came from, and two tabs |
 | `app/api/read/route.ts` | Reading a photo or a text. Model call, limits, no storage |
 | `components/Landing.tsx` | Front page. Hero is a real sheet from `lib/sample.ts`; the faults section pins six numbered faults on the same week as the school printed it |
 | `components/ScheduleSheet.tsx` | The sheet, plus `useFitCards` |

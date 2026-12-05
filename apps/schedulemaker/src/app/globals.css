@@ -1017,8 +1017,11 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   font-size: 14px; font-weight: 600; color: #45454f; text-decoration: none; border-radius: 10px;
 }
 .site-nav a:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
-/* The page you are on: marked, where it used to be left out of the row. */
-.site-nav a[aria-current="page"] { color: #1a1a1a; background: #efeff4; }
+/* The page you are on: marked, where it used to be left out of the row. In
+   the editor it is the part of the site that is marked ("true", not "page"):
+   "Nytt schema" while a schedule is being made, "Mina scheman" for one that
+   was opened from the list. */
+.site-nav a[aria-current] { color: #1a1a1a; background: #efeff4; }
 /* The one thing in the row that is asked of a visitor, so it is drawn as a
    button: outlined, like the open schedule's. */
 .site-nav a.site-login { margin-left: 6px; padding: 0 16px; color: #1a1a1a; border: 1px solid #d6d6de; border-radius: 999px; }
@@ -1570,6 +1573,33 @@ button.stepper-item:focus-visible { outline: 2px solid #3b5bdb; outline-offset: 
   .stepper-item { gap: 5px; font-size: 13px; padding-left: 0; padding-right: 0; }
   .stepper-no { width: 22px; height: 22px; font-size: 12px; }
 }
+
+/* ── A saved schedule's row: Mina scheman › its name, and two tabs ────────
+   Stands where the stepper stands; see SavedBar.tsx for why there are two.
+   The name is the one part that gives way. */
+.crumb { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 14px; }
+.crumb a { flex: 0 0 auto; color: #45454f; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.crumb a:hover { color: #1a1a1a; text-decoration: underline; text-underline-offset: 3px; }
+.crumb-sep { flex: 0 0 auto; color: #a3a3ae; }
+.crumb-name {
+  min-width: 0; max-width: 24em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #1a1a1a; font-weight: 650;
+}
+/* Two tabs in one well, the chosen one lifted out of it. Not the stepper's
+   circles: those count, and there is nothing here to count. */
+.modetabs { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 3px; background: #e7e7ee; border-radius: 11px; }
+.modetabs button {
+  padding: 6px 14px; font-size: 14px; font-weight: 600; color: #45454f;
+  border: 0; border-radius: 8px; background: none; white-space: nowrap;
+}
+.modetabs button:hover { color: #1a1a1a; }
+.modetabs button[aria-pressed="true"] { color: #1a1a1a; background: #fff; box-shadow: 0 1px 2px rgb(20 20 40 / 0.12); }
+.modetabs button.blocked { color: #9a9aa6; cursor: not-allowed; }
+.modetabs button:focus-visible { outline: 2px solid #3b5bdb; outline-offset: 2px; }
+/* In the editor's row the two stand at the left and "Sparat" at the right.
+   On a phone the first line is where you are, the second what you can do. */
+.flowbar .modetabs { margin-right: auto; }
+@media (max-width: 640px) { .flowbar .crumb { flex: 1 1 100%; } }
 
 /* Stepper on the left, "Börja om" on the right; on a phone the button wraps
    under the steps rather than squeezing them. */

@@ -20,6 +20,7 @@ import LessonEditor from "@/components/LessonEditor";
 import PrintFit from "@/components/PrintFit";
 import Check from "@/components/Check";
 import Stepper from "@/components/Stepper";
+import SavedBar from "@/components/SavedBar";
 import {
   DiceIcon,
   InfoIcon,
@@ -188,6 +189,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   const [savedId, setSavedId] = useState<string | undefined>(undefined);
   /** The sheet as it was when it was last saved, to know whether it has changed since. */
   const [savedAs, setSavedAs] = useState<string | null>(null);
+  /**
+   * The schedule came here as a saved one — opened from "Mina scheman", or
+   * still open from last time — rather than being made on this visit. That is
+   * what decides which row the editor has above it; see savedMode.
+   */
+  const [openedSaved, setOpenedSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   /** The Plus style someone on Gratis has just pressed, while the note about it is open. */
   const [plusStyle, setPlusStyle] = useState<Theme | null>(null);
@@ -244,6 +251,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           setPaper(restored.paper);
           const id = typeof s.savedId === "string" ? s.savedId : undefined;
           setSavedId(id);
+          setOpenedSaved(Boolean(id));
           // A saved schedule that has not been touched since is, as it stands
           // now, the saved version. One marked dirty is not: it used to be
           // taken for saved all the same, so a reload turned unsaved changes
@@ -293,6 +301,22 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
    * nobody is signed in, or it was never saved, or it has changed since.
    */
   const openOnlyHere = !account?.email || !savedId || unsaved;
+  /**
+   * Two kinds of schedule are edited here, and they get different rows above
+   * them. One that is being made has the three steps. One that was saved and
+   * has been opened again has no first step and no last: it has "Mina scheman
+   * › its name" and two tabs (SavedBar.tsx).
+   *
+   * Not simply "has a savedId": pressing Spara on step two would then swap
+   * the steps for the other row under the hand of someone in the middle of
+   * them. The job that was started with steps is finished with steps; the
+   * next time the schedule is opened it is a saved one.
+   *
+   * While it is not yet known who is signed in, a schedule with a savedId is
+   * taken for saved — that is nearly always how it turns out, and the row
+   * would otherwise change a moment after the page is drawn.
+   */
+  const savedMode = openedSaved && Boolean(savedId) && (account === null || Boolean(account.email));
 
   /**
    * Keep this schedule in the account.
@@ -654,6 +678,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     // Starting over lets go of the saved schedule; it does not delete it.
     // That is what "Mina scheman" is for.
     setSavedId(undefined);
+    setOpenedSaved(false);
     setSavedAs(null);
     // The front page starts at its top, not wherever the editor was scrolled.
     window.scrollTo({ top: 0 });
@@ -825,6 +850,11 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
 
   const sheetPaper = paperOf(paper);
   const openChoices = schedule ? unresolvedChoices(schedule) : 0;
+  /** Why the finished sheet cannot be gone to while a choice is open. */
+  const choicesFirst =
+    openChoices === 1
+      ? "Välj först vilka lektioner som gäller i 1 ruta"
+      : `Välj först vilka lektioner som gäller i ${openChoices} rutor`;
 
   // The way back from the start page to a schedule that cannot be reached any
   // other way: a link in the header.
@@ -860,7 +890,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   // around the sheet now, as the front page already did for its preview.
   return (
     <>
-      <SiteHeader current={view} account={account} open={openLink} />
+      <SiteHeader
+        current={view}
+        section={view === "editor" && schedule ? (savedMode ? "saved" : "new") : undefined}
+        account={account}
+        open={openLink}
+      />
       <main className={view === "editor" && schedule ? "app has-bar" : "app"}>
       {/* @page can't be set from a class, so the chosen size is injected.
           Without it the browser prints A4 whatever the sheet is laid out for,
@@ -919,21 +954,22 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
               the schedule away and takes you to step one, so it lives on the
               row that shows step one. */}
           <div className="flowbar no-print">
-            <Stepper
-              current={editing ? 2 : 3}
-              onGo={(step) => setMode(step === 3 ? "view" : "edit")}
-              blocked={
-                openChoices > 0
-                  ? {
-                      step: 3,
-                      reason:
-                        openChoices === 1
-                          ? "Välj först vilka lektioner som gäller i 1 ruta"
-                          : `Välj först vilka lektioner som gäller i ${openChoices} rutor`,
-                    }
-                  : undefined
-              }
-            />
+            {/* A schedule being made has steps; a saved one that has been
+                opened again has the list it came from and two tabs. */}
+            {savedMode ? (
+              <SavedBar
+                name={scheduleName(schedule) || "Namnlöst schema"}
+                mode={editing ? "edit" : "view"}
+                onMode={setMode}
+                blocked={openChoices > 0 ? choicesFirst : undefined}
+              />
+            ) : (
+              <Stepper
+                current={editing ? 2 : 3}
+                onGo={(step) => setMode(step === 3 ? "view" : "edit")}
+                blocked={openChoices > 0 ? { step: 3, reason: choicesFirst } : undefined}
+              />
+            )}
             {/* One click used to throw away the schedule, and naming a set of
                 teacher codes is an afternoon. It asks now. */}
             {/* Beside the way out, because it is the other answer to "what
@@ -962,7 +998,11 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                       : "Sparat"}
               </button>
             )}
-            {resetting ? (
+            {/* Not beside a saved schedule. There it asked "Ta bort det här
+                schemat och börja om?" about a schedule it does not remove —
+                it is in the account — and there is nothing to start over:
+                another schedule is "Nytt schema", in the bar above. */}
+            {savedMode ? null : resetting ? (
               <span className="confirm">
                 Ta bort det här schemat och börja om?
                 <button className="danger" onClick={startOver}>
@@ -1083,7 +1123,11 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                       <>
                         <span className="on-mouse">Klicka</span>
                         <span className="on-touch">Tryck</span> på det som behöver ändras – en rubrik, en dag
-                        eller en lektion. Jämför gärna med originalet, AI:n kan läsa fel ibland.
+                        eller en lektion.
+                        {/* The second sentence is for a schedule that has just
+                            been read off a photo. One opened from the list was
+                            compared with its original the day it was made. */}
+                        {!savedMode && " Jämför gärna med originalet, AI:n kan läsa fel ibland."}
                       </>
                     )}
                   </p>
@@ -1096,7 +1140,8 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
                       onClick={() => setMode("view")}
                       disabled={openChoices > 0}
                     >
-                      Nästa: Skriv ut →
+                      {/* "Nästa" is a word for steps. */}
+                      {savedMode ? "Skriv ut →" : "Nästa: Skriv ut →"}
                     </button>
                   </div>
                 </>
