@@ -115,26 +115,132 @@ export function withKnownNames(glossary: Glossary, subjects: string[]): Glossary
  * Pale on purpose. These sit behind black text on paper, and a saturated fill
  * costs a fortune in ink and makes the text harder to read at arm's length —
  * which is the one thing this document has to do.
+ *
+ * ── Why this is a list of colours and not a rule ─────────────────────────────
+ * It was a rule: a hue per subject, 137.5° on from the last, at one fixed pale
+ * strength. That angle keeps every next hue as far as possible from all the
+ * ones before it — on a colour wheel. To an eye it does not. Of the first
+ * fourteen hues it gives, five are a pink or a peach (0°, 328°, 20°, 295°,
+ * 348°), and at 92% lightness they are five of the same colour. A review of a
+ * real sheet said so on 5 Dec 2026: NO, Idrott and Problemlösning were three
+ * pinks, and a key that has to be read is no key.
+ *
+ * So the colours are chosen by eye, ten that have ten different names, and
+ * then ten deeper ones of the same hues. Twenty subjects get twenty colours
+ * that can be told apart; a schedule with more than that falls back on the
+ * old rule for the rest, which is still better than repeating.
+ *
+ * The first list is what almost every sheet uses: a child in the lower years
+ * has eight or ten subjects. The deeper ones cost more ink, so the ten
+ * commonest subjects have the pale ones as their own (OWN_COLOUR below), and a
+ * subject with no colour of its own takes a pale one for as long as there is
+ * one free.
  */
+const PALE = {
+  peach: "#fbe2c6",
+  lavender: "#e1d5f7",
+  green: "#d0f1c4",
+  blue: "#d1e0fb",
+  pink: "#fbcbdf",
+  mint: "#c2efe2",
+  yellow: "#f6eeaa",
+  sky: "#c3e8f5",
+  coral: "#f8c7bd",
+  lilac: "#eccbf2",
+} as const;
+
+const DEEP = {
+  orange: "#f5c88d",
+  violet: "#c6b4ef",
+  leaf: "#a8dc9a",
+  cornflower: "#a8c3f3",
+  rose: "#f3a5c3",
+  teal: "#96dbca",
+  gold: "#ecdb72",
+  aqua: "#9ed7ea",
+  terracotta: "#efa999",
+  orchid: "#daa7e6",
+} as const;
+
+/** In the order they are handed out to a subject with no colour of its own. */
+const PALETTE: string[] = [...Object.values(PALE), ...Object.values(DEEP)];
+
 /**
- * A hue per subject, spaced by the golden angle.
+ * The colour a subject has on every sheet, if it is free.
  *
- * A fixed list of ten was the first attempt and it wrapped: a real timetable
- * has thirty-odd codes, so "SO", "Sl tx" and "Prov-komplettering" all came out
- * the same pale green. Colour is a key — "the pink one is maths" — and a key
- * that repeats is worse than no key, because it invites a wrong reading rather
- * than no reading.
+ * Maths is peach on Elin's sheet and on her brother's, this term and next: a
+ * family learns "the peach one is maths" once. Before this a subject's colour
+ * depended on how many lessons it happened to have that term.
  *
- * 137.508° is the angle that keeps every next hue as far as possible from all
- * the previous ones, so neighbours in the list are never neighbours in colour.
- *
- * Saturation and lightness are fixed and pale: these sit behind black text on
- * paper, read at arm's length, printed on whatever is in the machine.
+ * Keyed by the name in lower case. A schedule that has both NO and Biologi
+ * gets both colours; one that has two subjects wanting the same colour gives
+ * it to the one with more lessons, and the other takes the next free.
+ */
+const OWN_COLOUR: Record<string, string> = {
+  matematik: PALE.peach,
+  svenska: PALE.lavender,
+  "svenska som andraspråk": PALE.lavender,
+  engelska: PALE.blue,
+  franska: PALE.green,
+  spanska: PALE.green,
+  tyska: PALE.green,
+  "moderna språk": PALE.green,
+  no: PALE.pink,
+  so: PALE.mint,
+  idrott: PALE.yellow,
+  "idrott och hälsa": PALE.yellow,
+  teknik: PALE.sky,
+  bild: PALE.coral,
+  musik: PALE.lilac,
+
+  hemkunskap: DEEP.orange,
+  "hem- och konsumentkunskap": DEEP.orange,
+  religion: DEEP.violet,
+  religionskunskap: DEEP.violet,
+  biologi: DEEP.leaf,
+  fysik: DEEP.cornflower,
+  kemi: DEEP.rose,
+  geografi: DEEP.teal,
+  historia: DEEP.gold,
+  samhällskunskap: DEEP.aqua,
+  slöjd: DEEP.terracotta,
+  träslöjd: DEEP.terracotta,
+  textilslöjd: DEEP.terracotta,
+  modersmål: DEEP.orchid,
+};
+
+/** That colour, for a code or a name: "MA", "Matematik" and "Ma2" are all maths. */
+function ownColour(code: string): string | undefined {
+  const key = code.trim().toLowerCase().replace(/\s+/g, " ");
+  const ungrouped = key.replace(/\s*\d+$/, "");
+  for (const k of [key, ungrouped]) {
+    const hit = OWN_COLOUR[k] ?? OWN_COLOUR[(suggestedName(k) ?? "").toLowerCase()];
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/**
+ * Past the palette: a hue 137.5° on from the last, the old rule. Only a
+ * schedule with more than twenty subjects ever gets here.
  */
 function tintFor(index: number, start = 0): string {
   const hue = (start + index * 137.508) % 360;
   return hslToHex(hue, 0.62, 0.92);
 }
+
+/** The first colour nobody has: from the palette, and after it from the rule. */
+function nextFree(used: Set<string>, order: string[] = PALETTE): string {
+  const free = order.find((c) => !used.has(c));
+  if (free) return free;
+  for (let i = 0; ; i++) {
+    const c = tintFor(i);
+    if (!used.has(c)) return c;
+  }
+}
+
+const inUse = (colors: Record<string, string>) =>
+  new Set(Object.values(colors).filter((c) => typeof c === "string" && c !== "").map((c) => c.toLowerCase()));
 
 /**
  * Text that contrasts with the card it sits on, not with the paper.
@@ -152,12 +258,17 @@ function tintFor(index: number, start = 0): string {
  * 0.179 is where the two candidates cross — above it black wins, below it
  * white does — so this is the choice the contrast formula would make, not a
  * guess at one.
+ *
+ * The small text — the times, the room — is a grey, and a grey that reads on
+ * a card as pale as paper does not on the palette's deeper colours: 3.3 to 1
+ * on Slöjd's terracotta, in ten-pixel type. Under 0.75 the grey is a darker
+ * one, which is 4.5 or better on every colour in the palette and still
+ * plainly lighter than the subject's name above it.
  */
 export function inkOn(hex: string): { ink: string; muted: string } {
-  const light = luminance(hex) > 0.179;
-  return light
-    ? { ink: "#1a1a1a", muted: "#5f5f68" }
-    : { ink: "#f4f5ff", muted: "#c5cae8" };
+  const lum = luminance(hex);
+  if (lum <= 0.179) return { ink: "#f4f5ff", muted: "#c5cae8" };
+  return { ink: "#1a1a1a", muted: lum > 0.75 ? "#5f5f68" : "#45454d" };
 }
 
 function luminance(hex: string): number {
@@ -185,33 +296,57 @@ function hslToHex(h: number, s: number, l: number): string {
  * A colour for one subject that has none, for the lesson somebody adds by hand
  * — "Fritids" after the last lesson of the day, which no school prints.
  *
- * It takes the next hue along from however many are in use, so it is told
- * apart from every colour the schedule already has. A break gets none, as
- * everywhere.
+ * Its own colour if it is a subject that has one and nobody has taken it;
+ * otherwise the first colour in the palette that the schedule is not using.
+ * A break gets none, as everywhere.
  */
 export function withColorFor(glossary: Glossary, subject: string): Glossary {
   const code = subject.trim();
   const colors = normalizeGlossary(glossary).colors;
   if (!code || isBreak(code) || colors[code]) return glossary;
-  const inUse = Object.values(colors).filter((c) => typeof c === "string" && c !== "").length;
-  return { ...glossary, colors: { ...colors, [code]: tintFor(inUse) } };
+  const used = inUse(colors);
+  const own = ownColour(code);
+  return { ...glossary, colors: { ...colors, [code]: own && !used.has(own) ? own : nextFree(used) } };
 }
 
-/** Fills in a colour for every subject that hasn't got one. */
+/**
+ * Fills in a colour for every subject that hasn't got one.
+ *
+ * In two passes, so that a subject's own colour is not taken by something
+ * that merely came earlier in the list: first every subject that has a colour
+ * of its own gets it, most lessons first; then the rest take what is free.
+ * Colours already in the glossary are left alone and count as taken — which
+ * is also what keeps a lesson added by hand from coming out in the colour of
+ * the schedule's first subject, as it did until 30 Nov 2026.
+ *
+ * The same schedule always gives the same colours: a link shared with the
+ * class leaves out every colour that is the default, and the other end works
+ * them out again with this (lib/share.ts).
+ */
 export function withDefaultColors(glossary: Glossary, subjects: string[]): Glossary {
   const colors = { ...normalizeGlossary(glossary).colors };
-  // On from the colours already there, not from the first hue again. It
-  // counted from nought, which is right for a schedule just read — none of its
-  // subjects has a colour yet — and wrong for one that somebody has added a
-  // lesson to: a hand-made "Fritids" had no colour until the page was next
-  // opened, and then came out in exactly the colour of the schedule's first
-  // subject. With none in use this is still nought.
-  let next = Object.values(colors).filter((c) => typeof c === "string" && c !== "").length;
+  const used = inUse(colors);
+  const waiting: string[] = [];
   for (const code of subjects) {
     if (colors[code]) continue;
     // Breaks stay uncoloured — they are not a subject, and the sheet gives
     // them a band of their own instead.
-    colors[code] = isBreak(code) ? "" : tintFor(next++);
+    if (isBreak(code)) {
+      colors[code] = "";
+      continue;
+    }
+    const own = ownColour(code);
+    if (own && !used.has(own)) {
+      colors[code] = own;
+      used.add(own);
+    } else {
+      waiting.push(code);
+    }
+  }
+  for (const code of waiting) {
+    const c = nextFree(used);
+    colors[code] = c;
+    used.add(c);
   }
   return { ...glossary, colors };
 }
@@ -219,12 +354,11 @@ export function withDefaultColors(glossary: Glossary, subjects: string[]): Gloss
 /**
  * New colours for every subject, at random: "Slumpa färger".
  *
- * Random in two ways and no more. The wheel is turned to a random place, and
- * the subjects take their turns on it in a random order — so every subject
- * changes colour and no two clicks look alike. What is not random is the
- * distance between them: still the golden angle, so twelve subjects are still
- * twelve colours that can be told apart, and still the same pale strength,
- * because these are read through and printed.
+ * The pale colours are dealt out in a random order, and the deeper ones after
+ * them if there are more subjects than pale colours — so every click looks
+ * different, a sheet with ten subjects or fewer stays pale, and no two
+ * subjects ever share a colour. Nothing keeps its own colour here: that is
+ * what the button is for.
  *
  * It replaces colours somebody chose by hand as well. That is what the button
  * says it does, and the editor keeps what was there so it can be put back.
@@ -235,15 +369,24 @@ export function withShuffledColors(
   random: () => number = Math.random,
 ): Glossary {
   const colors = { ...normalizeGlossary(glossary).colors };
+  const shuffled = <T,>(list: readonly T[]): T[] => {
+    const out = [...list];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
   // Breaks stay uncoloured, as in withDefaultColors.
-  const order = subjects.filter((code) => !isBreak(code));
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
+  const order = shuffled(subjects.filter((code) => !isBreak(code)));
+  const deal: string[] = [...shuffled(Object.values(PALE)), ...shuffled(Object.values(DEEP))];
+  const used = new Set<string>();
   const start = random() * 360;
   order.forEach((code, i) => {
-    colors[code] = tintFor(i, start);
+    let c: string | undefined = deal[i];
+    for (let k = i - deal.length; c === undefined || used.has(c); k++) c = tintFor(k, start);
+    colors[code] = c;
+    used.add(c);
   });
   return { ...glossary, colors };
 }
@@ -327,7 +470,10 @@ export function say(value: string | undefined, map: Record<string, string>): str
  * A break has no subject colour because it is not a subject; it gets a band
  * instead, in the sheet's stylesheet.
  */
-const BREAK_WORDS = /^(lunch|rast|frukost|mellanmål|håltimme|paus)$/i;
+// "Lunchrast" and "Mellis" were a meal to the knife and fork (MEAL_WORDS
+// below) and a lesson to everything else, so they came out as a coloured box
+// with cutlery on it. And a school that writes "Förmiddagsrast" means a break.
+const BREAK_WORDS = /^(lunch|lunchrast|frukost|mellanmål|mellis|håltimme|paus|\S*rast)$/i;
 
 export function isBreak(subject: string): boolean {
   return BREAK_WORDS.test(subject.trim());

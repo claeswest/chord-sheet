@@ -262,10 +262,11 @@ colour at once (`withColorFor`). Still true, and not addressed: fritids has to
 be added one day at a time, five dialogs for a week, and it has no symbol.
 
 **"Slumpa färger"** (29 Nov 2026) gives every subject a new colour at once
-(`withShuffledColors` in `lib/glossary.ts`). It turns the colour wheel to a
-random place and deals the subjects onto it in a random order; the spacing is
-still the golden angle and the strength still the pale one, so the result is as
-tellable-apart and as printable as the defaults. In the editor only: beside
+(`withShuffledColors` in `lib/glossary.ts`). It deals the palette's ten pale
+colours out in a random order, and the ten deeper ones after them if there are
+more subjects than that, so no two subjects share a colour and a sheet with ten
+subjects or fewer stays pale. (Until 5 Dec 2026 it turned a colour wheel to a
+random place; see the palette below.) In the editor only: beside
 "Ämnen" in the panel of names and colours, and next to the styles on the last
 step, where it is disabled while ink-saving is on. It overwrites colours picked
 by hand, so "Ångra" steps back through what was there (in memory, twenty steps,
@@ -273,6 +274,48 @@ forgotten once a colour is picked by hand again). Not on the front page: the
 sample's subjects are not the reader's, so a shuffle there would not follow
 them into their own schedule the way the style does. A shuffled schedule's
 share link carries every colour, since none is the default any longer.
+
+**The palette** (5 Dec 2026). The owner passed on a review of a real sheet:
+NO, Idrott and Problemlösning were three shades of pink, and Lunch a fourth.
+It was right, and the cause was the rule the colours came from — a hue per
+subject, 137.5° on from the last, all at one pale strength. That keeps hues
+apart on a wheel and not to an eye: of the first fourteen, five are a pink or
+a peach, and at 92% lightness they are one colour. The colours are now a list
+chosen by eye (`PALE` and `DEEP` in `lib/glossary.ts`): ten with ten different
+names, then ten deeper ones of the same hues, and the old rule only for a
+schedule with more than twenty subjects.
+
+- **A subject has its own colour** (`OWN_COLOUR`): Matematik peach, Svenska
+  lavender, Engelska blue, the modern languages green, NO pink, SO mint,
+  Idrott yellow, Teknik sky, Bild coral, Musik lilac; the subjects of the
+  upper years and Slöjd, Hemkunskap and Modersmål have the deeper ones. By
+  code or by name, so "MA", "Matematik" and "Ma2" are all peach. The same on
+  every sheet, which the old rule could not do: there a colour depended on how
+  many lessons the subject had that term. `withDefaultColors` hands the own
+  colours out first and gives everything else the next free one, so two
+  subjects never share.
+- **Breaks are untouched.** The review asked for a neutral grey Lunch. A
+  break has never had a subject colour: it is a band in the style's own rule
+  colour (`--rule`), which is grey on Papper and takes the paper's cast in a
+  tinted style. Which style the reviewed sheet was in is not known, so that
+  was left alone. One real fault turned up on the way: "Lunchrast" and
+  "Mellis" were a meal to the knife and fork and a lesson to everything else,
+  so they came out as a coloured box with cutlery. `isBreak` now takes them,
+  and any word ending in "rast".
+- **The small grey text is darker on a deeper card** (`inkOn`): the times and
+  the room measured 3.3 to 1 on the terracotta. Now 4.5 or better on all
+  twenty colours.
+- **What it changes for sheets that exist.** A saved schedule keeps the
+  colours it has; they are stored. A shared link made before this leaves out
+  every colour that was the default and works them out again at the other end
+  (`lib/share.ts`), so an old link now opens in the new colours. A subject
+  added by hand takes its own colour only if it is free: add Biologi to a
+  sheet where something has taken its green, and it gets the next colour.
+
+Looked at on a made-up sheet of seventeen subjects in three styles, one of
+them the dark one, with nothing overflowing; "Slumpa färger" and "Ångra" and
+a lesson added by hand tried there. Not seen in a PDF or on paper, where a
+deeper colour costs more ink than anything the old rule produced.
 
 ### Privacy — the constraint everything else bends around
 
@@ -960,7 +1003,7 @@ day. Setting it to `false` sends everyone back to the picture.
 | `components/PrintFit.tsx` | Whole-sheet measurement → print `zoom` |
 | `components/FitToWidth.tsx` | Screen-only scaling, `transform`, never print |
 | `components/GlossaryPanel.tsx` | Codes → words and colours |
-| `lib/glossary.ts` | Name/colour mapping, golden-angle hues, `isBreak`/`isMeal` |
+| `lib/glossary.ts` | Name/colour mapping, the palette and each subject's own colour, `isBreak`/`isMeal` |
 | `lib/readSchedule.ts` | Prompt and parser |
 | `lib/share.ts` | A schedule packed into a link and read back out of one |
 | `lib/sheetPdf.ts` | The finished sheet drawn to a one-page PDF, in the browser |

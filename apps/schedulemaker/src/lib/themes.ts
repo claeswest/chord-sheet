@@ -2,9 +2,10 @@
 //
 // Themes set colours and display fonts. Card fitting is repeated when fonts load.
 //
-// The subject tints are not in here. They belong to the glossary, one hue per
-// subject spaced by the golden angle, so they follow the schedule from style
-// to style — the pink one stays maths whichever paper it is printed on.
+// The subject tints are not in here. They belong to the glossary, a colour
+// per subject from a list chosen by eye (lib/glossary.ts), so they follow the
+// schedule from style to style — the peach one stays maths whichever paper it
+// is printed on.
 //
 // Nor is ink-saving. It used to sit in this list as a sixth style, which asked
 // the wrong question: whether to spend a cartridge on a timetable is a fact
