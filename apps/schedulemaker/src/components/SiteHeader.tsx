@@ -29,6 +29,14 @@
 // rendered outside <main>, white across the window with a line under it, set
 // to one width; the links are the same everywhere and the page you are on is
 // marked instead of removed.
+//
+// That holds for the places: "Mina scheman", "Admin". "Nytt schema" is not a
+// place, it is something to do, and later the same day the owner pointed at
+// it on the start page: marked as where you are, leading to where you are, on
+// the page that is itself the making of a new schedule. So it has a plus, is
+// never marked, and is left out on the start page — the rule "Logga in"
+// already followed on the login page. Somebody not signed in has the mark and
+// "Logga in" there, and nothing else.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -78,15 +86,17 @@ export default function SiteHeader({
   onSignOut,
 }: {
   /**
-   * Which page this is: its link is marked, not left out. "login" is the two
-   * pages where "Logga in" would lead to where you are.
+   * Which page this is. A place's link is marked, not left out; the two
+   * things to do are left out where they would lead to where you are: "Nytt
+   * schema" on "start", "Logga in" on "login" (two pages).
    */
   current: "start" | "editor" | "saved" | "admin" | "login" | "other";
   /**
    * In the editor, which of the two things is being done: making a schedule
-   * ("new") or working on one opened from the list ("saved"). The link that
-   * belongs to it is marked, as the part of the site you are in rather than
-   * the page: it still leads somewhere else.
+   * ("new") or working on one opened from the list ("saved"). For a saved one
+   * "Mina scheman" is marked, as the part of the site you are in rather than
+   * the page: it still leads somewhere else. A new one marks nothing — the
+   * three steps under the bar say where you are.
    */
   section?: "new" | "saved";
   /** Who is signed in, where the page already asked. Null means "asked, not answered yet". */
@@ -166,11 +176,7 @@ export default function SiteHeader({
   const account = given !== undefined ? given : found;
   const signedIn = Boolean(account?.enabled && account.email);
   const here = (page: typeof current) =>
-    current === page
-      ? ("page" as const)
-      : (page === "start" && section === "new") || (page === "saved" && section === "saved")
-        ? ("true" as const)
-        : undefined;
+    current === page ? ("page" as const) : page === "saved" && section === "saved" ? ("true" as const) : undefined;
 
   return (
     <header className="site-header no-print">
@@ -185,9 +191,8 @@ export default function SiteHeader({
       </div>
 
       <nav className="site-nav" aria-label="Sidor">
-        {/* From the editor, the way to another schedule that does not cost
-            this one: it stays where it is until something replaces it, and
-            the start page asks before that happens. */}
+        {/* On the start page, the way back to the schedule that is open and
+            cannot be reached any other way (see openLink in SchedulerApp). */}
         {open && (
           <Link
             href="/schema"
@@ -200,12 +205,17 @@ export default function SiteHeader({
             <span aria-hidden>→</span>
           </Link>
         )}
-        {/* The start page is where a new schedule begins. From the editor it
-            does not cost the one that is open: that stays until something
-            replaces it, and the start page asks first. */}
-        <Link href="/" className="site-new" aria-current={here("start")}>
-          Nytt schema
-        </Link>
+        {/* The start page is where a new schedule begins, so there this is
+            left out. From the editor it does not cost the schedule that is
+            open: that stays until a new one is uploaded in its place. */}
+        {current !== "start" && (
+          <Link href="/" className="site-new">
+            <span className="site-plus" aria-hidden>
+              +
+            </span>
+            Nytt schema
+          </Link>
+        )}
         {signedIn && (
           <Link href="/scheman" aria-current={here("saved")}>
             Mina scheman

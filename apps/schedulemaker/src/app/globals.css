@@ -1061,9 +1061,13 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
 .site-nav a:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
 /* The page you are on: marked, where it used to be left out of the row. In
    the editor it is the part of the site that is marked ("true", not "page"):
-   "Nytt schema" while a schedule is being made, "Mina scheman" for one that
-   was opened from the list. */
+   "Mina scheman", for a schedule that was opened from the list. */
 .site-nav a[aria-current] { color: #1a1a1a; background: #efeff4; }
+/* "+ Nytt schema": the plus says it is something to do, where the links
+   beside it are places. A little larger and lighter than the word, the way a
+   plus is drawn on a button; it is never marked and not on the start page. */
+.site-nav a.site-new { gap: 6px; }
+.site-plus { font-size: 17px; font-weight: 500; line-height: 1; margin-top: -2px; }
 /* The one thing in the row that is asked of a visitor, so it is drawn as a
    button: outlined, like the open schedule's. */
 .site-nav a.site-login { margin-left: 6px; padding: 0 16px; color: #1a1a1a; border: 1px solid #d6d6de; border-radius: 999px; }
@@ -1095,11 +1099,6 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
    links drop to a second row before anything in them shrinks, so what can be
    spared is taken beforehand. */
 @media (max-width: 760px) { .site-header .site-open-name { max-width: 9em; } }
-/* On a phone's start page "Nytt schema" is the page itself, and gives its
-   place to the open schedule. */
-@media (max-width: 600px) {
-  .site-nav a.site-new[aria-current="page"] { display: none; }
-}
 @media (max-width: 480px) {
   .site-header-in { gap: 0 12px; padding: 4px 20px; min-height: 52px; }
   .site-nav { margin-right: -8px; }
@@ -1120,6 +1119,9 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   .site-nav a, .site-nav button { padding: 0 6px; }
   .site-nav a.site-login { padding: 0 10px; }
 }
+/* On the narrowest phones the plus is what there is not room for: with it,
+   someone signed in had the links on a second row at 360px. */
+@media (max-width: 380px) { .site-plus { display: none; } }
 /* The open schedule, by name. Outlined, because it is the one link in the row
    that is about the reader's own thing rather than a place on the site — and
    it took over from a strip across the page, so it should not be missable.

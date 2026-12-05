@@ -639,9 +639,23 @@ being made or was saved and has been opened again (`savedMode` in
   nothing needs throwing away, and another schedule is "Nytt schema" in the
   bar. The button onwards says "Skriv ut →" and not "Nästa: …", and the hint
   drops the sentence about comparing with the original.
-- **The bar marks which of the two it is:** "Nytt schema" while one is being
-  made, "Mina scheman" for a saved one (`section` on `SiteHeader`,
-  `aria-current="true"` rather than `"page"`, since the link leads elsewhere).
+- **The bar marks a saved one:** "Mina scheman" is marked for a schedule
+  opened from the list (`section` on `SiteHeader`, `aria-current="true"`
+  rather than `"page"`, since the link leads elsewhere). One being made marks
+  nothing; the three steps say where you are. Until 5 Dec 2026 it marked "Nytt
+  schema".
+- **"+ Nytt schema" is something to do, not a place (5 Dec 2026).** It was a
+  link like the others, on every page and marked on the start page — where it
+  led to the page you were on, which is itself the making of a new schedule
+  (the owner). Now it has a plus, is never marked, and is left out on the
+  start page, the rule "Logga in" already followed on the login page. So the
+  start page's bar is the mark and "Logga in" for a visitor, and the mark,
+  "Mina scheman" and the account for someone signed in; every other page has
+  "+ Nytt schema" first. The places ("Mina scheman", "Admin") are still the
+  same on every page and marked where you are. On a phone narrower than 380px the
+  plus is left out: with it, someone signed in had the links on a second row
+  at 360px. Seen in a headless Chrome at 1280, 390, 375 and 360px, signed in
+  and not; not on the live site.
 
 Pressing Spara in the middle of the steps does not swap the row: the job
 that was started with steps is finished with them, and the schedule is a
