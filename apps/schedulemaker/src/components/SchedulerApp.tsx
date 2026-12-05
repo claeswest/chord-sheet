@@ -104,6 +104,16 @@ const DEFAULTS = {
   caps: false,
 } as const;
 
+/** The start page's example: what can be tried on it, and how it starts. */
+type SampleLook = { theme: string; ink: boolean; icons: boolean; illustration: boolean; caps: boolean };
+const SAMPLE_LOOK: SampleLook = {
+  theme: DEFAULTS.theme,
+  ink: DEFAULTS.ink,
+  icons: DEFAULTS.icons,
+  illustration: DEFAULTS.illustration,
+  caps: DEFAULTS.caps,
+};
+
 /**
  * The app, as one of its two pages.
  *
@@ -131,6 +141,21 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   const [illustration, setIllustration] = useState<boolean>(DEFAULTS.illustration);
   /** Subject names in capitals: the letters a six-year-old learns first. */
   const [caps, setCaps] = useState<boolean>(DEFAULTS.caps);
+  /**
+   * What the start page's example is wearing: a style and four switches of its
+   * own, which a visit always finds at their defaults.
+   *
+   * They were the open schedule's until 5 Dec 2026 — the same five pieces of
+   * state as above. With no schedule open that is one thing; with one open it
+   * was two. The owner set a schedule to ink-saving, went to the start page
+   * and found the example in black and white; and the other way round was
+   * worse, because trying a style on the example changed the schedule that
+   * was open, and marked a saved one as changed.
+   *
+   * What is tried here still follows a new schedule made from this page, as
+   * the page promises (read(), below). It does not touch one that exists.
+   */
+  const [sample, setSample] = useState<SampleLook>(SAMPLE_LOOK);
   /**
    * The colours as they were before each "Slumpa färger", newest last, so
    * "Ångra" can step back through them — to the one before that was nicer, or
@@ -585,15 +610,24 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
       const named = withDefaultColors(withKnownNames(EMPTY_GLOSSARY, read), read);
       setGlossary(named);
       if (view === "start") {
+        // A schedule made from the start page is dressed as the example there
+        // was, on the default paper — not as whichever schedule was open
+        // before it. The state is set as well as storage: the effect that
+        // keeps storage up to date runs after this, and would otherwise write
+        // the old schedule's style over the new one's.
+        const look = { ...sample, paper: DEFAULTS.paper };
+        setTheme(look.theme);
+        setPaper(look.paper);
+        setInk(look.ink);
+        setIcons(look.icons);
+        setIllustration(look.illustration);
+        setCaps(look.caps);
         // Written here and now, not left to the effect that normally keeps
         // storage up to date: the editor reads storage as it opens, and that
         // must not be a race with this page's next render. No savedId — this
         // is a new schedule, whatever was open before.
         try {
-          localStorage.setItem(
-            STORE,
-            JSON.stringify({ schedule: data.schedule, glossary: named, theme, paper, ink, icons, illustration, caps }),
-          );
+          localStorage.setItem(STORE, JSON.stringify({ schedule: data.schedule, glossary: named, ...look }));
         } catch {
           /* no storage: the editor will find nothing and send them back here */
         }
@@ -666,6 +700,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     setIcons(DEFAULTS.icons);
     setIllustration(DEFAULTS.illustration);
     setCaps(DEFAULTS.caps);
+    setSample(SAMPLE_LOOK);
     setMode("edit");
     setOpenLesson(null);
     setError(null);
@@ -848,7 +883,10 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     setOpenLesson(null);
   }
 
-  const sheetPaper = paperOf(paper);
+  // The start page's example is on the default paper, like the rest of what it
+  // wears: the size written into the page below is for every sheet on it, and
+  // an open schedule on A3 or on portrait used to lay the example out on that.
+  const sheetPaper = paperOf(view === "start" ? DEFAULTS.paper : paper);
   const openChoices = schedule ? unresolvedChoices(schedule) : 0;
   /** Why the finished sheet cannot be gone to while a choice is open. */
   const choicesFirst =
@@ -943,16 +981,16 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           error={error}
           onPhoto={(file) => guarded(() => pickPhoto(file))}
           onText={(t) => guarded(() => read({ text: t }))}
-          theme={theme}
-          onTheme={setTheme}
-          ink={ink}
-          onInk={setInk}
-          icons={icons}
-          onIcons={setIcons}
-          illustration={illustration}
-          onIllustration={setIllustration}
-          caps={caps}
-          onCaps={setCaps}
+          theme={sample.theme}
+          onTheme={(id) => setSample((s) => ({ ...s, theme: id }))}
+          ink={sample.ink}
+          onInk={(on) => setSample((s) => ({ ...s, ink: on }))}
+          icons={sample.icons}
+          onIcons={(on) => setSample((s) => ({ ...s, icons: on }))}
+          illustration={sample.illustration}
+          onIllustration={(on) => setSample((s) => ({ ...s, illustration: on }))}
+          caps={sample.caps}
+          onCaps={(on) => setSample((s) => ({ ...s, caps: on }))}
           accounts={Boolean(account?.enabled)}
         />
       )}

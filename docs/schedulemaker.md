@@ -484,6 +484,25 @@ going to the editor, so the editor never opens to find nothing. The photograph
 is the exception — it is deliberately never stored — and waits in a module
 variable for the one page change.
 
+**One thing they no longer share: what the start page's example is wearing
+(5 Dec 2026).** The style buttons and the four switches under the example were
+the open schedule's own. With no schedule open that is one thing; with one
+open it was two. The owner set a schedule to ink-saving, went to the start
+page and found the example in black and white. The other direction was worse
+and nobody had noticed: trying a style on the example changed the open
+schedule, wrote it to storage, and marked a saved one as changed. Now the
+example has a look of its own (`sample` in `SchedulerApp`), which a visit
+always finds at the defaults — Papper, colour, symbols and drawing on,
+capitals off — and on the default paper, where an open A3 or portrait
+schedule used to lay it out on its own. What is tried there still follows a
+schedule made from that page, as the page says: `read()` gives the new
+schedule the example's look and the default paper, not those of whichever
+schedule was open before. Tried with a never-saved schedule open in
+Regnbåge, ink-saving and capitals: the example came up in the defaults;
+changing it left storage and the editor as they were; and a schedule read
+from the page (the reading replaced by a made-up answer, so nothing was sent
+to the AI) arrived in the style picked on the example.
+
 Every page has the same bar across the top (`components/SiteHeader.tsx`):
 the logo, which is the way home, and the places there are to go — "Nytt
 schema", "Mina scheman", and "Logga in" or the address and "Logga ut". A row,
