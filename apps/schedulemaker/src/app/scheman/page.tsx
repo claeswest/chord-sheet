@@ -24,8 +24,9 @@ export default async function MySchedulesPage() {
   if (!user) redirect("/login");
 
   return (
-    <main className="app saved-page">
+    <>
       <SiteHeader current="saved" />
+      <main className="app saved-page">
       <header className="saved-head">
         <h1>Mina scheman</h1>
         {/* On a phone the header has no room for the address; here it has. */}
@@ -46,6 +47,7 @@ export default async function MySchedulesPage() {
           </>
         )}
       </p>
-    </main>
+      </main>
+    </>
   );
 }

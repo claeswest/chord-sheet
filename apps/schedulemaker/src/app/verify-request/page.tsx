@@ -11,8 +11,9 @@ export const metadata = {
 
 export default function VerifyRequestPage() {
   return (
-    <main className="auth-page">
-      <SiteHeader current="other" />
+    <>
+      <SiteHeader current="login" />
+      <main className="auth-page">
       <h1>Kolla din mejl</h1>
       <p className="auth-lead">
         Vi har skickat en länk till dig. Öppna den i den här webbläsaren, så är du inloggad – och
@@ -21,6 +22,7 @@ export default function VerifyRequestPage() {
       <p className="hint auth-foot">
         Kom det inget? Titta i skräpposten, eller <Link href="/login">försök igen</Link>.
       </p>
-    </main>
+      </main>
+    </>
   );
 }

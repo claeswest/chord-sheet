@@ -463,11 +463,52 @@ going to the editor, so the editor never opens to find nothing. The photograph
 is the exception — it is deliberately never stored — and waits in a module
 variable for the one page change.
 
-Every page has the same strip across the top (`components/SiteHeader.tsx`):
-the logo, which is the way home, and at most two links — "Nytt schema" from
-the editor, and "Mina scheman" or "Logga in" where there are accounts. A row,
-not a menu that folds out: two links do not need one. They are 44 points tall;
-the lone link they replace was 28.
+Every page has the same bar across the top (`components/SiteHeader.tsx`):
+the logo, which is the way home, and the places there are to go — "Nytt
+schema", "Mina scheman", and "Logga in" or the address and "Logga ut". A row,
+not a menu that folds out: three links do not need one.
+
+**A bar of its own since 5 Dec 2026.** Until then it was a row inside each
+page's own column, on the page's grey. The owner asked whether it could be
+clearer, then for it to be more defined and to hang together between the
+pages. Looked at page by page, three things were wrong:
+
+- Nothing marked where it ended. Now it is white across the whole window with
+  a line under it, and it is rendered outside `<main>`.
+- It was as wide as the page's column, and the columns are 400 to 1100px: the
+  logo stood in a different place on every page. Now its contents are held to
+  one width, 1100px, on all of them.
+- The links came and went. "Mina scheman" was missing on Mina scheman, "Nytt
+  schema" was there only in the editor, and two pages said they were the start
+  page. Now the links are the same everywhere and the page you are on is
+  marked (`aria-current`, a grey ground) instead of removed. "Logga in" is
+  outlined, being the one thing in the row asked of a visitor; a line stands
+  between the places and the account.
+
+The same bar is on the page behind a shared link (`SharedView.tsx`, with that
+page's two buttons where the links are) and on the two messages a link that
+shows nothing gives (`/s/[token]`), which had a logo of their own.
+
+**What gives way when the window is narrow** is decided in `globals.css`
+(`.site-brand`), and by measuring rather than by who is signed in:
+
+- Wider than 760px it is always one row. The address is cut short first, then
+  the open schedule's name. Under 860px the address is not shown at all.
+- At 760px and under, the name "Fixa schemat" goes before the links leave the
+  logo's row (a container query on the box around the logo). If the links
+  have to drop anyway, they take one row and never two, and the name is back
+  on the first. The first attempt hid the name for everyone signed in on a
+  phone; where the links had dropped anyway that left the mark alone on a row.
+- A visitor on a phone keeps the name beside "Nytt schema" and "Logga in"
+  down to 360px, with a pixel to spare; it is the name they do not know yet.
+  Signed in, a phone from 360px shows the mark and three links on one row.
+- With "Admin" in the row, which only the owner has, a phone's bar is two
+  rows. So is anybody's on the start page with a schedule open.
+
+Measured at 320 to 1200px signed out, signed in and as the owner, with and
+without a schedule open: never more than two rows, nothing wider than the
+window. Not looked at on a real phone, and not in a browser too old for
+container queries, where the name is kept and the links drop.
 
 **A link in the strip to the schedule that is open has come and gone.** It was
 there twice in one day, on every page: as "Mitt schema", which beside "Mina
@@ -1095,7 +1136,7 @@ day. Setting it to `false` sends everyone back to the picture.
 | File | What it holds |
 | --- | --- |
 | `components/SchedulerApp.tsx` | All app state: schedule, glossary, theme, ink, icons, illustration, paper, mode. Rendered as the start page by `app/page.tsx` and as the editor by `app/schema/page.tsx` |
-| `components/SiteHeader.tsx` | The strip across the top of every page |
+| `components/SiteHeader.tsx` | The bar across the top of every page |
 | `app/api/read/route.ts` | Reading a photo or a text. Model call, limits, no storage |
 | `components/Landing.tsx` | Front page. Hero is a real sheet from `lib/sample.ts`; the faults section pins six numbered faults on the same week as the school printed it |
 | `components/ScheduleSheet.tsx` | The sheet, plus `useFitCards` |

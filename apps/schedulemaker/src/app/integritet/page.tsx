@@ -39,8 +39,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="legal">
-      <SiteHeader current="start" />
+    <>
+      <SiteHeader current="other" />
+      <main className="legal">
 
       <h1>Integritet</h1>
       <p className="legal-updated">Senast ändrad {UPDATED}</p>
@@ -247,6 +248,7 @@ export default function PrivacyPage() {
       <p className="legal-back">
         <Link href="/">← Till startsidan</Link>
       </p>
-    </main>
+      </main>
+    </>
   );
 }

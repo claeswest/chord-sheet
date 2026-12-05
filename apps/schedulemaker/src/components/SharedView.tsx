@@ -45,15 +45,18 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
   }
 
   return (
-    <main className="app shared-page">
-      <style>{`@page { size: ${paper.css}; margin: 0; }
-        .sheet { width: ${paper.w}; min-height: ${paper.h}; }`}</style>
-
-      <header className="site-header no-print">
-        <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
-          <LogoMark size={28} />
-          <span className="wordmark">{SITE_NAME}</span>
-        </Link>
+    <>
+    {/* The site's bar, with this page's two buttons where the links are
+        elsewhere: whoever was sent a link has nowhere on the site to go yet.
+        Outside <main> like SiteHeader, so that it is the same bar. */}
+    <header className="site-header no-print">
+      <div className="site-header-in">
+        <div className="site-brand">
+          <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
+            <LogoMark size={28} />
+            <span className="wordmark">{SITE_NAME}</span>
+          </Link>
+        </div>
         <div className="shared-actions">
           <button onClick={makeOwn} disabled={copying}>
             {copying ? "Öppnar…" : "Gör ett eget av det här"}
@@ -63,7 +66,11 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
             Skriv ut
           </button>
         </div>
-      </header>
+      </div>
+    </header>
+    <main className="app shared-page">
+      <style>{`@page { size: ${paper.css}; margin: 0; }
+        .sheet { width: ${paper.w}; min-height: ${paper.h}; }`}</style>
 
       <PrintFit
         pageHeightMm={parseInt(paper.h, 10)}
@@ -89,5 +96,6 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
         {dateOf(updated)}.
       </p>
     </main>
+    </>
   );
 }

@@ -47,8 +47,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!guide) notFound();
 
   return (
-    <main className="legal guide">
+    <>
       <SiteHeader current="other" />
+      <main className="legal guide">
 
       <h1>{guide.h1}</h1>
       <p className="legal-lead">{guide.lead}</p>
@@ -92,6 +93,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           ))}
         </ul>
       </nav>
-    </main>
+      </main>
+    </>
   );
 }

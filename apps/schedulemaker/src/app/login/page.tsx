@@ -32,8 +32,9 @@ export default async function LoginPage({
   const nothingConfigured = !googleEnabled && !emailEnabled;
 
   return (
-    <main className="auth-page">
-      <SiteHeader current="other" />
+    <>
+      <SiteHeader current="login" />
+      <main className="auth-page">
       <h1>Logga in</h1>
       <p className="auth-lead">
         Med ett konto kan du spara dina scheman och hitta dem igen nästa termin. Du behöver inget
@@ -94,6 +95,7 @@ export default async function LoginPage({
         Det du sparar lagras hos oss tills du tar bort det, och du kan ta bort hela kontot när du
         vill. <Link href="/integritet">Läs mer om integritet</Link>
       </p>
-    </main>
+      </main>
+    </>
   );
 }

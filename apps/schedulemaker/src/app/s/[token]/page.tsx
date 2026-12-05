@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LogoMark, SITE_NAME } from "@/components/Logo";
 import SharedView from "@/components/SharedView";
+import SiteHeader from "@/components/SiteHeader";
 import { sheetBehind } from "@/lib/linkDb";
 import { cleanState } from "@/lib/sheetState";
 
@@ -44,35 +44,33 @@ export default async function SharedPage({ params }: { params: Promise<{ token: 
   // and the teacher's link was fine all along.
   if (failed) {
     return (
-      <main className="auth-page">
-        <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
-          <LogoMark size={28} />
-          <span className="wordmark">{SITE_NAME}</span>
-        </Link>
-        <h1>Schemat gick inte att hämta</h1>
-        <p className="auth-lead">
-          Något gick fel hos oss just nu. Länken är inte borta – ladda om sidan om en stund.
-        </p>
-      </main>
+      <>
+        <SiteHeader current="other" />
+        <main className="auth-page">
+          <h1>Schemat gick inte att hämta</h1>
+          <p className="auth-lead">
+            Något gick fel hos oss just nu. Länken är inte borta – ladda om sidan om en stund.
+          </p>
+        </main>
+      </>
     );
   }
 
   if (!found || !state) {
     return (
-      <main className="auth-page">
-        <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
-          <LogoMark size={28} />
-          <span className="wordmark">{SITE_NAME}</span>
-        </Link>
-        <h1>Här finns inget schema</h1>
-        <p className="auth-lead">
-          Länken visar inget schema längre. Den som skickade den kan ha stängt av den eller tagit
-          bort schemat. Be om en ny länk.
-        </p>
-        <p className="hint auth-foot">
-          Vill du göra ett eget schema? <Link href="/">Börja här</Link>
-        </p>
-      </main>
+      <>
+        <SiteHeader current="other" />
+        <main className="auth-page">
+          <h1>Här finns inget schema</h1>
+          <p className="auth-lead">
+            Länken visar inget schema längre. Den som skickade den kan ha stängt av den eller tagit
+            bort schemat. Be om en ny länk.
+          </p>
+          <p className="hint auth-foot">
+            Vill du göra ett eget schema? <Link href="/">Börja här</Link>
+          </p>
+        </main>
+      </>
     );
   }
 

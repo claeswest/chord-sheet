@@ -952,49 +952,119 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
  * All of it is the app's own furniture, never the sheet's: not printed, not
  * themed. And all of it is absent on a site with no accounts. */
 
-/* The strip across the top of every page. The way home on the left, the two
-   or three places to go on the right — quiet, because for someone who came to
-   make a schedule none of them is the first step. The links are sized for a
-   thumb: the one that used to stand here alone was 28 points tall. */
-.site-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
-  margin: -12px 0 28px; min-height: 44px;
+/* The bar across the top of every page. The way home on the left, the places
+   to go on the right. The links are sized for a thumb: the one that used to
+   stand here alone was 28 points tall.
+   White across the whole window with a line under it, and its contents held
+   to one width (the widest page's), so that it is the same bar in the same
+   place on a 400px login column and on the 1100px editor. It was a row inside
+   each page's own column, on the page's grey. See SiteHeader.tsx. */
+.site-header { background: #fff; border-bottom: 1px solid #e2e2e9; }
+.site-header-in {
+  display: flex; align-items: center; gap: 0 16px;
+  max-width: 1100px; margin: 0 auto; padding: 6px 20px; min-height: 60px;
 }
-.site-home { display: inline-flex; align-items: center; gap: 10px; color: #1a1a1a; text-decoration: none; }
-.site-nav { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; margin-right: -10px; }
+/* One row, wherever the window is wider than a small tablet. The mark
+   and the name keep their size and the links give way: first the address,
+   which is cut short, then the open schedule's name. Nothing drops to a row
+   of its own. */
+.site-brand { display: flex; flex: 0 0 auto; }
+@media (min-width: 761px) { .site-header-in > .shared-actions { margin-left: auto; } }
+/* Narrower than that there is not always room for one row, and what gives
+   way is decided by measuring. The mark's side takes whatever the links
+   leave: where that is too little for the name beside the mark, the name
+   goes and the mark stays. So the links stay on the mark's row for as long
+   as they fit beside the mark alone, and when they do have to drop to a row
+   of their own the name is back, on a row it now has to itself.
+   By width and not by who is signed in, which is what a rule here did first:
+   it took the name from everyone signed in on a phone, also where the links
+   had dropped anyway and left the mark alone on the first row.
+   A browser that cannot measure a box keeps the name and lets the links drop. */
+@media (max-width: 760px) {
+  .site-header-in { flex-wrap: wrap; }
+  .site-brand { flex: 1 1 0; min-width: 28px; container-type: inline-size; }
+  @supports not (container-type: inline-size) { .site-brand { flex: 0 0 auto; margin-right: auto; } }
+}
+/* 140px: the mark and the name are 139.3px wide together. */
+@container (max-width: 140px) { .site-brand .wordmark { display: none; } }
+/* The page starts a little closer under the bar than it did under nothing.
+   On screen only: the bar is not printed but is still there in front of the
+   page, and this rule outranks the one that takes the page's padding away
+   for print — the sheet would start 28px down its paper. */
+@media screen { .site-header + main { padding-top: 28px; } }
+.site-home { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #1a1a1a; text-decoration: none; white-space: nowrap; }
+/* One row, never two of its own: with the mark's row that is two at most. On
+   a phone's start page with a schedule open the links used to break after
+   the second and the bar was three rows tall. What gives way is the open
+   schedule's name, further down, and the address; the rest keep their size. */
+.site-nav {
+  display: flex; align-items: center; justify-content: flex-end; gap: 2px;
+  flex: 1 1 auto; min-width: 0; margin-right: -10px;
+}
+.site-nav > a, .site-nav button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 760px) { .site-nav { flex: 0 1 auto; } }
 .site-nav a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
   font-size: 14px; font-weight: 600; color: #45454f; text-decoration: none; border-radius: 10px;
 }
 .site-nav a:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
+/* The page you are on: marked, where it used to be left out of the row. */
+.site-nav a[aria-current="page"] { color: #1a1a1a; background: #efeff4; }
+/* The one thing in the row that is asked of a visitor, so it is drawn as a
+   button: outlined, like the open schedule's. */
+.site-nav a.site-login { margin-left: 6px; padding: 0 16px; color: #1a1a1a; border: 1px solid #d6d6de; border-radius: 999px; }
+.site-nav a.site-login:hover { background: #fff; border-color: #1a1a1a; }
 /* "Logga ut" is a button, because it does something, dressed as the links it
    stands among. The address before it is not a link and does not look like
    one: smaller, greyer, and cut short before it pushes the row onto two. */
 .site-nav form { display: contents; }
 .site-nav button {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px;
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
   font-size: 14px; font-weight: 600; color: #45454f;
   border: 0; border-radius: 10px; background: none;
 }
 .site-nav button:hover { color: #1a1a1a; background: rgb(0 0 0 / 0.05); }
+/* A line before it: on the left of the line are places, on the right is the
+   account. */
 .site-who {
+  flex: 0 1000 auto; min-width: 0;
   max-width: 17em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  margin-left: 12px; font-size: 13px; color: #6b6b76;
+  margin-left: 10px; padding-left: 16px; border-left: 1px solid #e2e2e9;
+  font-size: 13px; line-height: 24px; color: #6b6b76;
 }
-/* On a phone the row holds the links and nothing else. Whose account it is
-   stands on "Mina scheman", one press away. */
-@media (max-width: 700px) { .site-who { display: none; } }
-/* Signed in with a schedule open, a phone's row holds three things: the
-   schedule, "Mina scheman" and "Logga ut". At full size the last one dropped
-   onto a row of its own. The name gives way first; it is the one of the three
-   that can be cut and still be recognised. */
+/* On a phone, and on a tablet held upright, the row holds the links and
+   nothing else. Whose account it is stands on "Mina scheman", one press away.
+   A little wider than where the bar starts to fold: just above that the
+   address was cut down to its first two letters. */
+@media (max-width: 860px) { .site-who { display: none; } }
+/* The open schedule's name is shorter where the bar folds: in that width the
+   links drop to a second row before anything in them shrinks, so what can be
+   spared is taken beforehand. */
+@media (max-width: 760px) { .site-header .site-open-name { max-width: 9em; } }
+/* On a phone's start page "Nytt schema" is the page itself, and gives its
+   place to the open schedule. */
+@media (max-width: 600px) {
+  .site-nav a.site-new[aria-current="page"] { display: none; }
+}
 @media (max-width: 480px) {
+  .site-header-in { gap: 0 12px; padding: 4px 20px; min-height: 52px; }
   .site-nav { margin-right: -8px; }
   .site-nav a, .site-nav button { padding: 0 8px; }
+  .site-nav a.site-login { margin-left: 2px; padding: 0 11px; }
   /* .site-header in front, because the rules these two adjust come further
      down the file and would otherwise win. */
   .site-header .site-nav a.site-open { padding: 0 11px; margin-right: 2px; }
   .site-header .site-open-name { max-width: 6.5em; }
+}
+/* A phone. Somebody who came from a search to one of the guide pages has the
+   mark, the name, "Nytt schema" and "Logga in" in the bar, and it is the name
+   they do not know yet. At 360px the four fit with a pixel to spare, with
+   the links this close; at the spacing above the name was the one to go.
+   Narrower than 360 it does go. */
+@media (max-width: 400px) {
+  .site-nav { margin-right: -6px; }
+  .site-nav a, .site-nav button { padding: 0 6px; }
+  .site-nav a.site-login { padding: 0 10px; }
 }
 /* The open schedule, by name. Outlined, because it is the one link in the row
    that is about the reader's own thing rather than a place on the site — and
@@ -1006,6 +1076,10 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   color: #1a1a1a; background: #fff; border: 1px solid #d6d6de; border-radius: 999px;
 }
 .site-nav a.site-open:hover { background: #fff; border-color: #1a1a1a; }
+/* The one thing in the row that shrinks, and it shrinks by its name. */
+.site-nav a.site-open { flex: 0 1 auto; min-width: 0; }
+.site-nav a.site-open > * { flex: 0 0 auto; }
+.site-nav a.site-open > .site-open-name { flex: 0 1 auto; min-width: 1.5em; }
 .site-open-name { max-width: 15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .unsaved-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #e0862a; }
 /* A link dressed as the app's button, for the one place a link is the action. */
@@ -1062,9 +1136,6 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 /* The strip across the top keeps its own colours on these pages: the rule
    above is for links in the text, and was painting the logo and "Logga in"
    blue as well. */
-.legal .site-home { color: #1a1a1a; }
-.legal .site-nav a { color: #45454f; }
-.legal .site-nav a:hover { color: #1a1a1a; }
 .legal-back { margin-top: 36px; }
 
 /* ── Plus ──────────────────────────────────────────────────────────────── */
@@ -1111,7 +1182,6 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 /* The page a live link opens: the sheet, and a strip with two things to do. */
 .shared-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .shared-foot { margin: 14px 0 0; text-align: center; }
-.auth-page .site-home { margin-bottom: 4px; }
 
 /* Mina scheman */
 .saved-page { max-width: 760px; }

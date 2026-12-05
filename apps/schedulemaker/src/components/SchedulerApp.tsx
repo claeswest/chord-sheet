@@ -859,8 +859,9 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   // lilac on light grey, a colour meant for dark paper. It is set on a box
   // around the sheet now, as the front page already did for its preview.
   return (
-    <main className={view === "editor" && schedule ? "app has-bar" : "app"}>
+    <>
       <SiteHeader current={view} account={account} open={openLink} />
+      <main className={view === "editor" && schedule ? "app has-bar" : "app"}>
       {/* @page can't be set from a class, so the chosen size is injected.
           Without it the browser prints A4 whatever the sheet is laid out for,
           and an A3 schedule comes out cropped. */}
@@ -1375,6 +1376,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           )}
         </>
       )}
-    </main>
+      </main>
+    </>
   );
 }

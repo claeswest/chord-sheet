@@ -30,8 +30,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!(await isAdmin())) notFound();
 
   return (
-    <main className="admin">
-      <SiteHeader current="other" />
+    <>
+      <SiteHeader current="admin" />
+      <main className="admin">
       <nav className="admin-nav" aria-label="Admin">
         <span className="admin-mark">Admin</span>
         <Link href="/admin">Overview</Link>
@@ -39,6 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link href="/admin/activity">Activity</Link>
       </nav>
       {children}
-    </main>
+      </main>
+    </>
   );
 }

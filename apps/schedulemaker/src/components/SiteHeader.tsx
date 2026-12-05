@@ -19,6 +19,16 @@
 // schedule cannot be reached any other way — nobody signed in, or never
 // saved, or changed since. A saved, unchanged schedule still has no link
 // here; it is in "Mina scheman". See openLink in SchedulerApp.
+//
+// A bar of its own since 5 Dec 2026, and the same bar on every page. It was a
+// row inside each page's column, on the page's own grey: nothing marked where
+// it ended, and since the columns are 400 to 1100 wide the logo stood in a
+// different place on every page and the links came and went — "Mina scheman"
+// was missing on Mina scheman, "Nytt schema" was there only in the editor.
+// The owner asked for it to be more defined and to hang together. So it is
+// rendered outside <main>, white across the window with a line under it, set
+// to one width; the links are the same everywhere and the page you are on is
+// marked instead of removed.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -48,8 +58,11 @@ export default function SiteHeader({
   account: given,
   open,
 }: {
-  /** Which page this is, so it does not offer a link to itself. */
-  current: "start" | "editor" | "saved" | "other";
+  /**
+   * Which page this is: its link is marked, not left out. "login" is the two
+   * pages where "Logga in" would lead to where you are.
+   */
+  current: "start" | "editor" | "saved" | "admin" | "login" | "other";
   /** Who is signed in, where the page already asked. Null means "asked, not answered yet". */
   account?: Account | null;
   /**
@@ -84,13 +97,20 @@ export default function SiteHeader({
   }, [given]);
 
   const account = given !== undefined ? given : found;
+  const signedIn = Boolean(account?.enabled && account.email);
+  const here = (page: typeof current) => (current === page ? ("page" as const) : undefined);
 
   return (
     <header className="site-header no-print">
-      <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
-        <LogoMark size={28} />
-        <span className="wordmark">{SITE_NAME}</span>
-      </Link>
+      <div className="site-header-in">
+      {/* A box around the link, because the box is what stretches and is
+          measured (see .site-brand); the link stays the size of what it shows. */}
+      <div className="site-brand">
+        <Link href="/" className="site-home" aria-label={`${SITE_NAME} – till startsidan`}>
+          <LogoMark size={28} />
+          <span className="wordmark">{SITE_NAME}</span>
+        </Link>
+      </div>
 
       <nav className="site-nav" aria-label="Sidor">
         {/* From the editor, the way to another schedule that does not cost
@@ -108,18 +128,29 @@ export default function SiteHeader({
             <span aria-hidden>→</span>
           </Link>
         )}
-        {current === "editor" && <Link href="/">Nytt schema</Link>}
-        {account?.enabled && account.email && current !== "saved" && (
-          <Link href="/scheman">Mina scheman</Link>
+        {/* The start page is where a new schedule begins. From the editor it
+            does not cost the one that is open: that stays until something
+            replaces it, and the start page asks first. */}
+        <Link href="/" className="site-new" aria-current={here("start")}>
+          Nytt schema
+        </Link>
+        {signedIn && (
+          <Link href="/scheman" aria-current={here("saved")}>
+            Mina scheman
+          </Link>
         )}
         {/* For whoever runs the site, and nobody else is told it exists: the
             server says `admin` only to an address on its list. */}
-        {account?.admin && <Link href="/admin">Admin</Link>}
+        {account?.admin && (
+          <Link href="/admin" aria-current={here("admin")}>
+            Admin
+          </Link>
+        )}
         {/* Who is signed in, and the way out, on every page. They were on
             "Mina scheman" alone, so signing out from the editor meant going
             somewhere else first to find the button (the owner, 29 Nov 2026).
             The address gives way on a phone; the button does not. */}
-        {account?.enabled && account.email && (
+        {signedIn && account?.email && (
           <>
             <span className="site-who" title={account.email}>
               {account.email}
@@ -129,12 +160,13 @@ export default function SiteHeader({
             </form>
           </>
         )}
-        {account?.enabled && !account.email && current !== "other" && (
+        {account?.enabled && !account.email && current !== "login" && (
           <Link href="/login" className="site-login">
             Logga in
           </Link>
         )}
       </nav>
+      </div>
     </header>
   );
 }

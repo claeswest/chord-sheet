@@ -101,8 +101,9 @@ export default async function PlusPage({
     String(free);
 
   return (
-    <main className="legal plus-page">
-      <SiteHeader current="start" />
+    <>
+      <SiteHeader current="other" />
+      <main className="legal plus-page">
 
       <h1>Plus</h1>
       <p className="legal-lead">
@@ -253,6 +254,7 @@ export default async function PlusPage({
       <p className="legal-back">
         <Link href="/">← Till startsidan</Link>
       </p>
-    </main>
+      </main>
+    </>
   );
 }
