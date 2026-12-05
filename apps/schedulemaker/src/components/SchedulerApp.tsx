@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { compressImage } from "@clavos/core/image";
+import { isPdf, openPdf, PdfError, type OpenPdf } from "@/lib/pdfPage";
 import ScheduleSheet from "@/components/ScheduleSheet";
 import FitToWidth from "@/components/FitToWidth";
 import GlossaryPanel from "@/components/GlossaryPanel";
@@ -86,6 +87,16 @@ type Stored = StoredSheet;
  * should last.
  */
 let heldSource: string | null = null;
+
+/** How many pages the page chooser shows. Past this, a screenshot is the better tool. */
+const PDF_SHOWN = 12;
+
+const PDF_ERRORS: Record<PdfError["reason"], string> = {
+  locked:
+    "PDF:en är låst med lösenord, så vi kan inte öppna den. Ta en skärmbild av schemat och ladda upp den i stället.",
+  broken: "Den PDF:en gick inte att öppna. Ta en skärmbild av schemat och ladda upp den i stället.",
+  offline: "Vi når inte fram just nu. Kolla internetuppkopplingen och försök igen.",
+};
 
 const BROKEN_LINK = "Den här länken gick inte att läsa. Be om en ny – den kan ha kortats av på vägen.";
 
@@ -179,7 +190,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
   const [openLesson, setOpenLesson] = useState<{ weekId: string; dayId: string; lesson: Lesson } | null>(null);
   const [busy, setBusy] = useState(false);
   /** Which of the two real stages of an import is running. */
-  const [phase, setPhase] = useState<null | "shrink" | "read">(null);
+  const [phase, setPhase] = useState<null | "open" | "shrink" | "read">(null);
   const [error, setError] = useState<string | null>(null);
   // Nothing is written back until the first read completes, so a failed load
   // can't wipe what's already there.
@@ -656,8 +667,81 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
     else run();
   }
 
+  /**
+   * A PDF with more than one page, waiting for the page to be pointed out.
+   *
+   * Not guessed at: page one of a school's export is as often the class next
+   * door, and a wrong guess costs a reading, a minute, and a schedule that
+   * looks right until someone compares it.
+   */
+  const [pdfPick, setPdfPick] = useState<null | { doc: OpenPdf; pages: number; thumbs: string[] }>(null);
+
+  function pdfFailed(e: unknown) {
+    setError(PDF_ERRORS[e instanceof PdfError ? e.reason : "broken"]);
+    setPhase(null);
+  }
+
+  /** The chosen page, drawn and sent — from here on it is a picture like any other. */
+  async function readPdfPage(doc: OpenPdf, n: number) {
+    setPhase("shrink");
+    let image: string;
+    try {
+      image = await doc.page(n);
+    } catch (e) {
+      doc.close();
+      pdfFailed(e);
+      return;
+    }
+    doc.close();
+    setSource(image);
+    heldSource = image;
+    await read({ image });
+  }
+
+  async function pickPdf(file: File) {
+    setPhase("open");
+    let doc: OpenPdf | null = null;
+    try {
+      doc = await openPdf(file);
+      if (doc.pages === 1) {
+        await readPdfPage(doc, 1);
+        return;
+      }
+      const thumbs: string[] = [];
+      for (let n = 1; n <= Math.min(doc.pages, PDF_SHOWN); n++) thumbs.push(await doc.thumb(n));
+      setPdfPick({ doc, pages: doc.pages, thumbs });
+      setPhase(null);
+    } catch (e) {
+      doc?.close();
+      pdfFailed(e);
+    }
+  }
+
+  function closePdfPick() {
+    pdfPick?.doc.close();
+    setPdfPick(null);
+  }
+
+  // Escape closes the chooser, as it does the share dialog.
+  useEffect(() => {
+    if (!pdfPick) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      pdfPick.doc.close();
+      setPdfPick(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pdfPick]);
+
   async function pickPhoto(file: File) {
     setError(null);
+    // A second file while the chooser for the first is open (pasted, say).
+    if (pdfPick) closePdfPick();
+    if (isPdf(file)) {
+      await pickPdf(file);
+      return;
+    }
     // Two stages, and both are real: a phone photo is shrunk here in the
     // browser before anything is sent. Naming them beats one label for ten
     // seconds — and inventing a third would be theatre, since nothing between
@@ -971,6 +1055,48 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
               Avbryt
             </button>
           </span>
+        </div>
+      )}
+
+      {view === "start" && pdfPick && (
+        <div className="overlay no-print" onClick={closePdfPick}>
+          <div
+            className="dialog pages"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pages-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p id="pages-title" className="panel-title">
+              Vilken sida är schemat på?
+            </p>
+            <p className="share-lead">
+              PDF:en har {pdfPick.pages} sidor, och vi läser av en.
+              {pdfPick.pages > pdfPick.thumbs.length &&
+                ` Här är de ${pdfPick.thumbs.length} första – står schemat längre bak, ta en skärmbild av den sidan i stället.`}
+            </p>
+            <ol className="pages-grid">
+              {pdfPick.thumbs.map((src, i) => (
+                <li key={i}>
+                  <button
+                    autoFocus={i === 0}
+                    onClick={() => {
+                      const { doc } = pdfPick;
+                      setPdfPick(null);
+                      void readPdfPage(doc, i + 1);
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" />
+                    <span>Sida {i + 1}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button className="quiet" onClick={closePdfPick}>
+              Avbryt
+            </button>
+          </div>
         </div>
       )}
 

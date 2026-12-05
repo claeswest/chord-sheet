@@ -8,6 +8,9 @@ import { CONTACT } from "@/lib/site";
 //
 // - send a schedule or a photo anywhere new, or keep one anywhere new
 //   (app/api/read, app/api/pdf, lib/share.ts, lib/scheduleDb.ts)
+// - send an uploaded PDF anywhere at all: today lib/pdfPage.ts draws the page
+//   to a picture in the browser and only the picture is sent, and section 2
+//   says the file never leaves the device
 // - show a stored schedule to anyone but its owner: one way exists, the link
 //   in lib/linkDb.ts, and section 4 describes exactly that one
 // - add a column to User or Account, or a sign-in method (prisma/schema.prisma,
@@ -29,7 +32,7 @@ import { CONTACT } from "@/lib/site";
 // lawyer's document and does not try to sound like one; what it must be is
 // true and complete.
 
-const UPDATED = "26 november 2026";
+const UPDATED = "5 december 2026";
 
 export const metadata: Metadata = {
   title: "Integritet – Fixa schemat",
@@ -83,6 +86,10 @@ export default function PrivacyPage() {
           AI-tjänst Gemini, som läser av den och skickar tillbaka schemat. Vi sparar varken bilden,
           texten eller det avlästa schemat. Vi använder Googles betaltjänst, där Google enligt sina
           villkor inte använder innehållet för att förbättra sina produkter.
+        </p>
+        <p>
+          Laddar du upp en PDF görs sidan med schemat om till en bild i din webbläsare, och det är
+          den bilden som skickas. Själva PDF-filen lämnar aldrig din enhet.
         </p>
         <p>
           Det avlästa schemat sparas i din webbläsare, så att det finns kvar om du laddar om sidan.

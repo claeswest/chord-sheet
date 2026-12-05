@@ -59,6 +59,10 @@ next-env.d.ts
 # `public/` is also served over HTTP, so they live here and go nowhere.
 apps/schedulemaker/samples/
 
+# pdf.js as the browser fetches it, copied out of node_modules on every dev and
+# build run (apps/schedulemaker/scripts/copy-pdfjs.mjs). A copy, so not kept.
+apps/schedulemaker/public/pdfjs/
+
 # Neon's agent skills, installed per machine with
 #   npx neon@latest skills -s neon -s neon-postgres -y
 # They are Neon's own public docs for the coding agent, not part of any app,

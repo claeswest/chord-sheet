@@ -37,6 +37,7 @@ an upper-secondary sheet) and one real print to PDF: one A4 landscape page,
 
 ```
 photo/paste/drag  →  compressImage (browser, 1600px)
+PDF, the same way →  pdf.js draws one page (browser, 2200px)
                   →  POST /api/read       { image: dataURL }  or  { text }
                   →  Gemini, temperature 0, JSON out
                   →  parseSchedule()      validates and shapes
@@ -51,6 +52,49 @@ told to refuse with `{"error":"no_schedule"}` rather than invent, because an
 earlier version of this pipeline in RecipeBookMaker confabulated a plausible
 recipe from a bare URL and we would rather return nothing than a timetable
 nobody has.
+
+**A timetable as a PDF (5 Dec 2026).** A PDF goes in by the same button, the
+same drop and the same paste as a picture, and becomes one before anything is
+sent: `src/lib/pdfPage.ts` has pdf.js draw the page to a canvas in the
+visitor's browser, 2200 px on the long side, and from there it is a JPEG on the
+road above. The server was not changed and still takes pictures and text only.
+
+- **Why not send the PDF to be read.** The model can read one, and it would
+  have been less code. But the file would leave the device with everything in
+  it — who made it, when, other pages with other classes — and the privacy page
+  says a picture is what is sent. There would be no original to show beside the
+  editor. And the server would have a second kind of input with its own limit.
+- **More than one page: the person points.** A dialog shows the first twelve
+  pages as small pictures and asks which one the timetable is on. Page one is
+  not assumed, because a school's export often starts with a letter or another
+  class, and a wrong guess costs a reading and a schedule that looks right.
+  Only one page is read: a timetable spread over two pages (odd and even
+  weeks) has to be read as two schedules, or screenshotted into one picture.
+- **pdf.js is not in the app's JavaScript.** It is copied from
+  `node_modules/pdfjs-dist` to `public/pdfjs/` by `scripts/copy-pdfjs.mjs`,
+  which `npm run dev` and `npm run build` both run first, and the browser
+  fetches it the first time someone picks a PDF. Nobody else downloads it. The
+  folder is not in git. It is the "legacy" build, made for browsers a few years
+  old. **If Vercel's build command is ever changed to something that does not
+  go through `npm run build`, the folder is not made and every PDF fails with
+  "Vi når inte fram just nu"** — `/pdfjs/pdf.min.mjs` answering 404 is the
+  thing to look for.
+- **On a phone the upload button still asks for pictures only**, and a PDF has
+  a line of its own under it ("Har du schemat som PDF? Välj filen"). A button
+  that accepts two kinds of file makes Android show a plain file browser where
+  it otherwise shows the camera and the latest photos. With a mouse the button
+  takes both. The test is the same media query as the page's wording
+  (`hover: none` and `pointer: coarse`).
+- **A locked PDF is not asked for its password**; the message says to take a
+  screenshot instead. So does the one for a file that cannot be opened.
+- **Checked** in Chrome, on a laptop, with made-up PDFs and the reading
+  replaced by a made-up answer: one page, three pages, fourteen pages, a
+  locked one, a file that is not a PDF, a page that is one large scan (random
+  noise, the worst case for size: 3.1 of the 4 million characters the server
+  takes), fonts embedded and not, by button, drop and paste, at phone width
+  with touch emulated. **Not checked:** a real reading of a PDF by the model,
+  a real phone (the Android chooser is the reason for the separate line, and
+  it was not seen), Safari and Firefox, and a PDF from an actual school system.
 
 ### The data model
 
@@ -442,7 +486,8 @@ to matter, and not looked at in the Plus styles.
 There is no account, no database and nothing stored on a server. The schedule
 lives in this browser's `localStorage`. The source photograph is held in memory
 only and never written to disk. The image goes to Google to be read and is not
-retained by us.
+retained by us. An uploaded PDF never leaves the browser at all: one page of it
+is drawn to a picture there, and the picture is what is sent.
 
 The reasoning is in the code and should stay there: *a child's schedule is a
 name, a class, a school and where they are every hour of the day; the cheapest
@@ -1297,6 +1342,8 @@ day. Setting it to `false` sends everyone back to the picture.
 | `components/SiteHeader.tsx` | The bar across the top of every page |
 | `components/SavedBar.tsx` | The row above a saved schedule in the editor: where it came from, and two tabs |
 | `app/api/read/route.ts` | Reading a photo or a text. Model call, limits, no storage |
+| `lib/pdfPage.ts` | A PDF's page drawn to a picture in the browser, with pdf.js fetched from `/pdfjs/` on first use |
+| `scripts/copy-pdfjs.mjs` | Copies pdf.js into `public/pdfjs/` before every dev and build run |
 | `components/Landing.tsx` | Front page. Hero is a real sheet from `lib/sample.ts`; the faults section pins six numbered faults on the same week as the school printed it |
 | `components/ScheduleSheet.tsx` | The sheet, plus `useFitCards` |
 | `components/PrintFit.tsx` | Whole-sheet measurement → print `zoom` |

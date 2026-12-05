@@ -697,6 +697,13 @@ kbd {
   color: var(--accent); font-size: 14.5px; font-weight: 600; cursor: pointer;
 }
 .linky:hover { text-decoration: underline; }
+/* "Har du schemat som PDF?" — a file input dressed as the link beside it, and
+   only where the button above cannot take a PDF (see `touch` in Landing). */
+.pickpdf { display: none; position: relative; width: fit-content; }
+.pickpdf:focus-within { outline: 3px solid rgba(59, 91, 219, 0.5); outline-offset: 3px; border-radius: 4px; }
+@media (hover: none) and (pointer: coarse) {
+  .pickpdf { display: block; }
+}
 .typein { margin-top: 20px; max-width: 52ch; }
 .typein label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .typein-actions { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
@@ -936,6 +943,28 @@ kbd {
 .dialog label span { display: block; font-size: 12px; color: #6b6b6b; margin-bottom: 4px; }
 .dialog input { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #d6d6de; border-radius: 8px; }
 button.danger { color: #b3261e; border-color: #f0c9c6; }
+
+/* ── Which page of a PDF ──────────────────────────────────────────────────
+ * Shown only for a PDF with more than one page. Each page is a button with
+ * the page on it; the box around the picture is the same height for all, so
+ * a file that mixes standing and lying pages still makes an even grid. */
+.dialog.pages { max-width: 760px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; }
+.pages-grid {
+  list-style: none; margin: 0 0 14px; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px;
+}
+.pages-grid button {
+  display: block; width: 100%; padding: 8px 8px 7px; cursor: pointer;
+  background: #fff; border: 1px solid #d6d6de; border-radius: 10px;
+  font: inherit; font-size: 13px; font-weight: 600; color: #45454f;
+}
+.pages-grid button:hover { border-color: #1a1a1a; color: #1a1a1a; }
+.pages-grid button:focus-visible { outline: 3px solid rgba(59, 91, 219, 0.5); outline-offset: 2px; }
+.pages-grid img {
+  display: block; width: 100%; height: 150px; object-fit: contain;
+  background: #f2f2f6; border-radius: 5px; margin-bottom: 7px;
+}
+.dialog.pages > .quiet { display: block; margin-left: auto; }
 
 /* ── Sharing with the class ───────────────────────────────────────────────
  * The dialog that hands out a link, and the strip that greets whoever opens

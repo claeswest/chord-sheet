@@ -13,8 +13,12 @@
 // phone, an image dragged or pasted from a desktop, and typed text last. Only
 // the first is a button; the other two are things the page already accepts
 // without being asked.
+//
+// A PDF counts as a picture here. It goes in by the same button, the same drop
+// and the same paste, and is drawn to a picture in the browser before anything
+// is sent (src/lib/pdfPage.ts).
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ScheduleSheet from "./ScheduleSheet";
 import FitToWidth from "./FitToWidth";
 import Check from "./Check";
@@ -23,6 +27,13 @@ import { SAMPLE_SCHEDULE, SAMPLE_TEACHERS } from "@/lib/sample";
 import { EMPTY_GLOSSARY, codesIn, withDefaultColors, withKnownNames } from "@/lib/glossary";
 import { FREE_THEMES, THEMES } from "@/lib/themes";
 import { GUIDE_LINKS } from "@/lib/guideLinks";
+import { isPdf } from "@/lib/pdfPage";
+
+/** What the page can read out of a file: a picture, or a PDF. */
+const readable = (f: File) => f.type.startsWith("image/") || isPdf(f);
+
+/** For a fact about the device that does not change while the page is open. */
+const noChange = () => () => {};
 
 const SAMPLE_SUBJECTS = codesIn(SAMPLE_SCHEDULE).subjects;
 const SAMPLE_GLOSSARY = withDefaultColors(
@@ -216,7 +227,7 @@ export default function Landing({
   accounts = false,
 }: {
   busy: boolean;
-  phase: null | "shrink" | "read";
+  phase: null | "open" | "shrink" | "read";
   error: string | null;
   onPhoto: (file: File) => void;
   onText: (text: string) => void;
@@ -240,6 +251,20 @@ export default function Landing({
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
   const working = busy || phase !== null;
+  /**
+   * A finger, not a mouse — the same question the page's wording asks in CSS
+   * (.on-touch). It decides what the upload button offers. On a phone it asks
+   * for pictures only, because that is what brings up the phone's own chooser
+   * with the camera and the latest photos in it; add a second kind of file and
+   * Android swaps that for a plain file browser, which is a worse start for
+   * everyone who is about to photograph a sheet of paper. A PDF has its own
+   * line below instead.
+   */
+  const touch = useSyncExternalStore(
+    noChange,
+    () => window.matchMedia("(hover: none) and (pointer: coarse)").matches,
+    () => false,
+  );
   /** The style the sample is wearing, for the line that says what it is. */
   const chosen = THEMES.find((t) => t.id === theme);
 
@@ -275,7 +300,7 @@ export default function Landing({
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       if (working) return;
-      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith("image/"));
+      const file = [...(e.clipboardData?.files ?? [])].find(readable);
       if (file) {
         e.preventDefault();
         onPhoto(file);
@@ -293,7 +318,7 @@ export default function Landing({
     e.preventDefault();
     setDragging(false);
     if (working) return;
-    const file = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+    const file = [...e.dataTransfer.files].find(readable);
     if (file) onPhoto(file);
   };
 
@@ -332,7 +357,7 @@ export default function Landing({
               <label className={`pickfile ${working ? "is-working" : ""}`}>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={touch ? "image/*" : "image/*,application/pdf"}
                   className="filein"
                   disabled={working}
                   onChange={(e) => {
@@ -348,7 +373,7 @@ export default function Landing({
                         before it is sent, but on a page about printing a
                         schedule, "shrinking" reads as the schedule coming out
                         smaller. The step is preparation; the label says so. */}
-                    {phase === "shrink" ? "Förbereder bilden" : "Läser av schemat"}
+                    {phase === "open" ? "Öppnar PDF:en" : phase === "shrink" ? "Förbereder bilden" : "Läser av schemat"}
                   </>
                 ) : (
                   "Ladda upp schemat"
@@ -363,7 +388,7 @@ export default function Landing({
                       {/* The keys are in the middle of the sentence and held
                           together. At the end, "Ctrl +" stood last on one line
                           and a lone "V" with a full stop began the next. */}
-                      Du kan också dra hit bilden, eller trycka{" "}
+                      Du kan också dra hit en bild eller en PDF, eller trycka{" "}
                       <span className="keys">
                         <kbd>Ctrl</kbd> + <kbd>V</kbd>
                       </span>{" "}
@@ -374,6 +399,25 @@ export default function Landing({
                 )}
               </p>
             </div>
+
+            {/* Only where the button above is the phone's own photo chooser,
+                which a PDF cannot be picked from. With a mouse that button
+                takes a PDF too, and so does dropping one on the page. */}
+            {!working && (
+              <label className="linky pickpdf">
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="filein"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onPhoto(f);
+                    e.target.value = "";
+                  }}
+                />
+                Har du schemat som PDF? Välj filen →
+              </label>
+            )}
 
             {!typing ? (
               <button className="linky" onClick={() => setTyping(true)}>

@@ -71,7 +71,7 @@ const PAGES: Guide[] = [
         body: (
           <>
             <ol>
-              <li>Fota schemat med mobilen, ta en skärmbild eller klistra in texten.</li>
+              <li>Fota schemat med mobilen, ta en skärmbild, ladda upp en PDF eller klistra in texten.</li>
               <li>Kolla att tiderna stämmer och skriv in lärarnas namn.</li>
               <li>Välj stil och skriv ut.</li>
             </ol>
@@ -263,7 +263,8 @@ const PAGES: Guide[] = [
         heading: "Börja med skolans schema",
         body: (
           <p>
-            Fota schemat som kom hem från skolan, eller ta en skärmbild av det. Lektioner, raster och
+            Fota schemat som kom hem från skolan, eller ta en skärmbild av det. Har du det som PDF
+            går det lika bra. Lektioner, raster och
             tider läses av, så att du slipper skriva av dem. Sedan kollar du att tiderna stämmer och
             skriver in vad lärarna heter.
           </p>
