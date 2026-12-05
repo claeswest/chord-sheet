@@ -402,7 +402,11 @@ body {
 [data-ink="save"] .sheet-illo .px.d { fill: #000000 !important; }
 /* !important, because these colours are written on the shapes themselves. */
 [data-ink="save"] .sheet-illo .c { fill: var(--paper) !important; }
-[data-ink="save"] .sheet-illo .l { stroke: #000000; }
+/* And a finer one: 1.6 where the coloured drawing has 2.1. That width was
+   chosen for a line softened into the paper; in solid black it made the
+   drawings the heaviest thing on the sheet, heavier than the day names. */
+[data-ink="save"] .sheet-illo .l { stroke: #000000; stroke-width: 1.6; }
+[data-ink="save"] .sheet-illo .ch { stroke-width: 1.4; }
 [data-ink="save"] .sheet-illo .f,
 [data-ink="save"] .sheet-illo .p,
 [data-ink="save"] .sheet-illo .w { fill: var(--paper); }
@@ -1245,30 +1249,54 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
  * of it: the one thing a style still contributes here is its typeface, and
  * printing a dark paper in order to save ink would be the single most
  * expensive thing this app could offer. */
+/* How black each thing is (gone through 5 Dec 2026, when the owner asked how
+   the text stood against the lines). Black is for what is read; what only
+   holds the reading in place is grey, in three steps:
+     words, symbols, day names, the clock   #000
+     the rule under the day names           #000, 2px
+     a lesson's outline (--box)             #888
+     the hour lines (--hour)                #b4b4b4
+     half hours, between the days (--rule)  #c8c8c8
+   Before, the times and rooms were #444, the outlines #7a7a7a and the hour
+   lines within a shade of the outlines: the small text was the weakest thing
+   in a box whose frame was nearly as dark as it, and the hour lines ran into
+   the frames as if they were one mesh. Small grey type is also what a printer
+   handles worst — it is built from scattered dots, where black is solid — so
+   on this sheet no lesson's text is grey at any size. A grey line survives
+   that; a black one round every box was tried and the boxes took over.
+   --muted is left for the lines round the schedule: the school under the
+   heading, the notes, the credit. */
 [data-ink="save"] {
-  --paper: #ffffff; --ink: #000000; --muted: #444444; --rule: #b8b8b8;
+  --paper: #ffffff; --ink: #000000; --muted: #333333; --rule: #c8c8c8;
   --accent: #000000; --accent-soft: transparent;
+  --box: #888888; --hour: #b4b4b4;
 }
 /* White, not transparent. White costs no ink, and transparent let every hour
    rule and dashed half-hour run straight through the lessons' text — Hemkunskap
-   crossed out at 14:00. The outline is a step darker than the grid's rules, so
-   the lessons stand in front of the grid rather than being drawn in the same
+   crossed out at 14:00. The outline is darker than the grid's rules, so the
+   lessons stand in front of the grid rather than being drawn in the same
    grey as it.
    The colour is forced back to ink as well: a subject tint carries its own
    text colour, and a tint someone picked dark gives light text — which, with
-   the tint removed, was near-white text on white paper. */
+   the tint removed, was near-white text on white paper. The small text too:
+   the time and the room are in ink, told from the subject by weight and size. */
 [data-ink="save"] .lesson {
-  border: 1px solid #7a7a7a; background: var(--paper) !important;
-  color: var(--ink) !important; --card-muted: var(--muted) !important;
+  border: 1px solid var(--box); background: var(--paper) !important;
+  color: var(--ink) !important; --card-muted: var(--ink) !important;
 }
+[data-ink="save"] .lesson.pause .time,
+[data-ink="save"] .lesson.pause .where { opacity: 1; }
+[data-ink="save"] .lesson.merged .until { color: var(--ink); }
+[data-ink="save"] .rule.hour { border-top-color: var(--hour); }
+[data-ink="save"] .rule.half { opacity: 1; }
 /* A break keeps its capitals but not its band, and gets a dashed outline: a
    shape of its own, still distinct from a lesson, for no ink at all. Without
    one, "LUNCH" floated on the grid with the rules running through it. */
 /* The coloured bar is ink, and its colour is the subject's: an outline all the
    way round instead, as before. Spelled out because the bar's own rule is the
    more specific one. */
-[data-ink="save"] .lesson:not(.pause):not(.merged) { border-left: 1px solid #7a7a7a; padding-left: 2mm; }
-[data-ink="save"] .lesson.pause { background: var(--paper) !important; border: 1px dashed #7a7a7a; }
+[data-ink="save"] .lesson:not(.pause):not(.merged) { border-left: 1px solid var(--box); padding-left: 2mm; }
+[data-ink="save"] .lesson.pause { background: var(--paper) !important; border: 1px dashed var(--box); }
 [data-ink="save"] .week-label { color: #000; }
 /* Regnbåge without its colours: the tabs lose their fills and the ribbon
    becomes a box drawn round the heading. Its typeface and its drawings, as

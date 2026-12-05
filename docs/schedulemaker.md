@@ -206,6 +206,27 @@ taste:
 - **Ink-saving** is a fact about your printer. It applies over whichever style
   is chosen and wins on colour — printing a dark paper to save ink is the one
   combination that makes no sense. The style's letterform survives it.
+  **How black each thing is was gone through on 5 Dec 2026**, when the owner
+  asked how the text stood against the lines. Black is now for what is read
+  and grey, in three steps, for what holds it in place: all text in a lesson,
+  the symbols, the day names and the clock are `#000`; a lesson's outline is
+  `#888` (`--box`), the hour lines `#b4b4b4` (`--hour`), and the half hours
+  and the lines between the days `#c8c8c8`. Before, the times and rooms were
+  `#444`, the outlines `#7a7a7a` and the hour lines within a shade of the
+  outlines, so the small text was the weakest thing in a box whose frame was
+  nearly as dark as it, and the grid ran into the frames like one mesh. The
+  small text went to black rather than a darker grey because grey type is
+  what a printer does worst: it is made of scattered dots, where black is
+  solid. Tried and left: a thin black outline round every box (the boxes
+  took over the page), and outlines at `#707070` and `#9a9a9a` (the first
+  too close to the text, the second faint for a frame that says when a
+  lesson starts and ends). The drawings' line is 1.6 here, not the coloured
+  sheet's 2.1 — in solid black they were heavier than the day names.
+  Compared before and after at twice the size on a made-up 7B in Regnbåge,
+  and looked at whole in Klassisk, TV-spel, Robot, Klippbok, Skymning and
+  Sport. **Not printed on paper**, so how the greys come out of a laser
+  printer or a draft mode is not known; `--box` is the one to darken if the
+  frames print too faint.
 - **Subject icons** are a fact about the reader's age. On for a seven-year-old,
   probably off for a sixteen-year-old.
 - **Illustration** is a small drawing that belongs to the style, in the
