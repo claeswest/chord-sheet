@@ -123,7 +123,7 @@
   display: inline-block; position: relative;
   font-family: var(--font-caveat), cursive;
   font-size: 32px; letter-spacing: 0.03em; line-height: 1.2;
-  padding: 0.6mm 9mm 1mm; margin: 0 0 9px;
+  padding: 0.6mm 9mm 1mm; margin: 0 0 6px;
   background: #e6dbff; border-radius: 2px;
   /* Between the two drawings, never across them: each is 33mm in from its
      edge, and a tail reaches 5mm past the band. On portrait a long heading
@@ -195,7 +195,7 @@
   display: inline-block; position: relative;
   font-family: var(--font-caveat), cursive;
   font-size: 33px; letter-spacing: 0.02em; line-height: 1.15;
-  padding: 2.4mm 8mm 1mm; margin: 2.2mm 0 11px;
+  padding: 2.4mm 8mm 1mm; margin: 2.2mm 0 7px;
   background: #ffffff; border: 1px solid #e6dcc8;
   box-shadow: 0 1.5px 4px rgb(60 40 20 / 0.16);
   transform: rotate(-1.4deg);
@@ -256,7 +256,7 @@
 [data-theme="arcade"] .thead { border-bottom: 4px solid var(--ink); }
 [data-theme="arcade"] .dayname {
   font-family: var(--font-pixelify), var(--font-grotesque);
-  font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase;
+  font-size: 17px; letter-spacing: 0.05em; text-transform: uppercase;
 }
 [data-theme="arcade"] .lesson { box-shadow: inset 0 0 0 2px rgb(28 35 64 / 0.14); }
 
@@ -273,14 +273,14 @@
 }
 [data-theme="robot"] .sheet h1.banner {
   display: inline-block; max-width: calc(100% - 80mm);
-  font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+  font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--accent); text-shadow: 0 0 10px rgb(45 226 200 / 0.55);
 }
 [data-theme="robot"] .thead {
   border-bottom: 2px solid var(--accent);
   border-image: linear-gradient(90deg, #2de2c8, #b06cff) 1;
 }
-[data-theme="robot"] .dayname { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
+[data-theme="robot"] .dayname { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
 [data-theme="playful"] .sheet h1.banner {
   font-family: var(--font-caveat), cursive;
   font-size: 32px; letter-spacing: 0.03em;
@@ -303,10 +303,18 @@ body {
  * Sized in millimetres so that what is on screen is what comes out of the
  * printer. Landscape A4 by default; A3 is the same document scaled by the
  * printer, not a second layout to maintain. */
+/* The margins: 10mm above, 11mm at the sides (--side, which the credit and the
+   drawings line up on) and 12mm below, where the credit sits. They were 12 and
+   14 all round until 5 Dec 2026. A review of a real sheet said the header and
+   the margins took too much of the page from the schedule, and they did: on
+   A4 landscape the first lesson started 56mm down a 210mm page. A home
+   printer cannot reach the last 3–5mm of the paper, and these are well clear
+   of that. */
 .sheet {
+  --side: 11mm;
   width: 297mm;
   min-height: 210mm;
-  padding: 12mm 14mm;
+  padding: 10mm var(--side) 12mm;
   margin: 0 auto;
   background: var(--paper);
   color: var(--ink);
@@ -321,7 +329,7 @@ body {
    with the grid's edge, muted, and small enough to read at arm's length and
    vanish from across the kitchen. */
 .sheet-credit {
-  position: absolute; right: 14mm; bottom: 6mm; margin: 0;
+  position: absolute; right: var(--side); bottom: 6mm; margin: 0;
   font-size: 8.5px; letter-spacing: 0.02em; color: var(--muted);
   pointer-events: none;
 }
@@ -336,7 +344,7 @@ body {
    2026) it needs a little more room to show what it is, and at 18 it is
    still smaller than the banner is wide. */
 .sheet-illo {
-  position: absolute; top: 8mm; right: 14mm; width: 18mm; height: 18mm;
+  position: absolute; top: 6.5mm; right: var(--side); width: 18mm; height: 18mm;
   overflow: visible; pointer-events: none;
 }
 /* Softened to sit in the same register as the lesson cards' pale tints: the
@@ -370,8 +378,8 @@ body {
 /* Regnbåge's two: wider than the rest, and one of them in the left corner.
    Larger than the 16mm above on purpose — in that style the drawings are
    what was asked for, not a mark in a corner. */
-.sheet-illo.wide { width: 33mm; height: 24mm; top: 8mm; }
-.sheet-illo.left { right: auto; left: 14mm; }
+.sheet-illo.wide { width: 33mm; height: 24mm; top: 5.5mm; }
+.sheet-illo.left { right: auto; left: var(--side); }
 /* A band of the rainbow: a thick line in a colour of its own, square-ended so
    that the bands end level under the clouds. */
 .sheet-illo .b { fill: none; stroke-width: 6; stroke-linecap: butt; }
@@ -394,15 +402,21 @@ body {
    school — three lines that answer one question, so they share an axis. The
    banner alone was centred over two left-aligned lines, which reads as an
    alignment nobody decided.
-   Wide tracking on the banner because it is read from across the kitchen: on
-   a fridge holding three of these it is the line that says whose week it is. */
-.sheet-head { text-align: center; margin-bottom: 7mm; }
+   The banner is read from across the kitchen: on a fridge holding three of
+   these it is the line that says whose week it is. It had very wide tracking
+   for that, 0.14em, chosen when the banner always said "SCHEMA"; now it says
+   "Hannas schema", and letters in lower case set that far apart are harder to
+   read, not easier. 0.06em.
+   The three lines are set close (their own line-height, where they took the
+   page's 1.5) and the block has less air under it: the same type at the same
+   size in about a fifth less height, which the time axis gets. */
+.sheet-head { text-align: center; margin-bottom: 4.5mm; }
 .sheet h1.banner {
   font-family: var(--font-display); font-size: 26px; font-weight: 700;
-  margin: 0 0 5px; letter-spacing: 0.14em;
+  margin: 0 0 3px; letter-spacing: 0.06em; line-height: 1.2;
 }
-.sheet h2 { font-family: var(--font-display); font-size: 20px; margin: 0; letter-spacing: -0.01em; }
-.sheet .subtitle { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+.sheet h2 { font-family: var(--font-display); font-size: 20px; margin: 0; letter-spacing: -0.01em; line-height: 1.2; }
+.sheet .subtitle { color: var(--muted); margin: 1px 0 0; font-size: 14px; line-height: 1.3; }
 .week-label {
   font-family: var(--font-display); font-size: 15px; margin: 10mm 0 3mm;
   color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em;
@@ -416,13 +430,15 @@ body {
 .tgrid { --gutter: 11mm; }
 .trow { display: flex; align-items: stretch; }
 .trow .gutter { flex: 0 0 var(--gutter); }
-.thead { border-bottom: 2px solid var(--accent); padding-bottom: 2.5mm; }
+.thead { border-bottom: 2px solid var(--accent); padding-bottom: 2mm; }
 /* Indented to where the cards' own text starts — the slot's inset plus the
    card's padding — so the day name heads a straight left edge down the
    column instead of hanging 2mm out from it. */
+/* 16px. It was 14, smaller than the class above it and barely larger than a
+   subject, and the day is the first thing anyone looks for. */
 .dayname {
   flex: 1 1 0; min-width: 0; text-align: center;
-  font-family: var(--font-display); font-size: 14px; font-weight: 700;
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.25;
 }
 
 /* The first hour label sits centred on its own line, and that line is the top

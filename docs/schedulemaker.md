@@ -347,6 +347,41 @@ measured in all seventeen styles with nothing overflowing. Not seen in a PDF
 or on paper, and the last step and the shared page were not opened: they draw
 the same sheet.
 
+**The page's area** (5 Dec 2026, the same review, and the owner's "fix it if
+you agree"). Its point: the header takes a lot of the page for what it says,
+and the side margins could be smaller. Agreed, with one limit. On A4
+landscape the first lesson started 56mm down a 210mm page, and none of that
+was type that needed the room: the three lines of the header were set at the
+page's line-height of 1.5, with 7mm under them and 12mm above.
+
+- **The header is the same type in less height.** The three lines have their
+  own line-height, the block has 4.5mm under it where it had 7, and the top
+  margin is 10mm where it was 12. The grid starts 45.8mm down where it
+  started 56.4: 19% less. The review asked for 25–30%, and the rest would
+  have to come out of the type itself, a smaller heading or the class and the
+  school on one line. Not done: the heading is what finds the right sheet
+  on a fridge.
+- **The time axis gets it.** `usePageFill` measures what is left, so nothing
+  else changed: on the made-up week the grid went from 140mm to 150mm on
+  landscape and from 226mm to 236mm on portrait, and on landscape the type
+  in the boxes from 14.6px to 15.6px (`--grow` 1.17 to 1.25).
+- **Side margins 11mm, were 14** (`--side` on `.sheet`, which the credit and
+  the drawings line up on). A column is 5px wider on both papers.
+- **The heading's tracking is 0.06em, was 0.14.** The wide setting was
+  chosen when the heading always said "SCHEMA"; "Hannas schema" in lower
+  case reads worse spaced out, not better. Robot's capitals went from 0.2 to
+  0.14.
+- **The days are 16px, were 14** (TV-spel 17, Robot 14; Klippbok and Sport
+  were already larger).
+- Regnbåge's ribbon and Klippbok's slip have a little less under them, the
+  two tallest headers. Klippbok's grid still starts 58mm down.
+
+Measured in all seventeen styles on landscape: nothing overflows, no drawing
+comes within 10mm of the days, no heading reaches a drawing, every day's name
+fits its column. Portrait measured in Papper only. Not seen in a PDF or on
+paper; the margins are the part a printer could disagree with, and 10–11mm is
+well inside what home printers reach.
+
 ### Privacy — the constraint everything else bends around
 
 There is no account, no database and nothing stored on a server. The schedule
