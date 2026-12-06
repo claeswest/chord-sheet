@@ -610,8 +610,8 @@ shows nothing gives (`/s/[token]`), which had a logo of their own.
 **What gives way when the window is narrow** is decided in `globals.css`
 (`.site-brand`), and by measuring rather than by who is signed in:
 
-- Wider than 760px it is always one row. The address is cut short first, then
-  the open schedule's name. Under 860px the address is not shown at all.
+- Wider than 760px it is always one row. The address is cut short first.
+  Under 860px the address is not shown at all.
 - At 760px and under, the name "Fixa schemat" goes before the links leave the
   logo's row (a container query on the box around the logo). If the links
   have to drop anyway, they take one row and never two, and the name is back
@@ -726,6 +726,15 @@ Three things follow from the start page being reachable with a schedule open:
   inte sparat", "har ändringar som inte är sparade". That makes it the third
   header link to the open schedule (see `SiteHeader.tsx`); unlike the first
   two it is on the start page only and under this condition only.
+  **Gone since 6 Dec 2026.** The owner pointed at it in the bar ("7B →") and
+  took it out: keeping a schedule is what "Spara" is for, and somebody who
+  makes one and leaves the page has left it. Nothing on the start page leads
+  to the open schedule now. It is still in the browser, at `/schema`, until
+  a new one is uploaded in its place — the browser's Back button reaches it,
+  and so does "Mina scheman" for one that was saved, as it was when it was
+  saved. What this costs, said to the owner before it went out: a visitor
+  with no account cannot save, so for them a press on the logo in the middle
+  of the work now leaves no visible way back.
 - Uploading there makes a new schedule in the open one's place, without
   asking. Until 5 Dec 2026 it asked first when the open one was not safely
   saved ("Ja, ersätt / Avbryt"); the owner took that out: whoever uploads a

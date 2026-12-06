@@ -343,11 +343,6 @@ export default function SchedulerApp({
     }
   }, [loaded, schedule, glossary, theme, paper, ink, icons, illustration, caps, savedId, unsaved]);
   /**
-   * The open schedule exists nowhere but in this browser, in whole or in part:
-   * nobody is signed in, or it was never saved, or it has changed since.
-   */
-  const openOnlyHere = !account?.email || !savedId || unsaved;
-  /**
    * Two kinds of schedule are edited here, and they get different rows above
    * them. One that is being made has the three steps. One that was saved and
    * has been opened again has no first step and no last: it has "Mina scheman
@@ -410,12 +405,9 @@ export default function SchedulerApp({
   // for the sign-in is saying so, and the save that a return from the login
   // page asks for.
   const baselined = useRef(false);
-  /** True once it is known whether the open schedule is saved. Until then, nothing claims either way. */
-  const [settled, setSettled] = useState(false);
   useEffect(() => {
     if (!loaded || !account || baselined.current) return;
     baselined.current = true;
-    setSettled(true);
     // Back from signing in with a schedule waiting to be saved.
     if (view === "editor" && new URLSearchParams(window.location.search).get("spara") === "1") {
       window.history.replaceState(null, "", window.location.pathname + window.location.hash);
@@ -990,32 +982,9 @@ export default function SchedulerApp({
       ? "Välj först vilka lektioner som gäller i 1 ruta"
       : `Välj först vilka lektioner som gäller i ${openChoices} rutor`;
 
-  // The way back from the start page to a schedule that cannot be reached any
-  // other way: a link in the header.
-  //
-  // Only then. Signed in, with the open schedule saved and unchanged, it is in
-  // "Mina scheman" and that is where one goes for it. This is for the visitor
-  // with no account, whose one schedule lives in this browser, and for anyone
-  // whose open schedule holds work that is not saved: without it, that work
-  // would be a page nobody links to.
-  //
-  // It was a blue strip across the top of the start page, with the schedule's
-  // name, a sentence and a black button. The owner found it more than the
-  // matter needed (29 Nov 2026): a whole row above the headline, to say that
-  // something is where it was left. The sentence is the link's tooltip now.
-  const openLink =
-    view === "start" && schedule && settled && openOnlyHere && !busy && phase === null
-      ? {
-          name: scheduleName(schedule) || "Ditt schema",
-          note: !account?.email
-            ? "är öppet"
-            : savedId
-              ? "har ändringar som inte är sparade"
-              : "är öppet men inte sparat",
-          // Only where saving is a thing one can do.
-          unsaved: Boolean(account?.email),
-        }
-      : undefined;
+  // The start page has no way back to a schedule that is open in the browser.
+  // It had one — a strip across the page, then a link in the header — until
+  // the owner took it out on 6 Dec 2026; see the top of SiteHeader.tsx.
 
   // The style belongs to the sheet, not the page. It used to be set up here
   // once a schedule existed, and everything in the app that reads the style's
@@ -1028,11 +997,10 @@ export default function SchedulerApp({
         current={view}
         section={view === "editor" && schedule ? (savedMode ? "saved" : "new") : undefined}
         account={account}
-        open={openLink}
         // The header has taken the saved schedule out of the browser's
         // store. On the start page this page still holds it, and signing out
-        // lands on the start page: without this it would go on being named
-        // in the bar, and be written back to the store at the next change.
+        // lands on the start page: without this it would be written back to
+        // the store at the next change.
         // In the editor it is left alone until the page is left, which is
         // at once — letting go of it there sends the editor to the start
         // page by itself, in a race with the signing out.

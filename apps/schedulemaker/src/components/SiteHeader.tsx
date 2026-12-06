@@ -8,17 +8,20 @@
 // schedule away; and the one link to an account was a small grey word in a
 // corner. Two links do not need a menu that folds out, so this is a row.
 //
-// A link to "the schedule that is open" has been here three times. Twice in
-// one day, on every page: as "Mitt schema", which beside "Mina scheman" raised
-// the question it should have answered, and then by the schedule's own name.
-// The owner's point then was that a schedule is opened from "Mina scheman",
-// and the start page got a strip naming the open schedule instead.
+// A link to "the schedule that is open" has been here three times, and is not
+// here now. Twice in one day, on every page: as "Mitt schema", which beside
+// "Mina scheman" raised the question it should have answered, and then by the
+// schedule's own name. The owner's point then was that a schedule is opened
+// from "Mina scheman", and the start page got a strip naming the open
+// schedule instead. The third time (29 Nov 2026) it replaced that strip: on
+// the start page only, and only for a schedule that could not be reached any
+// other way — nobody signed in, or never saved, or changed since.
 //
-// The third time (29 Nov 2026) it replaces that strip, and is narrower than
-// the first two: only on the start page, and only when the page says the
-// schedule cannot be reached any other way — nobody signed in, or never
-// saved, or changed since. A saved, unchanged schedule still has no link
-// here; it is in "Mina scheman". See openLink in SchedulerApp.
+// The owner took that out too (6 Dec 2026): keeping a schedule is what
+// "Spara" is for, and somebody who makes one and leaves the page has left it.
+// The schedule is still in the browser, at /schema, until a new one is
+// uploaded in its place; nothing in the bar leads there. Before putting a
+// fourth link here, read this paragraph again.
 //
 // A bar of its own since 5 Dec 2026, and the same bar on every page. It was a
 // row inside each page's column, on the page's own grey: nothing marked where
@@ -82,7 +85,6 @@ export default function SiteHeader({
   current,
   section,
   account: given,
-  open,
   onSignOut,
 }: {
   /**
@@ -101,11 +103,6 @@ export default function SiteHeader({
   section?: "new" | "saved";
   /** Who is signed in, where the page already asked. Null means "asked, not answered yet". */
   account?: Account | null;
-  /**
-   * The schedule open in this browser, when the page wants a way back to it.
-   * The note finishes the sentence the name starts: "… är öppet".
-   */
-  open?: { name: string; note: string; unsaved: boolean };
   /**
    * Called as "Logga ut" goes through, after the browser's copy of a saved
    * schedule has been removed — for a page that also holds that schedule in
@@ -191,20 +188,6 @@ export default function SiteHeader({
       </div>
 
       <nav className="site-nav" aria-label="Sidor">
-        {/* On the start page, the way back to the schedule that is open and
-            cannot be reached any other way (see openLink in SchedulerApp). */}
-        {open && (
-          <Link
-            href="/schema"
-            className="site-open"
-            title={`${open.name} ${open.note}`}
-            aria-label={`${open.name} ${open.note} – gå till schemat`}
-          >
-            {open.unsaved && <span className="unsaved-dot" aria-hidden />}
-            <span className="site-open-name">{open.name}</span>
-            <span aria-hidden>→</span>
-          </Link>
-        )}
         {/* The start page is where a new schedule begins, so there this is
             left out. From the editor it does not cost the schedule that is
             open: that stays until a new one is uploaded in its place. */}
