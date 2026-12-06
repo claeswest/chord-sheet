@@ -750,7 +750,7 @@ kbd {
    and all of them are here, the Plus ones in a row of their own. They were
    the free ones only, as names with a dot: nine dots said little about nine
    styles, and nothing at all about the eight that were not shown. */
-.style-set + .style-set { margin-top: 16px; }
+.style-set + .style-set { margin-top: 8px; }
 .style-set:first-of-type { margin-top: 14px; }
 .style-group {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
@@ -762,7 +762,24 @@ kbd {
   color: var(--brand); text-decoration: none;
 }
 .style-group a:hover { text-decoration: underline; }
-.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px 2px; }
+/* Five across for the free ones, which are five; six for the Plus ones, which
+   are twelve. Neither then ends on a row with one picture in it. */
+.style-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 2px; }
+.style-grid.is-plus { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.style-grid[hidden] { display: none; }
+/* "Visa fler stilar": what folds the Plus styles out. Drawn as a place where
+   more can go, a dashed frame, and not as one more button to press on the
+   way to uploading. */
+.style-more {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 13px;
+  border: 1px dashed #cdc9de; border-radius: 10px; background: #faf9fd; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--brand); text-align: left;
+}
+.style-more:hover { border-color: var(--brand); background: #f4f3ff; }
+.style-more:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 2px; }
+.style-more[aria-expanded="true"] { margin-bottom: 14px; }
+.style-more-sign { width: 11px; text-align: center; font-size: 17px; font-weight: 500; line-height: 1; margin-top: -2px; }
+.style-more-count { margin-left: auto; font-size: 12px; font-weight: 500; color: #6b6878; }
 .style-tile {
   position: relative; display: grid; gap: 6px; padding: 5px 5px 7px; min-width: 0;
   border: 0; border-radius: 11px; background: none; cursor: pointer;
@@ -785,6 +802,11 @@ kbd {
   display: grid; grid-template-rows: auto auto 1fr; aspect-ratio: 4 / 3; padding: 7% 8% 8%;
   background: var(--paper); border-radius: 7px;
   border: 1px solid color-mix(in srgb, var(--rule) 70%, #b9b9c6);
+  /* Its shape decides its size, not what is in it. Left to itself a box with
+     a set shape is never lower than its content, and then never narrower
+     than that height allows — on a phone, five across, the pictures were
+     wider than their buttons and lay over each other. */
+  min-width: 0; min-height: 0; overflow: hidden;
 }
 .sp-title { justify-self: center; width: 46%; height: 3.5px; border-radius: 2px; background: var(--ink); margin-bottom: 4px; }
 .sp-days {
@@ -793,7 +815,7 @@ kbd {
 }
 .sp-days i { height: 2px; margin: 0 20%; border-radius: 1px; background: var(--muted); opacity: 0.7; }
 /* Seven rows: three in the morning, lunch, three in the afternoon. */
-.sp-week { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(7, 1fr); gap: 1.5px 2px; }
+.sp-week { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 1.5px 2px; min-height: 0; }
 .sp-week i { border-radius: calc(var(--radius) / 3.5); }
 .sp-week::before {
   content: ""; grid-column: 1 / -1; grid-row: 4; align-self: center; height: 2px; border-radius: 1px;
@@ -2029,8 +2051,13 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 @media (max-width: 900px) and (orientation: portrait) and (min-height: 560px) {
   .hero-sheet .paper { position: sticky; top: 0; z-index: 2; padding: 8px 0 12px; margin: -8px 0 -12px; background: #f4f4f6; }
 }
-/* Four across on a phone, so seventeen styles are five rows and not nine. */
-@media (max-width: 420px) { .style-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .style-tile { font-size: 11.5px; padding: 4px 3px 6px; } }
+/* On a phone the five free ones stay in one row, with their names a size
+   down so that "Skymning" fits, and the twelve Plus ones are four across. */
+@media (max-width: 420px) {
+  .style-grid.is-plus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .style-tile { font-size: 11.5px; padding: 4px 3px 6px; }
+  .style-grid:not(.is-plus) .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
+}
 
 /* ── /admin ────────────────────────────────────────────────────────────────
    For whoever runs the site, so it is plain: the app's own greys, its display

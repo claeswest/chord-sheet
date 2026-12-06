@@ -1081,7 +1081,8 @@ then the start page's picker showed the free ones only, as names with a dot.
   Sport, Retro, TV-spel, Robot, Lekfull) have a line or two each in
   `globals.css`. The lessons have the same colours in every picture, as on
   the sheet. No text in them, so no style's typeface is fetched for a picture.
-- **Two rows with a label each**, "Ingår gratis" and "Ingår i Plus", read from
+- **Two rows with a label each** (both open at first; see further down for
+  what became of that), "Ingår gratis" and "Ingår i Plus", read from
   the `plus` mark in `lib/themes.ts` — moving a style from one plan to the
   other is still that one word. The Plus row has a padlock on each picture
   and a link to the Plus page, for anyone not on Plus. On a site without
@@ -1109,12 +1110,45 @@ editor and the last free one did; on Plus it followed and there were no
 padlocks. **Not checked:** a real phone, Safari and Firefox (the sticky
 example and `:is()` in the pictures' rules), and a site without accounts.
 
-**Not decided:** the owner also raised having only three or so free styles.
-Nothing was moved — nine are free and eight are Plus, as before. Worth
-knowing before moving any: Plus cannot be bought on the live site yet;
-a schedule already saved in a style that becomes Plus opens, saves and
-prints in the default style for an account without Plus (`withinPlan()`);
-and two guide pages say "nio stilar" (`lib/guides.tsx`).
+**Five free, and the rest behind a button (later the same day).** The owner
+decided what had been left open, and changed his mind about showing
+everything at once:
+
+- **Five styles are free: Papper, Krita, Skymning, Äng and Godis.** The other
+  twelve are Plus. Skolbok, Klassisk, Lekfull and Regnbåge are the four that
+  moved; in `lib/themes.ts` that is the word `plus` on each, and everything
+  that locks or counts reads it from there. A schedule already saved in one
+  of the four opens, saves and prints in Papper for an account without Plus
+  (`withinPlan()`). One that is open in a browser keeps its style on screen
+  until another is chosen — nothing on the page takes it away, as nothing
+  did before for someone whose Plus had ended.
+- **The start page shows the five, and "+ Visa fler stilar"** — his wording —
+  folds the twelve out under a label, "Ingår i Plus", with the padlocks and
+  the link. They start folded in for everyone, also for someone on Plus:
+  whether a visitor is on Plus is known a moment after the page is drawn,
+  and a panel that opened itself then would be the page growing under the
+  pointer again. Folding them in puts back a style that was only being
+  tried.
+- Five across for the free ones and six for the Plus ones (four on a phone),
+  so that neither ends on a row with one picture in it.
+- The guides counted "nio stilar utan kostnad" in two places and named
+  Klassisk and Skolbok as free in a third. The count is now
+  `FREE_COUNT_IN_WORDS` from `lib/themes.ts`, and the sentences name
+  styles that are free. The Plus page already counted for itself.
+
+**Checked on a laptop, in a headless Chrome:** folded in and out at 1280 and
+390px; a tried Plus style not following to the editor for a visitor who is
+not signed in or is on the free plan, and following for one on Plus; the
+guides' sentences. A fault found there: on a phone the five small pictures
+were wider than their buttons and lay over each other, because a box with a
+set shape is never made lower than its content. **Not checked:** a real
+phone, Safari and Firefox, a schedule saved in one of the four moved styles
+being opened by an account without Plus, and step three's row of swatches
+with twelve padlocks on it.
+
+**Worth knowing:** the note that a locked style shows in step three still
+says that Plus cannot be bought yet. With twelve of seventeen styles locked
+far more people will read it, so it should be true.
 
 ### Selling Plus (26 Nov 2026)
 

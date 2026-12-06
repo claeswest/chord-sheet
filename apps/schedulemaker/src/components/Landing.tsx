@@ -322,6 +322,8 @@ export default function Landing({
    * that was theirs to choose.
    */
   const [trying, setTrying] = useState<string | null>(null);
+  /** Whether the Plus styles are folded out. They start folded in — see the panel. */
+  const [more, setMore] = useState(false);
   const locked = (t: Theme) => Boolean(t.plus) && !plus;
   const tried = THEMES.find((t) => t.id === trying && locked(t));
   // The account is fetched after the page is drawn. Someone on Plus who
@@ -566,23 +568,59 @@ export default function Landing({
           <div className="style-panel">
             <h2>Hitta er stil</h2>
             <p className="style-intro">Prova på exemplet. Det du väljer följer med till ert eget schema.</p>
-            {/* Every style there is, each as a small picture of itself, and the
-                Plus ones among them: a style nobody can see is a style nobody
-                can want. Until 6 Dec 2026 this was the free ones only, as nine
-                names with a dot each, and the others were first met as padlocks
-                on the last step. Two rows with a label each rather than a lock
-                on every other picture in one row — what is free is then read
-                once, not worked out.
+            {/* Each style is a small picture of itself. The free ones are
+                here from the start; the Plus ones are behind "Visa fler
+                stilar", which the owner asked for the same day all seventeen
+                were first put here in two open rows (6 Dec 2026): what a
+                visitor meets is what is theirs, and the rest is one press
+                away for whoever wants to look. A style nobody can see is a
+                style nobody can want — so they are all here, but not all at
+                once. Until that day this was the free ones only, as names
+                with a dot, and the others were first met as padlocks on the
+                last step.
                 Not on a site without accounts, where there is no Plus to be on. */}
             {(accounts ? [false, true] : [false]).map((isPlus) => (
               <div key={String(isPlus)} className="style-set">
-                {accounts && (
+                {accounts && !isPlus && <p className="style-group">Ingår gratis</p>}
+                {isPlus && (
+                  <button
+                    className="style-more"
+                    aria-expanded={more}
+                    aria-controls="plus-styles"
+                    onClick={() => {
+                      // Folded in, a style that was only being tried is put
+                      // back: the example should not wear something that is
+                      // no longer among the pictures.
+                      if (more) setTrying(null);
+                      setMore(!more);
+                    }}
+                  >
+                    <span className="style-more-sign" aria-hidden>
+                      {more ? "–" : "+"}
+                    </span>
+                    {more ? "Visa färre stilar" : "Visa fler stilar"}
+                    {/* How many, and whose: said while they are out of sight.
+                        Folded out, the row's own label says it. */}
+                    {!more && (
+                      <span className="style-more-count">
+                        {THEMES.filter((t) => t.plus).length} till{plus ? "" : ", ingår i Plus"}
+                      </span>
+                    )}
+                  </button>
+                )}
+                {isPlus && more && (
                   <p className="style-group">
-                    {isPlus ? "Ingår i Plus" : "Ingår gratis"}
-                    {isPlus && !plus && <Link href="/plus">Läs om Plus →</Link>}
+                    Ingår i Plus
+                    {!plus && <Link href="/plus">Läs om Plus →</Link>}
                   </p>
                 )}
-                <div className="style-grid" role="group" aria-label={isPlus ? "Stilar i Plus" : "Stilar som ingår gratis"}>
+                <div
+                  className={isPlus ? "style-grid is-plus" : "style-grid"}
+                  id={isPlus ? "plus-styles" : undefined}
+                  hidden={isPlus && !more}
+                  role="group"
+                  aria-label={isPlus ? "Stilar i Plus" : "Stilar som ingår gratis"}
+                >
                   {THEMES.filter((t) => Boolean(t.plus) === isPlus).map((t) => (
                     <button
                       key={t.id}

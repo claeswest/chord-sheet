@@ -32,15 +32,20 @@ export type Theme = {
   plus?: boolean;
 };
 
+// Five are free since 6 Dec 2026, by the owner's choice: Papper, Krita,
+// Skymning, Äng and Godis. The other twelve are Plus. Until then nine were
+// free; Skolbok, Klassisk, Lekfull and Regnbåge are the four that moved. A
+// schedule already saved in one of those opens, saves and prints in Papper
+// for an account without Plus (withinPlan() in lib/auth.ts).
 export const THEMES: Theme[] = [
   { id: "", name: "Papper", dot: "#3b5bdb", note: "Rent och luftigt med blå detaljer. Passar alla." },
   { id: "chalk", name: "Krita", dot: "#c08a5e", note: "Varmt och lugnt, som ett gammalt klassrum." },
   { id: "dusk", name: "Skymning", dot: "#1c2148", note: "Mörkt och mysigt, med ljusa lektionsrutor." },
   { id: "meadow", name: "Äng", dot: "#2f7d46", note: "Mjuka gröna toner – lugnt för ögat." },
   { id: "candy", name: "Godis", dot: "#d6336c", note: "Rosa och rundat, för den som gillar det sött." },
-  { id: "schoolbook", name: "Skolbok", dot: "#245e85", note: "Ljusblått med extra tydliga ämnesrubriker." },
-  { id: "classic", name: "Klassisk", dot: "#79502e", note: "Elfenbensvitt och klassiska rubriker, lite som en gammal bok." },
-  { id: "playful", name: "Lekfull", dot: "#f2c14e", note: "Solgult med handskriven rubrik – glatt och busigt." },
+  { id: "schoolbook", name: "Skolbok", dot: "#245e85", note: "Ljusblått med extra tydliga ämnesrubriker.", plus: true },
+  { id: "classic", name: "Klassisk", dot: "#79502e", note: "Elfenbensvitt och klassiska rubriker, lite som en gammal bok.", plus: true },
+  { id: "playful", name: "Lekfull", dot: "#f2c14e", note: "Solgult med handskriven rubrik – glatt och busigt.", plus: true },
   // The one style that is more than colours and a typeface: each day's name
   // on a tab of its own colour, the heading on a ribbon, and drawings on both
   // sides of it. Its swatch is all of its colours, because no one of them is
@@ -50,8 +55,9 @@ export const THEMES: Theme[] = [
     name: "Regnbåge",
     dot: "conic-gradient(from 200deg, #ff9db5, #ffd76a, #a8e0a0, #93cbff, #c9b3ff, #ff9db5)",
     note: "En färg för varje dag, rubriken på en banderoll och små teckningar runt om.",
+    plus: true,
   },
-  // The Plus styles. The first three are colours the free ones do not have —
+  // The styles that were made for Plus. The first three are colours the free ones do not have —
   // a teal, a violet and a grey — so that they read as more to choose from,
   // not as variations on what is already free. The last two are looks the
   // free ones do not have: a poster from the seventies, and a page somebody
@@ -95,6 +101,14 @@ export const THEMES: Theme[] = [
 
 /** The styles anyone may use. */
 export const FREE_THEMES = THEMES.filter((t) => !t.plus);
+
+/**
+ * How many styles are free, as a word in a Swedish sentence. Counted, not
+ * typed: the guides went on saying "nio" when it had become five.
+ */
+export const FREE_COUNT_IN_WORDS =
+  ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv"][FREE_THEMES.length] ??
+  String(FREE_THEMES.length);
 
 /** Whether a style, by id, is one of the Plus ones. An unknown id is not. */
 export function isPlusTheme(id: string): boolean {

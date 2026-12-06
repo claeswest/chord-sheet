@@ -28,6 +28,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GUIDE_LINKS, type GuideSlug } from "./guideLinks";
+import { FREE_COUNT_IN_WORDS } from "./themes";
 
 export type Guide = {
   /** One of the addresses in guideLinks.ts, which also has the page's name. */
@@ -111,8 +112,9 @@ const PAGES: Guide[] = [
         heading: "Välj stil och papper",
         body: (
           <p>
-            Det finns nio stilar att välja mellan utan kostnad, från det enkla Papper till färgglada
-            Regnbåge. Skriv ut på A4 eller A3, liggande eller stående, eller spara schemat som PDF. Vill
+            Det finns {FREE_COUNT_IN_WORDS} stilar att välja mellan utan kostnad, från det enkla Papper
+            till rosa Godis, och fler för den som har Plus. Skriv ut på A4 eller A3, liggande eller
+            stående, eller spara schemat som PDF. Vill
             du spara på färgen finns bläcksnål utskrift: svart på vitt, utan färgade rutor.
           </p>
         ),
@@ -375,8 +377,9 @@ const PAGES: Guide[] = [
         heading: "Låt barnet välja stil",
         body: (
           <p>
-            Det finns nio stilar utan kostnad, bland dem Regnbåge, Godis och Lekfull. Ett schema man
-            själv har valt utseende på tittar man oftare på.
+            Det finns {FREE_COUNT_IN_WORDS} stilar utan kostnad, bland dem Godis och Äng, och fler med
+            Plus – till exempel Regnbåge och Lekfull. Ett schema man själv har valt utseende på tittar
+            man oftare på.
           </p>
         ),
       },
@@ -452,8 +455,8 @@ const PAGES: Guide[] = [
         heading: "Stilar som inte är barnsliga",
         body: (
           <p>
-            En fjortonåring vill inte ha moln och regnbågar. Papper, Klassisk och Skolbok är lugna och
-            rena, och Skymning är mörk. Alla fyra är gratis.
+            En fjortonåring vill inte ha moln och regnbågar. Papper och Krita är lugna och rena, och
+            Skymning är mörk. Alla tre är gratis. Med Plus finns också Klassisk, Skolbok och Grafit.
           </p>
         ),
       },
