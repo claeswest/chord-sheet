@@ -300,6 +300,88 @@
   font-size: 32px; letter-spacing: 0.03em;
 }
 
+/* ── The five for work (6 Dec 2026) ────────────────────────────────────────
+ * Kontor, Business, Vård, Kommun and Minimal — see lib/themes.ts. Asked for
+ * as "för vuxna och seriösa": plain faces, nearly straight corners, one quiet
+ * colour each. They differ from each other in what stands over the days,
+ * since that is the one part of a sheet that is all the style's own: a ruled
+ * line with small capitals, a dark bar, pale pills, a double rule, a hairline.
+ * The heading is set closer than in the other styles — the wide spacing there
+ * is a child's poster, and here it is a document's title. */
+[data-theme="office"] {
+  --paper: #ffffff; --ink: #14233a; --muted: #5b6878; --rule: #dde3ea;
+  --accent: #1e3a5f; --accent-soft: #eaf0f6;
+  --font-display: var(--font-inter), var(--font-grotesque);
+  --radius: 3px;
+}
+[data-theme="office"] .sheet h1.banner { letter-spacing: -0.005em; }
+[data-theme="office"] .dayname {
+  font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+
+/* Business: the days white on a bar of near-black, as the head of a table in
+ * a report, and a line of brass under it. The bar runs the whole width, the
+ * clock's margin too. */
+[data-theme="business"] {
+  --paper: #fbfaf7; --ink: #1d2026; --muted: #666a73; --rule: #e0ddd5;
+  --accent: #a67c2e; --accent-soft: #efece5;
+  --font-display: var(--font-inter), var(--font-grotesque);
+  --radius: 2px;
+}
+[data-theme="business"] .sheet h1.banner {
+  font-size: 23px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+}
+[data-theme="business"] .thead {
+  background: #23272f; border-bottom: 3px solid var(--accent); padding: 1.7mm 0 1.5mm;
+}
+[data-theme="business"] .dayname {
+  color: #ffffff; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+}
+
+/* Vård: the only one of the five with round corners. Each day's name on a
+ * pale pill, and no rule under them — the pills are the row. */
+[data-theme="care"] {
+  --paper: #ffffff; --ink: #143530; --muted: #5a7570; --rule: #d9e9e4;
+  --accent: #1b8f76; --accent-soft: #e4f4ef;
+  --font-display: var(--font-lexend), var(--font-rounded);
+  --radius: 7px;
+}
+[data-theme="care"] .sheet h1.banner { font-weight: 600; letter-spacing: 0; color: #126b58; }
+[data-theme="care"] .thead { border-bottom: 0; padding-bottom: 0; }
+[data-theme="care"] .dayname {
+  margin: 0 1.2mm; padding: 1mm 0; border-radius: 999px;
+  background: var(--accent-soft); color: #126b58; font-size: 14px; font-weight: 600;
+}
+
+/* Kommun: a serif and a double rule, the way a public notice is set. */
+[data-theme="civic"] {
+  --paper: #fffdf9; --ink: #2a1d1f; --muted: #6f6163; --rule: #e6dedb;
+  --accent: #7b2d3b; --accent-soft: #f4eaea;
+  --font-display: var(--font-lora), var(--font-serif);
+  --radius: 2px;
+}
+[data-theme="civic"] .sheet h1.banner { font-size: 28px; font-weight: 600; letter-spacing: 0.005em; }
+[data-theme="civic"] .thead { border-bottom: 4px double var(--accent); }
+[data-theme="civic"] .dayname { font-size: 15.5px; font-weight: 600; }
+
+/* Minimal: black on white, a light heading and a hairline. The one style
+ * whose header is set to the left, over the first day's column — the clock's
+ * margin is 11mm — with the days small and grey above their columns. */
+[data-theme="minimal"] {
+  --paper: #ffffff; --ink: #111111; --muted: #6e6e6e; --rule: #e6e6e6;
+  --accent: #111111; --accent-soft: #f1f1f1;
+  --font-display: var(--font-inter), var(--font-grotesque);
+  --radius: 0px;
+}
+[data-theme="minimal"] .sheet-head { text-align: left; padding-left: 13mm; }
+[data-theme="minimal"] .sheet h1.banner { font-size: 30px; font-weight: 300; letter-spacing: -0.015em; }
+[data-theme="minimal"] .sheet h2 { font-weight: 600; }
+[data-theme="minimal"] .thead { border-bottom: 1px solid var(--ink); padding-bottom: 1.6mm; }
+[data-theme="minimal"] .dayname {
+  text-align: left; padding-left: 2mm;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+}
+
 * { box-sizing: border-box; }
 
 /* The scrollbar's place is taken on every page, also the short ones. Without
@@ -852,6 +934,20 @@ kbd {
 .style-pic[data-theme="arcade"] .sp-week i { box-shadow: inset 0 0 0 1px rgb(28 35 64 / 0.2); }
 .style-pic[data-theme="robot"] .sp-title { background: var(--accent); box-shadow: 0 0 5px rgb(45 226 200 / 0.7); }
 .style-pic[data-theme="robot"] .sp-days { border-image: linear-gradient(90deg, #2de2c8, #b06cff) 1; }
+.style-pic[data-theme="office"] .sp-days i { background: var(--accent); opacity: 1; }
+.style-pic[data-theme="business"] .sp-title { width: 54%; height: 3px; }
+.style-pic[data-theme="business"] .sp-days { background: #23272f; border-bottom-width: 2px; padding: 2.5px 0; }
+.style-pic[data-theme="business"] .sp-days i { background: #ffffff; opacity: 0.9; }
+.style-pic[data-theme="care"] .sp-title { background: #126b58; }
+.style-pic[data-theme="care"] .sp-days { border-bottom: 0; padding-bottom: 0; margin-bottom: 4px; }
+.style-pic[data-theme="care"] .sp-days i {
+  height: 5px; margin: 0 4%; border-radius: 3px; opacity: 1;
+  background: color-mix(in srgb, var(--accent) 34%, #ffffff);
+}
+.style-pic[data-theme="civic"] .sp-days { border-bottom: 3px double var(--accent); }
+.style-pic[data-theme="minimal"] .sp-title { justify-self: start; width: 44%; height: 2px; margin-left: 4%; }
+.style-pic[data-theme="minimal"] .sp-days { border-bottom-width: 1px; }
+.style-pic[data-theme="minimal"] .sp-days i { margin: 0 40% 0 8%; }
 
 /* An hour rule over each one, and the number set like a label in the margin. */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; }
@@ -1570,6 +1666,14 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 /* A black gradient, not "border-image: none": the build's CSS step drops that
    declaration as if it were saying nothing, and the rule came out empty. */
 [data-ink="save"][data-theme="robot"] .thead { border-image: linear-gradient(#000000, #000000) 1; }
+/* The five for work. Business loses its bar and Vård its pills, and the
+   names their colour; Kommun's double rule and Minimal's hairline are black
+   already, since the accent is. */
+[data-ink="save"][data-theme="business"] .thead { background: none; }
+[data-ink="save"]:is([data-theme="business"], [data-theme="office"], [data-theme="minimal"]) .dayname { color: #000; }
+[data-ink="save"][data-theme="care"] .dayname { background: none; color: #000; }
+[data-ink="save"][data-theme="care"] .thead { border-bottom: 2px solid #000; padding-bottom: 1mm; }
+[data-ink="save"][data-theme="care"] .sheet h1.banner { color: #000; }
 [data-ink="save"][data-theme="scrapbook"] .dayname { background: none; clip-path: none; }
 [data-ink="save"][data-theme="scrapbook"] .sheet h1.banner { background: none; border: 1.5px solid #000; box-shadow: none; }
 [data-ink="save"][data-theme="scrapbook"] .sheet h1.banner::before { display: none; }
@@ -2091,6 +2195,12 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
    down so that "Skymning" fits, and the twelve Plus ones are four across. */
 @media (max-width: 420px) {
   .style-grid.is-plus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* The five for work in one row, as the five free ones are: four across left
+     the fifth alone on a row of its own. Their padlocks are smaller to suit. */
+  .style-grid.is-work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .style-grid.is-work .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
+  .style-grid.is-work .style-lock { width: 16px; height: 16px; top: 0; right: 0; }
+  .style-grid.is-work .style-lock svg { width: 9px; height: 9px; }
   .style-tile { font-size: 11.5px; padding: 4px 3px 6px; }
   .style-grid:not(.is-plus) .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
 }

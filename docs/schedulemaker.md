@@ -1209,6 +1209,47 @@ with twelve padlocks on it.
 says that Plus cannot be bought yet. With twelve of seventeen styles locked
 far more people will read it, so it should be true.
 
+**Five styles for work (later still the same day).** The owner asked for
+five that are "för vuxna och seriösa" — "kontor, business", and "kanske för
+sjukhus, kommun, företag". Twenty-two styles now, seventeen of them Plus.
+
+- **Kontor, Business, Vård, Kommun and Minimal** (`office`, `business`,
+  `care`, `civic`, `minimal`; marked `work` in `lib/themes.ts`). All Plus:
+  his decision earlier in the day was five free and the rest Plus, and these
+  were not said to be an exception. Plain faces, nearly straight corners, one
+  quiet colour each. They are told apart by what stands over the days: small
+  navy capitals over a ruled line; white capitals on a near-black bar with a
+  line of brass under it; pale green pills and no rule; a serif over a double
+  rule in wine red; small grey capitals over a hairline, with the header set
+  to the left. The heading is set closer than in the other styles, where its
+  wide spacing is a child's poster.
+- **The lessons keep the glossary's colours**, as in every style. A rota
+  comes out in the same pastels as a school week. Muting them per style was
+  left alone: "the peach one is maths on any paper" is what the colours are
+  for, and anyone can change a subject's colour.
+- **A face for three of them: Inter**, fetched only by a sheet that asks for
+  it (`preload: false`, like Retro's and Sport's). Without it Kontor,
+  Business and Minimal would be in Arial on Windows, which Grafit already
+  is. Vård is in Lexend and Kommun in Lora, both loaded before.
+- **Each has a drawing**, in the same line as the others but of a thing on a
+  desk: a desk calendar, a briefcase, a heart with a pulse across it, a town
+  hall, a clock. No cross for Vård — a red cross is not anybody's to use.
+- **On the start page they are a set of their own**, under "För jobbet",
+  after the twelve: a rota-maker should not look for Kontor between a robot
+  and a rainbow. Five across on a phone, with smaller padlocks, so that the
+  fifth is not alone on a row. In the editor they are five more dots at the
+  end of the row.
+- Ink-saving: Business loses its bar and Vård its pills.
+
+**Checked on a laptop, in a headless Chrome:** each of the five on the start
+page's example, in colour and ink-saving, with the right face loaded and no
+lesson's text overflowing; the panel at 1280 and 390px; the editor's row of
+twenty-two dots at both widths; and a PDF from the local server in Business
+and in Minimal for a test account on Plus (the bar prints), and in Papper
+for a visitor without Plus who asks for Business. **Not checked:** a real
+phone, Safari and Firefox, paper out of a printer, portrait and A3, and a
+schedule with two weeks.
+
 ### Selling Plus (26 Nov 2026)
 
 Built, and tried against Stripe's sandbox from a laptop; **not switched on.**

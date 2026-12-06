@@ -577,15 +577,26 @@ export default function Landing({
                 once. Until that day this was the free ones only, as names
                 with a dot, and the others were first met as padlocks on the
                 last step.
-                Not on a site without accounts, where there is no Plus to be on. */}
-            {(accounts ? [false, true] : [false]).map((isPlus) => (
-              <div key={String(isPlus)} className="style-set">
+                Not on a site without accounts, where there is no Plus to be on.
+                The Plus ones are two sets since the five for work came (6
+                Dec 2026): somebody making a rota for a ward should not have
+                to find Kontor between a robot and a rainbow, nor a child
+                Sport between two shades of grey. */}
+            {(accounts
+              ? [
+                  { isPlus: false, work: false },
+                  { isPlus: true, work: false },
+                  { isPlus: true, work: true },
+                ]
+              : [{ isPlus: false, work: false }]
+            ).map(({ isPlus, work }) => (
+              <div key={`${isPlus}-${work}`} className="style-set" hidden={work && !more}>
                 {accounts && !isPlus && <p className="style-group">Ingår gratis</p>}
-                {isPlus && (
+                {isPlus && !work && (
                   <button
                     className="style-more"
                     aria-expanded={more}
-                    aria-controls="plus-styles"
+                    aria-controls="plus-styles work-styles"
                     onClick={() => {
                       // Folded in, a style that was only being tried is put
                       // back: the example should not wear something that is
@@ -607,20 +618,21 @@ export default function Landing({
                     )}
                   </button>
                 )}
-                {isPlus && more && (
+                {isPlus && !work && more && (
                   <p className="style-group">
                     Ingår i Plus
                     {!plus && <Link href="/plus">Läs om Plus →</Link>}
                   </p>
                 )}
+                {work && more && <p className="style-group">För jobbet{plus ? "" : " – ingår i Plus"}</p>}
                 <div
-                  className={isPlus ? "style-grid is-plus" : "style-grid"}
-                  id={isPlus ? "plus-styles" : undefined}
+                  className={work ? "style-grid is-plus is-work" : isPlus ? "style-grid is-plus" : "style-grid"}
+                  id={work ? "work-styles" : isPlus ? "plus-styles" : undefined}
                   hidden={isPlus && !more}
                   role="group"
-                  aria-label={isPlus ? "Stilar i Plus" : "Stilar som ingår gratis"}
+                  aria-label={work ? "Stilar för jobbet, i Plus" : isPlus ? "Stilar i Plus" : "Stilar som ingår gratis"}
                 >
-                  {THEMES.filter((t) => Boolean(t.plus) === isPlus).map((t) => (
+                  {THEMES.filter((t) => Boolean(t.plus) === isPlus && Boolean(t.work) === work).map((t) => (
                     <button
                       key={t.id}
                       className="style-tile"

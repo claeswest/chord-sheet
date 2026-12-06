@@ -372,6 +372,58 @@ const DRAWINGS: Record<string, Drawing> = {
       <circle class="l c" style="fill:#2de2c8" cx="66" cy="26" r="3"/>
       <path class="l c" style="fill:#2de2c8" d="M12 8l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
   },
+  // The five for work. Things on a desk and outside a window, not in a toy
+  // box: each is one object, drawn in the same line as the rest.
+  // Kontor — a desk calendar, one day marked.
+  office: {
+    pop: "#f2b84b",
+    svg: `<rect class="l w" x="9" y="13" width="46" height="43" rx="4.5"/>
+      <path class="l c" style="fill:#3d5f8a" d="M9 26v-8.5A4.5 4.5 0 0 1 13.5 13h37A4.5 4.5 0 0 1 55 17.500V26Z"/>
+      <path class="l" d="M21 8v9M43 8v9"/>
+      <rect class="c" style="fill:#c9d4e2" x="16" y="32" width="7" height="6" rx="1.5"/>
+      <rect class="c" style="fill:#c9d4e2" x="28.5" y="32" width="7" height="6" rx="1.5"/>
+      <rect class="c" style="fill:#c9d4e2" x="41" y="32" width="7" height="6" rx="1.5"/>
+      <rect class="c" style="fill:#c9d4e2" x="16" y="43" width="7" height="6" rx="1.5"/>
+      <rect class="c" style="fill:#c9d4e2" x="28.5" y="43" width="7" height="6" rx="1.5"/>
+      <rect class="l c" style="fill:#f2b84b" x="40" y="42" width="9" height="8" rx="2"/>`,
+  },
+  // Business — a briefcase.
+  business: {
+    pop: "#d9b25f",
+    svg: `<path class="l" d="M23 21v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6"/>
+      <rect class="l c" style="fill:#4a4f5a" x="6" y="21" width="52" height="34" rx="5"/>
+      <path class="ch" d="M6.5 34c8 4.5 16.5 6.5 25.5 6.500s17.5-2 25.5-6.5"/>
+      <rect class="l c" style="fill:#d9b25f" x="27" y="36" width="10" height="9" rx="2.2"/>`,
+  },
+  // Vård — a heart, and a pulse across it.
+  care: {
+    pop: "#f29a9a",
+    svg: `<path class="l p" d="M32 55C15.5 44 7 34.5 7 24 7 15.5 13.5 10 20.5 10c4.6 0 8.8 2.4 11.5 6.500C34.7 12.4 38.9 10 43.5 10 50.5 10 57 15.5 57 24c0 10.5-8.5 20-25 31Z"/>
+      <path class="ch" style="stroke-width:2.4" d="M13 31h9.500l3.5-8 6 15 4.5-10.5 2.5 3.500h11.5"/>`,
+  },
+  // Kommun — a town hall: a pediment on four columns, and a pennant.
+  civic: {
+    pop: "#b5475a",
+    svg: `<path class="l" d="M32 9V2"/>
+      <path class="l p" d="M32 2l8 2.5-8 2.500Z"/>
+      <path class="l f" d="M32 9 7 23h50Z"/>
+      <circle class="s" cx="32" cy="17.5" r="2.3"/>
+      <rect class="l w" x="10" y="23" width="44" height="5"/>
+      <rect class="l w" x="13" y="28" width="6" height="21"/>
+      <rect class="l w" x="23.7" y="28" width="6" height="21"/>
+      <rect class="l w" x="34.3" y="28" width="6" height="21"/>
+      <rect class="l w" x="45" y="28" width="6" height="21"/>
+      <rect class="l c" style="fill:#eadfd6" x="9" y="49" width="46" height="4.5" rx="1"/>
+      <rect class="l c" style="fill:#eadfd6" x="5" y="53.5" width="54" height="5" rx="1"/>`,
+  },
+  // Minimal — a clock, at ten past ten.
+  minimal: {
+    pop: "#111111",
+    svg: `<circle class="l w" cx="32" cy="32" r="24"/>
+      <path class="l" style="stroke-width:1.5" d="M32 12v3.500M32 48.500V52M12 32h3.500M48.5 32H52"/>
+      <path class="l" d="M32 32 22.5 23.500M32 32l11-9.5"/>
+      <circle class="s" cx="32" cy="32" r="2.4"/>`,
+  },
   // Lekfull — a sun with its eyes shut, smiling, pink in the cheeks.
   playful: {
     pop: "#ffd76a",

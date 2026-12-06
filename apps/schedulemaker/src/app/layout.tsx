@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium } from "next/font/google";
+import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium, Inter } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
@@ -27,6 +27,10 @@ const bebas = Bebas_Neue({
 });
 const pixelify = Pixelify_Sans({ subsets: ["latin"], variable: "--font-pixelify", display: "swap", preload: false });
 const oxanium = Oxanium({ subsets: ["latin"], variable: "--font-oxanium", display: "swap", preload: false });
+// Kontor, Business and Minimal: the styles for work. On the same terms as the
+// four above. Without it they would be set in whatever sans-serif the
+// computer has, which on Windows is Arial — and Grafit is that already.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
 
 const DESCRIPTION =
   "Fota schemat som kom hem från skolan och få ett tydligt, färgglatt schema med riktiga namn – redo för kylskåpet. Gratis och utan konto.";
@@ -57,7 +61,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sv">
-      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable} ${shrikhand.variable} ${bebas.variable} ${pixelify.variable} ${oxanium.variable}`}>{children}</body>
+      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable} ${shrikhand.variable} ${bebas.variable} ${pixelify.variable} ${oxanium.variable} ${inter.variable}`}>{children}</body>
     </html>
   );
 }

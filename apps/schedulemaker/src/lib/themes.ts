@@ -30,10 +30,16 @@ export type Theme = {
    * on Gratis — a style nobody can see is a style nobody can want.
    */
   plus?: boolean;
+  /**
+   * One of the styles for a workplace rather than a child's room. They are
+   * shown together, under a label of their own, so that somebody making a
+   * rota finds them without reading past a robot and a rainbow.
+   */
+  work?: boolean;
 };
 
 // Five are free since 6 Dec 2026, by the owner's choice: Papper, Krita,
-// Skymning, Äng and Godis. The other twelve are Plus. Until then nine were
+// Skymning, Äng and Godis. The others are Plus. Until then nine were
 // free; Skolbok, Klassisk, Lekfull and Regnbåge are the four that moved. A
 // schedule already saved in one of those opens, saves and prints in Papper
 // for an account without Plus (withinPlan() in lib/auth.ts).
@@ -96,6 +102,31 @@ export const THEMES: Theme[] = [
     dot: "radial-gradient(circle, #2de2c8 0 36%, #0c1222 40%)",
     note: "Mörkt och futuristiskt med lysande turkos – och en robot i hörnet.",
     plus: true,
+  },
+  // Five for work (6 Dec 2026). The owner asked for styles that are "för
+  // vuxna och seriösa" — an office, a company, a hospital, a municipality.
+  // Everything above was drawn for a child and a fridge. These have plain
+  // faces, straight corners and one quiet colour each, and their drawings are
+  // things on a desk rather than things in a toy box. The lessons still take
+  // their colours from the glossary, as in every style.
+  { id: "office", name: "Kontor", dot: "#1e3a5f", note: "Vitt och marinblått med raka linjer. Stramt och lättläst.", plus: true, work: true },
+  {
+    id: "business",
+    name: "Business",
+    dot: "linear-gradient(135deg, #23272f 50%, #b08a3e 50%)",
+    note: "Dagarna på en mörk list med en mässingsfärgad linje under.",
+    plus: true,
+    work: true,
+  },
+  { id: "care", name: "Vård", dot: "#1b8f76", note: "Ljust och lugnt i grönt, med mjuka former.", plus: true, work: true },
+  { id: "civic", name: "Kommun", dot: "#7b2d3b", note: "Vinrött och klassiska bokstäver, som ett formellt dokument.", plus: true, work: true },
+  {
+    id: "minimal",
+    name: "Minimal",
+    dot: "linear-gradient(135deg, #111111 50%, #d9d9d9 50%)",
+    note: "Svart, vitt och tunna linjer. Inget i onödan.",
+    plus: true,
+    work: true,
   },
 ];
 
