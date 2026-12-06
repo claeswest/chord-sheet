@@ -49,7 +49,7 @@ import {
 import { ShareError, sharedIn, unpackSchedule } from "@/lib/share";
 import { pdfName, saveFile, sheetPdf } from "@/lib/sheetPdf";
 import { PAPERS, SHEET_STORE, paperOf, type SheetState, type StoredSheet } from "@/lib/sheetState";
-import { THEMES, type Theme } from "@/lib/themes";
+import { THEMES, isPlusTheme, type Theme } from "@/lib/themes";
 import { unresolvedChoices, type Lesson, type Schedule } from "@/types/schedule";
 
 const STORE = SHEET_STORE;
@@ -626,7 +626,12 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
         // before it. The state is set as well as storage: the effect that
         // keeps storage up to date runs after this, and would otherwise write
         // the old schedule's style over the new one's.
-        const look = { ...sample, paper: DEFAULTS.paper };
+        // Never a Plus style on an account without Plus. The start page does
+        // not hand one up (it keeps a style that is only being tried to
+        // itself), so this is the second lock on the same door, and the
+        // third is withinPlan() on the server.
+        const mayWear = !isPlusTheme(sample.theme) || account?.plan === "plus";
+        const look = { ...sample, theme: mayWear ? sample.theme : DEFAULTS.theme, paper: DEFAULTS.paper };
         setTheme(look.theme);
         setPaper(look.paper);
         setInk(look.ink);
@@ -1091,6 +1096,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           caps={sample.caps}
           onCaps={(on) => setSample((s) => ({ ...s, caps: on }))}
           accounts={Boolean(account?.enabled)}
+          plus={account?.plan === "plus"}
         />
       )}
 

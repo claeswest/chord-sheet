@@ -19,13 +19,15 @@
 // is sent (src/lib/pdfPage.ts).
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import ScheduleSheet from "./ScheduleSheet";
 import FitToWidth from "./FitToWidth";
 import Check from "./Check";
 import Stepper from "./Stepper";
+import { LockIcon } from "./UiIcon";
 import { SAMPLE_SCHEDULE, SAMPLE_TEACHERS } from "@/lib/sample";
 import { EMPTY_GLOSSARY, codesIn, withDefaultColors, withKnownNames } from "@/lib/glossary";
-import { FREE_THEMES, THEMES } from "@/lib/themes";
+import { THEMES, type Theme } from "@/lib/themes";
 import { GUIDE_LINKS } from "@/lib/guideLinks";
 import { isPdf } from "@/lib/pdfPage";
 
@@ -34,6 +36,48 @@ const readable = (f: File) => f.type.startsWith("image/") || isPdf(f);
 
 /** For a fact about the device that does not change while the page is open. */
 const noChange = () => () => {};
+
+/**
+ * The lessons in a style's picture: day, first row, row after the last, and
+ * the colour of a subject. The colours are the first of the ones a schedule's
+ * subjects are given (lib/glossary.ts), the same in every picture — as on the
+ * sheet, where the peach one stays maths whichever style it is printed in.
+ * What differs from picture to picture is what a style changes.
+ */
+const PIC: [number, number, number, string][] = [
+  [1, 1, 4, "#fbe2c6"], [1, 5, 8, "#d1e0fb"],
+  [2, 1, 3, "#d0f1c4"], [2, 3, 4, "#fbcbdf"], [2, 5, 7, "#e1d5f7"],
+  [3, 1, 4, "#f6eeaa"], [3, 5, 6, "#c2efe2"],
+  [4, 1, 2, "#c3e8f5"], [4, 2, 4, "#fbe2c6"], [4, 5, 8, "#d0f1c4"],
+  [5, 1, 4, "#e1d5f7"], [5, 5, 7, "#fbcbdf"],
+];
+
+/**
+ * A style, at the size of a button: its paper, a heading, the five days over
+ * its rule, and a week of lessons with lunch across the middle.
+ *
+ * It wears the style the way the sheet does — `data-theme` sets the same
+ * variables — so a plain style needs nothing here. The ones that are more
+ * than their variables (tabs for the days, a ribbon, a glow) have a few lines
+ * each in globals.css, next to this picture's own rules.
+ */
+function StylePic({ id }: { id: string }) {
+  return (
+    <span className="style-pic" data-theme={id || undefined} aria-hidden>
+      <span className="sp-title" />
+      <span className="sp-days">
+        {[0, 1, 2, 3, 4].map((d) => (
+          <i key={d} />
+        ))}
+      </span>
+      <span className="sp-week">
+        {PIC.map(([day, from, to, colour], i) => (
+          <i key={i} style={{ gridColumn: day, gridRow: `${from} / ${to}`, background: colour }} />
+        ))}
+      </span>
+    </span>
+  );
+}
 
 const SAMPLE_SUBJECTS = codesIn(SAMPLE_SCHEDULE).subjects;
 const SAMPLE_GLOSSARY = withDefaultColors(
@@ -225,6 +269,7 @@ export default function Landing({
   caps,
   onCaps,
   accounts = false,
+  plus = false,
 }: {
   busy: boolean;
   phase: null | "open" | "shrink" | "read";
@@ -243,6 +288,8 @@ export default function Landing({
   onCaps: (on: boolean) => void;
   /** Whether this site has accounts. Decides what the privacy text may promise. */
   accounts?: boolean;
+  /** Whether whoever is here is on Plus, and so may choose its styles. */
+  plus?: boolean;
 }) {
   const [dragging, setDragging] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -265,8 +312,31 @@ export default function Landing({
     () => window.matchMedia("(hover: none) and (pointer: coarse)").matches,
     () => false,
   );
+  /**
+   * A Plus style being tried on the example by someone who is not on Plus.
+   *
+   * It is kept here and not handed up with `onTheme`: what is handed up is
+   * what the visitor's own schedule will wear, and that cannot be a style
+   * their plan does not have. So the example can be dressed in anything —
+   * seeing it is the point of showing it — while `theme` stays the last style
+   * that was theirs to choose.
+   */
+  const [trying, setTrying] = useState<string | null>(null);
+  const locked = (t: Theme) => Boolean(t.plus) && !plus;
+  const tried = THEMES.find((t) => t.id === trying && locked(t));
+  // The account is fetched after the page is drawn. Someone on Plus who
+  // presses a Plus style before the answer is in has chosen it, not tried it.
+  useEffect(() => {
+    if (plus && trying !== null) {
+      onTheme(trying);
+      setTrying(null);
+    }
+  }, [plus, trying, onTheme]);
+  /** What the visitor's own schedule will wear, and what the example wears now. */
+  const kept = THEMES.find((t) => t.id === theme);
+  const shown = tried ? tried.id : theme;
   /** The style the sample is wearing, for the line that says what it is. */
-  const chosen = THEMES.find((t) => t.id === theme);
+  const chosen = tried ?? kept;
 
   /**
    * Seconds since the import started.
@@ -480,13 +550,13 @@ export default function Landing({
               the actual sheet rather than a picture of one — and the choice is
               lifted to the app, so it is still yours after you upload. */}
           <p className="preview-label">Så här kan ert schema se ut</p>
-          <div className="paper" data-theme={theme || undefined} data-ink={ink ? "save" : undefined}>
+          <div className="paper" data-theme={shown || undefined} data-ink={ink ? "save" : undefined}>
             <FitToWidth>
               <ScheduleSheet
                 schedule={SAMPLE_SCHEDULE}
                 glossary={SAMPLE_GLOSSARY}
                 icons={icons}
-                theme={theme}
+                theme={shown}
                 illustration={illustration}
                 caps={caps}
               />
@@ -496,27 +566,68 @@ export default function Landing({
           <div className="style-panel">
             <h2>Hitta er stil</h2>
             <p className="style-intro">Prova på exemplet. Det du väljer följer med till ert eget schema.</p>
-            <div className="styles" role="group" aria-label="Stil på schemat">
-              {FREE_THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  className="style"
-                  aria-pressed={theme === t.id}
-                  onClick={() => onTheme(t.id)}
-                  title={t.note}
-                >
-                  <span className="style-dot" style={{ background: t.dot }} aria-hidden />
-                  {t.name}
-                </button>
-              ))}
-            </div>
+            {/* Every style there is, each as a small picture of itself, and the
+                Plus ones among them: a style nobody can see is a style nobody
+                can want. Until 6 Dec 2026 this was the free ones only, as nine
+                names with a dot each, and the others were first met as padlocks
+                on the last step. Two rows with a label each rather than a lock
+                on every other picture in one row — what is free is then read
+                once, not worked out.
+                Not on a site without accounts, where there is no Plus to be on. */}
+            {(accounts ? [false, true] : [false]).map((isPlus) => (
+              <div key={String(isPlus)} className="style-set">
+                {accounts && (
+                  <p className="style-group">
+                    {isPlus ? "Ingår i Plus" : "Ingår gratis"}
+                    {isPlus && !plus && <Link href="/plus">Läs om Plus →</Link>}
+                  </p>
+                )}
+                <div className="style-grid" role="group" aria-label={isPlus ? "Stilar i Plus" : "Stilar som ingår gratis"}>
+                  {THEMES.filter((t) => Boolean(t.plus) === isPlus).map((t) => (
+                    <button
+                      key={t.id}
+                      className="style-tile"
+                      aria-pressed={shown === t.id}
+                      aria-label={locked(t) ? `${t.name} – ingår i Plus` : t.name}
+                      onClick={() => {
+                        if (locked(t)) setTrying(t.id);
+                        else {
+                          setTrying(null);
+                          onTheme(t.id);
+                        }
+                      }}
+                      title={t.note}
+                    >
+                      <StylePic id={t.id} />
+                      {locked(t) && (
+                        <span className="style-lock" aria-hidden>
+                          <LockIcon />
+                        </span>
+                      )}
+                      {t.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
             {/* What the chosen style is, straight under the buttons that choose
                 it and with its name in front. It used to be the last line of the
                 panel, under the three switches, where "Rent och luftigt med blå
-                detaljer" read as a remark about nothing in particular. */}
+                detaljer" read as a remark about nothing in particular.
+                For a Plus style that is only being tried it also says the one
+                thing that would otherwise be found out after the upload: the
+                schedule itself will not come in it. */}
             <p className="style-note" aria-live="polite">
               <strong>{chosen?.name ?? "Papper"}{ink ? ", bläcksnålt" : ""}:</strong>{" "}
               {ink ? "svart på vitt utan färgade rutor. Stilens typsnitt är kvar." : chosen?.note}
+              {tried && (
+                <>
+                  {" "}
+                  <span className="style-plus">
+                    Stilen ingår i Plus. Utan Plus får ert eget schema stilen {kept?.name ?? "Papper"}.
+                  </span>
+                </>
+              )}
             </p>
             {/* Under the styles rather than among them, because they are not
                 styles: each applies to whichever style is chosen. One under the

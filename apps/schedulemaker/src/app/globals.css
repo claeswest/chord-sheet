@@ -745,19 +745,91 @@ kbd {
 /* A style is six custom properties, so the swatches can change the real sheet
    rather than show pictures of six sheets. Wrapping tiles rather than a row of
    dots: the name is the useful part, and a dot alone makes people click all of
-   them to find out what they are. */
-.styles { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; justify-content: center; }
-.style {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-size: 13px; font-weight: 600; padding: 6px 13px 6px 8px; border-radius: 999px;
-  border: 1px solid #dcdce4; background: #fff; color: #45454f; cursor: pointer;
+   them to find out what they are.
+   Since 6 Dec 2026 each is a small picture of itself with its name under it,
+   and all of them are here, the Plus ones in a row of their own. They were
+   the free ones only, as names with a dot: nine dots said little about nine
+   styles, and nothing at all about the eight that were not shown. */
+.style-set + .style-set { margin-top: 16px; }
+.style-set:first-of-type { margin-top: 14px; }
+.style-group {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin: 0 0 6px; padding: 0 5px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #8a8a99;
 }
-.style:hover { border-color: #b9b9c6; }
-.style[aria-pressed="true"] { border-color: #1a1a1a; color: #1a1a1a; box-shadow: inset 0 0 0 1px #1a1a1a; }
-.style-dot {
-  width: 13px; height: 13px; border-radius: 50%; flex: 0 0 auto;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+.style-group a {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--brand); text-decoration: none;
 }
+.style-group a:hover { text-decoration: underline; }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 4px 2px; }
+.style-tile {
+  position: relative; display: grid; gap: 6px; padding: 5px 5px 7px; min-width: 0;
+  border: 0; border-radius: 11px; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; color: #45454f; text-align: center;
+}
+.style-tile:hover { background: #f3f2f8; }
+.style-tile:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 1px; }
+.style-tile[aria-pressed="true"] { background: #efedff; color: #1a1a1a; box-shadow: inset 0 0 0 2px var(--brand); }
+/* The padlock, on the picture's corner. On a white disc, so that it reads the
+   same on Robot's dark paper as on Hav's pale one. */
+.style-lock {
+  position: absolute; top: 1px; right: 1px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: #55555f;
+  box-shadow: 0 0 0 1px #d9d9e2, 0 1px 3px rgb(20 20 40 / 0.14);
+}
+.style-lock svg { width: 11px; height: 11px; }
+
+/* A style's picture. Its paper, a heading, the days over the rule, a week. */
+.style-pic {
+  display: grid; grid-template-rows: auto auto 1fr; aspect-ratio: 4 / 3; padding: 7% 8% 8%;
+  background: var(--paper); border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, #b9b9c6);
+}
+.sp-title { justify-self: center; width: 46%; height: 3.5px; border-radius: 2px; background: var(--ink); margin-bottom: 4px; }
+.sp-days {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; align-items: end;
+  padding-bottom: 2px; border-bottom: 1.5px solid var(--accent); margin-bottom: 3px;
+}
+.sp-days i { height: 2px; margin: 0 20%; border-radius: 1px; background: var(--muted); opacity: 0.7; }
+/* Seven rows: three in the morning, lunch, three in the afternoon. */
+.sp-week { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(7, 1fr); gap: 1.5px 2px; }
+.sp-week i { border-radius: calc(var(--radius) / 3.5); }
+.sp-week::before {
+  content: ""; grid-column: 1 / -1; grid-row: 4; align-self: center; height: 2px; border-radius: 1px;
+  background: var(--accent-soft);
+}
+/* What the styles that are more than their variables add — each a line or
+   two, after what the sheet itself does further up in this file. */
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"], [data-theme="sport"]) .sp-days { padding-bottom: 0; }
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"], [data-theme="sport"]) .sp-days i {
+  height: 5px; margin: 0 1px; opacity: 1; border-radius: 2px 2px 0 0; background: #ffe58a;
+}
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"]) .sp-days i:nth-child(2) { background: #ffcba6; }
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"]) .sp-days i:nth-child(3) { background: #c2ebb5; }
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"]) .sp-days i:nth-child(4) { background: #b9defc; }
+.style-pic:is([data-theme="rainbow"], [data-theme="scrapbook"]) .sp-days i:nth-child(5) { background: #dccbff; }
+.style-pic[data-theme="rainbow"] .sp-title { width: 56%; height: 5px; margin-bottom: 3px; background: #cbb9f5; }
+.style-pic[data-theme="scrapbook"] .sp-days { border-bottom-style: dashed; }
+.style-pic[data-theme="scrapbook"] .sp-days i { border-radius: 0; margin: 0 1.5px 1px; }
+.style-pic[data-theme="scrapbook"] .sp-days i:nth-child(odd) { transform: rotate(-5deg); }
+.style-pic[data-theme="scrapbook"] .sp-days i:nth-child(even) { transform: rotate(4deg); }
+.style-pic[data-theme="scrapbook"] .sp-title {
+  width: 52%; height: 6px; margin-bottom: 3px; border-radius: 1px; transform: rotate(-3deg);
+  background: #fff; box-shadow: 0 0 0 1px #e6dcc8, 0 1px 2px rgb(60 40 20 / 0.2);
+}
+.style-pic[data-theme="sport"] .sp-days { border-bottom-width: 2px; }
+.style-pic[data-theme="sport"] .sp-days i { background: var(--ink); }
+.style-pic[data-theme="sport"] .sp-title { height: 4.5px; transform: skewX(-14deg); border-radius: 1px; }
+.style-pic[data-theme="retro"] .sp-title { height: 5px; background: var(--accent); }
+.style-pic[data-theme="retro"] .sp-days { border-bottom-width: 2.5px; }
+.style-pic[data-theme="playful"] .sp-title { height: 4.5px; transform: rotate(-2deg); }
+.style-pic[data-theme="arcade"] .sp-title { height: 4.5px; border-radius: 0; box-shadow: 1.5px 1.5px 0 #b9d6f2; }
+.style-pic[data-theme="arcade"] .sp-days { border-bottom: 3px solid var(--ink); }
+.style-pic[data-theme="arcade"] .sp-days i { border-radius: 0; opacity: 1; background: var(--ink); }
+.style-pic[data-theme="arcade"] .sp-week i { box-shadow: inset 0 0 0 1px rgb(28 35 64 / 0.2); }
+.style-pic[data-theme="robot"] .sp-title { background: var(--accent); box-shadow: 0 0 5px rgb(45 226 200 / 0.7); }
+.style-pic[data-theme="robot"] .sp-days { border-image: linear-gradient(90deg, #2de2c8, #b06cff) 1; }
 
 /* An hour rule over each one, and the number set like a label in the margin. */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; margin-bottom: 84px; }
@@ -1936,21 +2008,29 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .hero-copy .fineprint { margin-top: 18px; max-width: 54ch; font-size: 12px; line-height: 1.65; }
 .preview-label { margin: 0 0 12px; color: #625d71; font-size: 12px; font-weight: 600; }
 .style-panel { margin-top: 20px; padding: 22px; background: #fff; border: 1px solid #e3e0ec; border-radius: 16px; }
-/* Three across: there are nine styles to choose from, and four across left
-   the ninth alone on a row. */
-.style-panel .styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.style-panel .style { border-radius: 8px; padding: 9px 6px; justify-content: center; font-size: 12px; gap: 5px; }
 /* The three switches, one under the other. */
 .style-panel .inkrow { display: grid; justify-content: start; gap: 12px; border-top: 1px solid #eeeaf3; padding-top: 16px; margin-top: 16px; }
 /* Says what the chosen style is, so it stands with the styles: above the rule
    that separates them from the switches, not below everything. */
 .style-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #5b5865; }
 .style-note strong { color: #1a1a1a; font-weight: 650; }
+/* What a Plus style being tried says about itself, on a line of its own. */
+.style-plus { display: block; margin-top: 4px; color: #45454f; }
 @media (max-width: 900px) {
   .upload-panel, .style-panel { padding: 20px; }
 }
 
-@media (max-width: 420px) { .style-panel .styles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Where the page is one column, the example stays in sight while the styles
+   under it are scrolled through. Seventeen pictures are taller than a phone
+   is, and a style pressed with the example out of sight is a button that does
+   nothing. It lets go at the end of the panel, since that is where its own
+   box ends. Only on a screen held upright and tall enough for both: lying
+   down, the example alone is more than the screen. */
+@media (max-width: 900px) and (orientation: portrait) and (min-height: 560px) {
+  .hero-sheet .paper { position: sticky; top: 0; z-index: 2; padding: 8px 0 12px; margin: -8px 0 -12px; background: #f4f4f6; }
+}
+/* Four across on a phone, so seventeen styles are five rows and not nine. */
+@media (max-width: 420px) { .style-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .style-tile { font-size: 11.5px; padding: 4px 3px 6px; } }
 
 /* ── /admin ────────────────────────────────────────────────────────────────
    For whoever runs the site, so it is plain: the app's own greys, its display

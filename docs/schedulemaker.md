@@ -1037,7 +1037,8 @@ exist — see "Selling Plus" below.
   `plus` in `lib/themes.ts`. They are built exactly like the free ones; what
   is sold is more to choose from, not a better sheet. In step three they sit in
   the row with a padlock for anyone not on Plus, and pressing one says what it
-  is and leads to the Plus page. The start page's picker shows the free eight.
+  is and leads to the Plus page. The start page's picker showed the free ones
+  only until 6 Dec 2026 — see "Every style on the start page" below.
 - **The lock is on the server**: `withinPlan()` in `lib/auth.ts`. A sheet
   saved or printed in a Plus style by an account that is not on Plus is saved
   or printed in the default style instead. The padlock in the picker is a sign
@@ -1067,6 +1068,49 @@ type `plus_interest` in the production `ActivityLog`.
 
 Not built: the "Kommer" feature, and telling the people who pressed "Jag vill
 ha Plus" that it now exists.
+
+**Every style on the start page (6 Dec 2026).** The owner wanted all the
+styles in sight of every visitor, the Plus ones too, so that the better ones
+are seen and wanted; and the choices themselves made better looking. Until
+then the start page's picker showed the free ones only, as names with a dot.
+
+- **Each style is a small picture of itself** (`StylePic` in `Landing.tsx`):
+  its paper, a heading, the five days over its rule and a week of lessons.
+  It wears `data-theme` as the sheet does, so a plain style needs nothing
+  there; the ones that are more than their variables (Regnbåge, Klippbok,
+  Sport, Retro, TV-spel, Robot, Lekfull) have a line or two each in
+  `globals.css`. The lessons have the same colours in every picture, as on
+  the sheet. No text in them, so no style's typeface is fetched for a picture.
+- **Two rows with a label each**, "Ingår gratis" and "Ingår i Plus", read from
+  the `plus` mark in `lib/themes.ts` — moving a style from one plan to the
+  other is still that one word. The Plus row has a padlock on each picture
+  and a link to the Plus page, for anyone not on Plus. On a site without
+  accounts only the free ones are shown, without labels, as in step three.
+- **A Plus style can be tried on the example by anyone.** Seeing it is the
+  point. It is kept inside `Landing` (`trying`) and not handed up, so what
+  the visitor's own schedule will wear stays the last style that was theirs
+  to choose, and the line under the pictures says so: "Stilen ingår i Plus.
+  Utan Plus får ert eget schema stilen Krita." `SchedulerApp` checks once
+  more where the example's look is carried to a new schedule, and
+  `withinPlan()` is still the lock.
+- **On a phone the example stays in sight** while the styles are scrolled
+  through (`position: sticky`, one column, held upright, 560px or taller).
+  Seventeen pictures are taller than a phone, and without it a style was
+  pressed with the example out of sight.
+
+**Checked on a laptop, in a headless Chrome:** the panel at 1280 and 390px;
+each kind of visitor pressing a style and then having a made-up schedule read
+— not signed in and on the free plan a tried Plus style did not follow to the
+editor and the last free one did; on Plus it followed and there were no
+padlocks. **Not checked:** a real phone, Safari and Firefox (the sticky
+example and `:is()` in the pictures' rules), and a site without accounts.
+
+**Not decided:** the owner also raised having only three or so free styles.
+Nothing was moved — nine are free and eight are Plus, as before. Worth
+knowing before moving any: Plus cannot be bought on the live site yet;
+a schedule already saved in a style that becomes Plus opens, saves and
+prints in the default style for an account without Plus (`withinPlan()`);
+and two guide pages say "nio stilar" (`lib/guides.tsx`).
 
 ### Selling Plus (26 Nov 2026)
 
