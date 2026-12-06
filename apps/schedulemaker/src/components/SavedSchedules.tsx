@@ -4,17 +4,23 @@
 //
 // Opening a saved schedule puts it where the editor keeps the one being worked
 // on (this browser's localStorage) and goes there. The editor has room for one
-// schedule. If the one in it has never been saved, opening asks first: there
-// is no other copy of it anywhere.
+// schedule, and the one that was in it is replaced without a question —
+// whatever state it was in.
 //
-// It does not ask about a saved schedule that has been changed since. It did,
-// from 22 to 30 Nov 2026 — "Schemat du har öppet har ändringar som inte är
-// sparade. De försvinner." — and the owner found it in the way: whoever made
-// the changes is the one to save them, and opening a schedule from this list
-// should not depend on what was last done in another one. The editor already
-// says which state it is in, on the button that saves: "Spara ändringar" or
-// "Sparat". If anything is ever to ask, it belongs there, where the changes
-// are made.
+// It asked, in two steps that the owner took out one at a time. About a saved
+// schedule with changes since, from 22 to 30 Nov 2026 ("Schemat du har öppet
+// har ändringar som inte är sparade. De försvinner."): whoever made the
+// changes is the one to save them, and opening a schedule from this list
+// should not depend on what was last done in another one. And about a
+// schedule that was never saved, until 6 Dec 2026 ("Schemat du har öppet är
+// inte sparat och försvinner. Öppna ändå / Avbryt"): the owner's words were
+// that somebody who is signed in and opens a schedule has themself to answer
+// for the old one going. That one exists nowhere else, so it is gone for
+// good; it is the same choice as the day before, when the link to the open
+// schedule left the start page — keeping a schedule is what "Spara" is for.
+// The editor says which state it is in on the button that saves: "Spara",
+// "Spara ändringar" or "Sparat". If anything is ever to ask, it belongs
+// there, where the changes are made.
 //
 // Both kinds of delete are armed before they fire, like "Börja om" in the
 // editor. Neither can be undone, and the buttons sit next to "Öppna".
@@ -98,8 +104,6 @@ export default function SavedSchedules({
   const [opening, setOpening] = useState<string | null>(null);
   /** The id whose delete is armed, or "account" for the whole account. */
   const [armed, setArmed] = useState<string | null>(null);
-  /** The id waiting for "yes, replace the unsaved schedule in the editor". */
-  const [replacing, setReplacing] = useState<string | null>(null);
 
   async function load() {
     try {
@@ -119,15 +123,9 @@ export default function SavedSchedules({
     load();
   }, []);
 
-  async function open(id: string, confirmed = false) {
-    const local = localSheet();
-    // A schedule in the editor that was never saved exists nowhere else: ask
-    // before it goes. A saved one with changes since is replaced without a
-    // word — see the note at the top.
-    if (!confirmed && local && !local.savedId) {
-      setReplacing(id);
-      return;
-    }
+  async function open(id: string) {
+    // Whatever is in the editor is replaced without a word, a schedule that
+    // was never saved too — see the note at the top.
     setBusy(id);
     setOpening(id);
     setError(null);
@@ -268,17 +266,7 @@ export default function SavedSchedules({
                   down the list; under the name where there is not. */}
               <p className="saved-when hint">Ändrat {dateOf(item.updatedAt)}</p>
 
-              {replacing === item.id ? (
-                <span className="confirm">
-                  Schemat du har öppet är inte sparat och försvinner.
-                  <button className="danger" onClick={() => open(item.id, true)}>
-                    Öppna ändå
-                  </button>
-                  <button className="quiet" onClick={() => setReplacing(null)}>
-                    Avbryt
-                  </button>
-                </span>
-              ) : armed === item.id ? (
+              {armed === item.id ? (
                 <span className="confirm">
                   Ta bort för gott?
                   <button className="danger" onClick={() => remove(item.id)} disabled={busy === item.id}>

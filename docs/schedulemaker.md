@@ -866,6 +866,17 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   anything is ever to ask, the owner's view is that it belongs there. Tried
   signed in with a test account: a changed saved schedule opened another
   straight away, a never-saved one was asked about.
+  **Taken back for the first case too on 6 Dec 2026.** The owner sent a
+  picture of the question ("Schemat du har öppet är inte sparat och
+  försvinner. Öppna ändå / Avbryt") and took it out: somebody who is signed in
+  and opens a schedule answers for the old one going. Mina scheman asks
+  nothing before it opens a schedule now, whatever is in the editor. A
+  schedule that was never saved exists nowhere else, so that one is gone for
+  good — the same choice as the link to the open schedule leaving the start
+  page the same day: keeping a schedule is what "Spara" is for. Tried signed
+  in with a test account and a never-saved schedule in the editor: one press
+  on "Öppna" opened the saved one. "Logga ut" still asks about unsaved
+  changes; nobody has asked for that to change.
 - **Mina scheman, gone through on 5 Dec 2026.** The owner asked for the whole
   row to open a schedule, not only its button, and for the page's design to
   be gone through. Three things came of it:
