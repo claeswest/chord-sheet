@@ -1086,6 +1086,10 @@ then the start page's picker showed the free ones only, as names with a dot.
   other is still that one word. The Plus row has a padlock on each picture
   and a link to the Plus page, for anyone not on Plus. On a site without
   accounts only the free ones are shown, without labels, as in step three.
+  Whether the site has accounts is passed in from `app/page.tsx`, so the
+  Plus row is in the page as it arrives. The first version waited for
+  `/api/me` like everything else about accounts, and on the live site the
+  page came with nine styles and grew by a row a moment later.
 - **A Plus style can be tried on the example by anyone.** Seeing it is the
   point. It is kept inside `Landing` (`trying`) and not handed up, so what
   the visitor's own schedule will wear stays the last style that was theirs

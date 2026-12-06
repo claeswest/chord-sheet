@@ -139,7 +139,17 @@ const SAMPLE_LOOK: SampleLook = {
  * in. What carries a schedule from one page to the other is the same thing
  * that carries it across a reload: this browser's storage.
  */
-export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
+export default function SchedulerApp({
+  view,
+  accounts: accountsFromPage = false,
+}: {
+  view: "start" | "editor";
+  /**
+   * Whether the site has accounts, as the page knew when it was made. Used
+   * only until /api/me has answered, and only for what the start page draws.
+   */
+  accounts?: boolean;
+}) {
   const router = useRouter();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [glossary, setGlossary] = useState<Glossary>(EMPTY_GLOSSARY);
@@ -1095,7 +1105,7 @@ export default function SchedulerApp({ view }: { view: "start" | "editor" }) {
           onIllustration={(on) => setSample((s) => ({ ...s, illustration: on }))}
           caps={sample.caps}
           onCaps={(on) => setSample((s) => ({ ...s, caps: on }))}
-          accounts={Boolean(account?.enabled)}
+          accounts={account ? account.enabled : accountsFromPage}
           plus={account?.plan === "plus"}
         />
       )}
