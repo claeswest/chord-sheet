@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { accountsEnabled } from "@/lib/auth";
 import { CONTACT } from "@/lib/site";
 
 // The privacy page. It describes what the code does, so it goes out of date
@@ -261,6 +263,7 @@ export default function PrivacyPage() {
         <Link href="/">← Till startsidan</Link>
       </p>
       </main>
+      <SiteFooter accounts={accountsEnabled} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 // Shown after "Mejla mig en inloggningslänk". The link in the mail does the
 // signing in; this page only says where to look.
@@ -23,6 +24,7 @@ export default function VerifyRequestPage() {
         Kom det inget? Titta i skräpposten, eller <Link href="/login">försök igen</Link>.
       </p>
       </main>
+      <SiteFooter accounts />
     </>
   );
 }

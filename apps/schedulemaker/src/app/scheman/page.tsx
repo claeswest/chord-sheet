@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { accountsEnabled, currentAccount } from "@/lib/auth";
 import { PLANS } from "@/lib/plans";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import SavedSchedules from "@/components/SavedSchedules";
 
 // "Mina scheman" — everything the signed-in person has saved, and the way to
@@ -33,6 +34,7 @@ export default async function MySchedulesPage() {
           those shares the list's own state. */}
       <SavedSchedules email={user.email} planName={PLANS[user.plan].name} plus={user.plan === "plus"} />
       </main>
+      <SiteFooter accounts={accountsEnabled} />
     </>
   );
 }

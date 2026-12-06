@@ -34,6 +34,7 @@ import {
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
 import Landing from "@/components/Landing";
 import {
@@ -1553,6 +1554,9 @@ export default function SchedulerApp({
         </>
       )}
       </main>
+      {/* On the start page only. The editor is a work surface with a bar of
+          its own along the bottom, and nothing under it. */}
+      {view === "start" && <SiteFooter accounts={account ? account.enabled : accountsFromPage} />}
     </>
   );
 }

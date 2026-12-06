@@ -28,7 +28,6 @@ import { LockIcon } from "./UiIcon";
 import { SAMPLE_SCHEDULE, SAMPLE_TEACHERS } from "@/lib/sample";
 import { EMPTY_GLOSSARY, codesIn, withDefaultColors, withKnownNames } from "@/lib/glossary";
 import { THEMES, type Theme } from "@/lib/themes";
-import { GUIDE_LINKS } from "@/lib/guideLinks";
 import { isPdf } from "@/lib/pdfPage";
 
 /** What the page can read out of a file: a picture, or a PDF. */
@@ -821,21 +820,9 @@ export default function Landing({
         </p>
       </footer>
 
-      {/* The five pages in lib/guides.tsx. They are written for people who
-          arrive from a search, and this is how a crawler that starts on the
-          front page finds them — and a parent who wants to know what IDH
-          means. Quiet, at the very bottom: nothing here is a step in making a
-          schedule. */}
-      <nav className="landing-more" aria-label="Läs mer">
-        <h2>Läs mer</h2>
-        <ul>
-          {GUIDE_LINKS.map((g) => (
-            <li key={g.slug}>
-              <a href={`/${g.slug}`}>{g.linkText}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* The links to the guides were here, as a row of small words under
+          everything ("Läs mer"). They are in the site's foot since 6 Dec
+          2026 — see SiteFooter.tsx — which is on this page too. */}
 
       {dragging && (
         <div className="dropnote" aria-hidden>

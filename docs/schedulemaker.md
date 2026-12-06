@@ -58,6 +58,45 @@ Seen in a headless Chrome on a laptop: every kind of page at 1280px, the
 start page and the bar at 390, 375 and 360px. Not seen: a real phone, the
 icon on a phone's home screen, the tab icon in Safari.
 
+**Blocks, and a foot (6 Dec 2026).** The owner asked for the start page to be
+divided into blocks with a ground each ("det känns modernt"), and for a foot
+that goes with it on the whole site.
+
+- **The start page's parts each have a ground as wide as the window:** the
+  page's grey under the upload and the example, white under the three steps,
+  the site's colour at its palest (#efedfb) under "Gjort för stressiga
+  morgnar", white under "Känner du igen det här?", grey under the privacy
+  text, and the foot. The parts are not moved out of `<main>` to be made
+  wide: each paints its ground past the column with a shadow that is cut off
+  above and below (`.steps, .benefits, .pitfalls` in `globals.css`). A
+  shadow adds nothing to what can be scrolled, so the page gets no wider.
+- On the coloured ground the six benefits are white cards; they were entries
+  under a hairline. The privacy text is a block like the others; it was a
+  tinted card.
+- **The foot is `SiteFooter.tsx`:** the mark and the name, one sentence, the
+  site's own places (Gör ett schema, Mina scheman, Plus, Integritet) and the
+  ten guides. Dark — the site's colour taken almost to black (#1b1838) — so
+  that it is the one place that says the page has ended. It is on the start
+  page, the guides, Plus, Integritet, the two sign-in pages and Mina scheman.
+  Not in the editor, which is a work surface with a bar of its own along the
+  bottom; not on the page the PDF is printed from; not on a shared schedule
+  (`/s/…`), which is somebody's sheet and has a bar of its own; not in
+  `/admin`. It is `no-print`.
+- The start page's row of small links to the guides ("Läs mer") is gone; they
+  are in the foot, on every page that has one.
+- **The foot stands at the bottom of the window on a short page.** `body` is
+  a column on a screen (`@media screen`), and `<main>` takes what is left.
+  `<main>` is given `width: 100%` there because a box with its side margins
+  set to auto is not stretched by such a column — without it every page's
+  column would shrink to the width of its text. Printing is left as it was.
+
+**Checked on a laptop, in a headless Chrome**, at 1280 and 390px: the foot
+present and at or below the window's bottom on each of those pages, absent in
+the editor; every page's column as wide as before (1100, 640, 400); no page
+scrolling sideways; and "Skapa PDF" asked of the local server still gives one
+A4 page with the sheet filling it. **Not checked:** a real phone, Safari and
+Firefox, and the browser's own "Skriv ut".
+
 ### Status
 
 Working end to end, and **not deployed anywhere**. It runs locally on port 3002

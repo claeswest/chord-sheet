@@ -11,6 +11,7 @@ import { confirmCheckout } from "@/lib/subscription";
 import PlusBilling from "@/components/PlusBilling";
 import PlusInterest from "@/components/PlusInterest";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 // What Plus is, and the way to get it.
 //
@@ -255,6 +256,7 @@ export default async function PlusPage({
         <Link href="/">← Till startsidan</Link>
       </p>
       </main>
+      <SiteFooter accounts={accountsEnabled} />
     </>
   );
 }

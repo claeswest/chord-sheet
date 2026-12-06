@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountsEnabled, currentUserId, emailEnabled, googleEnabled, signIn } from "@/lib/auth";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 // Signing in. Optional, and said to be: the first thing on this page is that
 // a schedule can be made and printed without it.
@@ -96,6 +97,7 @@ export default async function LoginPage({
         vill. <Link href="/integritet">Läs mer om integritet</Link>
       </p>
       </main>
+      <SiteFooter accounts={accountsEnabled} />
     </>
   );
 }

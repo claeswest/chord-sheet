@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { accountsEnabled } from "@/lib/auth";
 import { GUIDES, guideBySlug } from "@/lib/guides";
 
 // The five pages in lib/guides.tsx, each at an address of its own straight
@@ -94,6 +96,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </ul>
       </nav>
       </main>
+      <SiteFooter accounts={accountsEnabled} />
     </>
   );
 }
