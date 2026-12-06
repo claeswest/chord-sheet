@@ -949,15 +949,37 @@ kbd {
 .style-pic[data-theme="minimal"] .sp-days { border-bottom-width: 1px; }
 .style-pic[data-theme="minimal"] .sp-days i { margin: 0 40% 0 8%; }
 
-/* An hour rule over each one, and the number set like a label in the margin. */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; }
-.steps article { border-top: 2px solid var(--brand); padding-top: 14px; }
-.stepno {
-  display: block; font-size: 12px; font-weight: 700; color: var(--brand);
-  font-variant-numeric: tabular-nums; letter-spacing: 0.1em; margin-bottom: 10px;
+/* The three steps, under a heading of their own since 6 Dec 2026. Each has a
+   small drawing on a tile in the site's palest colour, and a dashed line runs
+   from one tile to the next: three things done in order, which three
+   paragraphs under a rule each did not say. Until then the numbers were "01",
+   "02", "03" set like labels in a margin, and there was nothing to look at. */
+.steps-list {
+  list-style: none; margin: 36px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
 }
-.steps h2 { font-family: var(--font-site); font-size: 18px; margin: 0 0 8px; letter-spacing: -0.01em; }
-.steps p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #45454f; }
+.steps-list li { position: relative; }
+.step-pic {
+  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px;
+  border-radius: 16px; background: #efedfb; color: var(--brand);
+}
+.step-pic svg {
+  width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+/* From this tile to the next one: starts a little after it and ends a little
+   before the next column begins. */
+.steps-list li:not(:last-child)::after {
+  content: ""; position: absolute; top: 27px; left: 70px; right: -26px;
+  border-top: 2px dashed #cfc9f3;
+}
+.stepno {
+  display: block; font-family: var(--font-site); font-size: 12px; font-weight: 700; color: var(--brand);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px;
+}
+.steps h3 { font-family: var(--font-site); font-size: 19px; margin: 0 0 8px; letter-spacing: -0.01em; }
+.steps-list p { margin: 0; font-size: 15px; line-height: 1.55; color: #45454f; }
+.steps-list .step-aside { margin-top: 8px; font-size: 13.500px; color: #6b6878; }
 
 /* Two sections: what you get, then why you need it. Same heading and lead;
    the benefits are a three-up grid of term and gloss, the faults a photo with
@@ -977,15 +999,15 @@ kbd {
 .steps, .benefits, .pitfalls {
   background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax);
 }
-.steps { --band: #fff; padding: 60px 0 64px; }
+.steps { --band: #fff; padding: 68px 0 72px; }
 .benefits { --band: #efedfb; padding: 72px 0 78px; }
 .pitfalls { --band: #fff; padding: 72px 0 84px; }
 /* The start page's last block runs into the foot, so the column's own space
    under it would be a strip of grey between them. A browser without :has()
    shows that strip and nothing else. */
 .app:has(> .landing) { padding-bottom: 0; }
-.benefits > .lead, .pitfalls > .lead { max-width: 62ch; font-size: 16px; }
-.benefits h2, .pitfalls h2 {
+.steps > .lead, .benefits > .lead, .pitfalls > .lead { max-width: 62ch; font-size: 16px; }
+.steps > h2, .benefits h2, .pitfalls h2 {
   font-family: var(--font-site); font-size: clamp(22px, 2.4vw, 27px);
   margin: 0 0 10px; letter-spacing: -0.015em;
 }
@@ -1123,14 +1145,23 @@ kbd {
      sideways, which is also what made every narrow-screen measurement of
      this page report a width of 1145. */
   .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-bottom: 56px; }
-  .steps { padding: 44px 0 48px; }
+  .steps { padding: 48px 0 52px; }
+  /* One under the other: the drawing to the left of its text, and the line
+     between them running down instead of across. */
+  .steps-list { margin-top: 28px; }
+  .steps-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .step-pic { width: 48px; height: 48px; margin-bottom: 0; border-radius: 14px; }
+  .step-pic svg { width: 24px; height: 24px; }
+  .steps-list li:not(:last-child)::after {
+    top: 56px; bottom: -18px; left: 23px; right: auto; border-top: 0; border-left: 2px dashed #cfc9f3;
+  }
   .benefits, .pitfalls { padding: 52px 0 58px; }
   .landing-foot { padding: 44px 0 52px; }
   /* One column, and the copy keeps its source order. The sample sheet used to
      be pulled above it, back when the way in was a loose button in the middle
      of a paragraph; now it is a titled panel, and putting a 297mm sheet
      scaled to a phone's width in front of it buries the one thing to do. */
-  .steps, .benefits dl, .pitfalls-body, .faults { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .steps-list, .benefits dl, .pitfalls-body, .faults { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   /* Stacked, the list is below the photo whatever happens, so holding the
      photo in place would only cover the list with it. */
   .specimen { position: static; max-width: 520px; }

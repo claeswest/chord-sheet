@@ -97,6 +97,27 @@ scrolling sideways; and "Skapa PDF" asked of the local server still gives one
 A4 page with the sheet filling it. **Not checked:** a real phone, Safari and
 Firefox, and the browser's own "Skriv ut".
 
+**The three steps, gone through (later the same day).** The owner asked
+whether the part "med 01, 02 och 03" could have a heading, and be better in
+look or in words. It was three paragraphs under a rule each, with nothing
+over them and nothing to look at.
+
+- **A heading and a line under it:** "Från foto till kylskåp i tre steg" and
+  "Det tar några minuter, och du behöver inget konto." The steps' own titles
+  are `h3` under it; they were `h2` with no heading above them.
+- **A small drawing per step** — a camera, a pen, a printer — on a tile in
+  the site's palest colour, with a dashed line from one tile to the next.
+  "Steg 1" where "01" stood. On a narrow screen the steps are one under the
+  other with the drawing to the left and the line running down. The list is
+  an `ol`.
+- **The words:** each step says one thing, and what was its second thing
+  stands after it in smaller type — that a crooked photo is fine, that the
+  times should be checked against the original, what to do with several
+  children. Step one names PDF, which is what most schools send and which
+  the upload has taken all along.
+
+Looked at in a headless Chrome at 1280, 820 and 390px. Not on a real phone.
+
 ### Status
 
 Working end to end, and **not deployed anywhere**. It runs locally on port 3002

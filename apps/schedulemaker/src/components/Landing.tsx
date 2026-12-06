@@ -90,16 +90,40 @@ const SAMPLE_GLOSSARY = withDefaultColors(
 // being clear, and never a promise the app doesn't keep: the AI reading, where
 // the photo goes and where the schedule is kept are all still said plainly.
 
-const STEPS: [string, string, string][] = [
-  ["01", "Fota schemat", "Ta en bild med mobilen, dra in en skärmbild eller klistra in texten. Lite snett eller skrynkligt går bra."],
-  // "Välj rätt språk och slöjd" stood here, which only means something to a
-  // parent who has already seen the choice. And the reminder to check the times
-  // is here, where the checking is done, with its reason: it used to sit in
-  // brackets in the lead of the section about the school's printout.
-  ["02", "Gör det till ert", "Skriv in lärarnas namn en gång och välj ditt barns grupp i språk och slöjd. Kolla tiderna mot originalet – AI:n läser bra, men inte felfritt."],
-  // The tip about several children ends the job it belongs to. It used to be
-  // the last line of the privacy text at the foot of the page.
-  ["03", "Upp på kylskåpet", "Välj färger och stil. Skriv sedan ut på A4 eller A3, eller spara som PDF. Flera barn? När det första är utskrivet trycker du på Börja om och gör nästa."],
+// The three steps. Each has a small drawing of the thing that is done in it —
+// a camera, a pen, a printer — set as static markup, like the sheet's own
+// drawings: never built from input.
+// Gone through on 6 Dec 2026, when the owner asked whether the part "med 01,
+// 02 och 03" could have a heading and be better in look or in words. It had
+// neither a heading nor anything to look at: three paragraphs under a rule
+// each. The words changed least. Each step now says one thing, and what was a
+// second thing in it stands after it in smaller type (`aside`).
+const STEPS: { title: string; body: string; aside?: string; icon: string }[] = [
+  {
+    title: "Fota schemat",
+    // PDF is named: it is what most schools send, and the upload takes it.
+    body: "Ta en bild med mobilen, eller ladda upp en skärmbild eller en PDF. Har du schemat som text går det att klistra in.",
+    aside: "Lite snett eller skrynkligt går bra.",
+    icon: `<path d="M3.5 9A1.8 1.8 0 0 1 5.3 7.200h2.100l1.3-2.200h6.600l1.3 2.200h2.100A1.8 1.8 0 0 1 20.5 9v8.700a1.8 1.8 0 0 1-1.8 1.800H5.300a1.8 1.8 0 0 1-1.8-1.800Z"/><circle cx="12" cy="13.2" r="3.5"/>`,
+  },
+  {
+    title: "Gör det till ert",
+    // "Välj rätt språk och slöjd" stood here, which only means something to a
+    // parent who has already seen the choice. And the reminder to check the times
+    // is here, where the checking is done, with its reason: it used to sit in
+    // brackets in the lead of the section about the school's printout.
+    body: "Skriv in lärarnas namn en gång och välj ditt barns grupp i språk och slöjd.",
+    aside: "Kolla tiderna mot originalet – AI:n läser bra, men inte felfritt.",
+    icon: `<path d="M4 20l1.1-4.700L16.3 4.100a2.1 2.1 0 0 1 3 0l.6.600a2.1 2.1 0 0 1 0 3L8.7 18.900Z"/><path d="M14.2 6.200l3.6 3.6"/>`,
+  },
+  {
+    title: "Upp på kylskåpet",
+    // The tip about several children ends the job it belongs to. It used to be
+    // the last line of the privacy text at the foot of the page.
+    body: "Välj färger och stil. Skriv sedan ut på A4 eller A3, eller spara som PDF.",
+    aside: "Flera barn? Tryck på Börja om när det första är utskrivet och gör nästa.",
+    icon: `<path d="M7 9V4.200h10V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="1.8"/><path d="M7 13.800h10v6H7Z"/><path d="M16.8 11.600h.1"/>`,
+  },
 ];
 
 // Never "koder" alone where a visitor reads it. It is this app's own word for
@@ -715,14 +739,25 @@ export default function Landing({
         </figure>
       </section>
 
-      <section className="steps" aria-label="Så fungerar det">
-        {STEPS.map(([n, title, body]) => (
-          <article key={n}>
-            <span className="stepno">{n}</span>
-            <h2>{title}</h2>
-            <p>{body}</p>
-          </article>
-        ))}
+      <section className="steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">Från foto till kylskåp i tre steg</h2>
+        <p className="lead">Det tar några minuter, och du behöver inget konto.</p>
+        {/* A list in order: that is what three steps are. */}
+        <ol className="steps-list">
+          {STEPS.map((step, i) => (
+            <li key={step.title}>
+              <span className="step-pic" aria-hidden>
+                <svg viewBox="0 0 24 24" focusable="false" dangerouslySetInnerHTML={{ __html: step.icon }} />
+              </span>
+              <div className="step-text">
+                <span className="stepno">Steg {i + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+                {step.aside && <p className="step-aside">{step.aside}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="benefits" aria-labelledby="benefits-heading">
