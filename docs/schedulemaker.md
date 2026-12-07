@@ -118,6 +118,37 @@ over them and nothing to look at.
 
 Looked at in a headless Chrome at 1280, 820 and 390px. Not on a real phone.
 
+**A picture in each step (7 Dec 2026).** The owner asked for screenshots in
+the steps: in the first one of "våra före-scheman, gärna svartvitt", small
+and opening large when pressed; in the third "en snyggvariant av schema".
+
+- **Step one is `public/solglantan.webp`**, the photograph further down the
+  page, drawn in black and white by the stylesheet (`filter: grayscale`) —
+  no second file. **Step three is `public/exempel-ang.webp`**, the page's
+  own example in the style Äng. They are the same week, so the first and the
+  last picture are a before and an after, and their captions say so.
+- **Step two is not a screenshot.** At this size the editor is a grey
+  rectangle. It is three lines of what the step does: MA → Matematik, KRN →
+  Karin, SL → Slöjd.
+- **Pressed, a picture opens large** in a dialog of the browser's own
+  (`StepShot` in `Landing.tsx`). Escape, the cross and a press beside the
+  picture close it, and focus goes back to the small one.
+- The small pictures are one shape, the sheet's, and stand on one line at
+  the foot of the three columns whatever the length of the text above. The
+  photograph is taller than that and shows its middle. Both files are
+  fetched when they come near the window (`loading="lazy"`).
+- **How `exempel-ang.webp` was made:** the start page in a headless Chrome
+  1280px wide, Äng pressed, the example's `.sheet` element alone at a scale
+  that makes it 1196px wide, saved as WebP at quality 84 (56 kB). To be taken
+  again if the sample week or that style changes — nothing does it by
+  itself.
+
+**Checked in a headless Chrome** at 1280 and 390px: the three pictures on one
+line on a desktop; both large pictures opening inside the window, and closing
+by Escape, by the cross and by a press beside them, with focus back on the
+small picture. **Not checked:** a real phone, Safari and Firefox — the
+dialog is the part most worth trying there.
+
 ### Status
 
 Working end to end, and **not deployed anywhere**. It runs locally on port 3002

@@ -98,13 +98,31 @@ const SAMPLE_GLOSSARY = withDefaultColors(
 // neither a heading nor anything to look at: three paragraphs under a rule
 // each. The words changed least. Each step now says one thing, and what was a
 // second thing in it stands after it in smaller type (`aside`).
-const STEPS: { title: string; body: string; aside?: string; icon: string }[] = [
+//
+// And a picture in each (7 Dec 2026), which the owner asked for: in the first
+// one of the school's own printouts, "gärna svartvitt", small and opening
+// large when pressed; in the third a finished sheet. They are the same week —
+// the photograph further down the page that the example at the top was made
+// from, and that example in the style Äng — so the first and the last picture
+// are a before and an after. The middle one is not a picture of the screen: at
+// this size the editor is a grey rectangle. It is what the step does, in three
+// lines: a code, an arrow, the name.
+type Shot = { src: string; size: [number, number]; alt: string; open: string; mono?: boolean };
+const STEPS: { title: string; body: string; aside?: string; icon: string; shot?: Shot; caption: string }[] = [
   {
     title: "Fota schemat",
     // PDF is named: it is what most schools send, and the upload takes it.
     body: "Ta en bild med mobilen, eller ladda upp en skärmbild eller en PDF. Har du schemat som text går det att klistra in.",
     aside: "Lite snett eller skrynkligt går bra.",
-    icon: `<path d="M3.5 9A1.8 1.8 0 0 1 5.3 7.200h2.100l1.3-2.200h6.600l1.3 2.200h2.100A1.8 1.8 0 0 1 20.5 9v8.700a1.8 1.8 0 0 1-1.8 1.800H5.300a1.8 1.8 0 0 1-1.8-1.800Z"/><circle cx="12" cy="13.2" r="3.5"/>`,
+    shot: {
+      src: "/solglantan.webp",
+      size: [900, 990],
+      alt: "Foto av ett utskrivet skolschema för klass 3B, här i svartvitt: en tidsaxel från 06:00 till 17:30, lektioner märkta med förkortningar som SO, MA och KRN, och små klockslag på rutornas kanter.",
+      open: "Visa skolans schema i stor bild",
+      mono: true,
+    },
+    caption: "Så här kom det hem från skolan.",
+    icon: `<path d="M3.5 9A1.8 1.8 0 0 1 5.3 7.2h2.1l1.3-2.2h6.6l1.3 2.2h2.1A1.8 1.8 0 0 1 20.5 9v8.7a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.5"/>`,
   },
   {
     title: "Gör det till ert",
@@ -114,7 +132,8 @@ const STEPS: { title: string; body: string; aside?: string; icon: string }[] = [
     // brackets in the lead of the section about the school's printout.
     body: "Skriv in lärarnas namn en gång och välj ditt barns grupp i språk och slöjd.",
     aside: "Kolla tiderna mot originalet – AI:n läser bra, men inte felfritt.",
-    icon: `<path d="M4 20l1.1-4.700L16.3 4.100a2.1 2.1 0 0 1 3 0l.6.600a2.1 2.1 0 0 1 0 3L8.7 18.900Z"/><path d="M14.2 6.200l3.6 3.6"/>`,
+    caption: "Förkortningarna blir riktiga namn.",
+    icon: `<path d="M4 20l1.1-4.7L16.3 4.1a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L8.7 18.9Z"/><path d="M14.2 6.2l3.6 3.6"/>`,
   },
   {
     title: "Upp på kylskåpet",
@@ -122,7 +141,17 @@ const STEPS: { title: string; body: string; aside?: string; icon: string }[] = [
     // the last line of the privacy text at the foot of the page.
     body: "Välj färger och stil. Skriv sedan ut på A4 eller A3, eller spara som PDF.",
     aside: "Flera barn? Tryck på Börja om när det första är utskrivet och gör nästa.",
-    icon: `<path d="M7 9V4.200h10V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="1.8"/><path d="M7 13.800h10v6H7Z"/><path d="M16.8 11.600h.1"/>`,
+    // A picture of this page's own example with Äng pressed: the sheet and
+    // nothing round it, 1196px wide (docs/schedulemaker.md says how). To be
+    // taken again if the sample week or the style changes.
+    shot: {
+      src: "/exempel-ang.webp",
+      size: [1196, 844],
+      alt: "Samma vecka som ett färdigt schema i stilen Äng: varje lektion en ruta i ämnets färg, lika hög som lektionen är lång, med hela ämnesnamn och lärarnas namn.",
+      open: "Visa det färdiga schemat i stor bild",
+    },
+    caption: "Samma vecka, färdig för kylskåpet.",
+    icon: `<path d="M7 9V4.2h10V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="1.8"/><path d="M7 13.8h10v6H7Z"/><path d="M16.8 11.6h.1"/>`,
   },
 ];
 
@@ -132,6 +161,55 @@ const STEPS: { title: string; body: string; aside?: string; icon: string }[] = [
 // "förkortningar och koder", his wording: MA is the one, KRN the other. The
 // headings say "förkortningar" and stay on one line. The lead at the top goes
 // a step further and shows a pair instead of naming the thing at all.
+/** What step two does, as three lines: the code, an arrow, the name. */
+const RENAMED: [string, string][] = [
+  ["MA", "Matematik"],
+  ["KRN", "Karin"],
+  ["SL", "Slöjd"],
+];
+
+/**
+ * A small picture in a step, which opens large when pressed.
+ *
+ * A dialog of the browser's own: Escape closes it, the page behind cannot be
+ * reached while it is open, and focus goes back to the picture afterwards —
+ * none of which has to be written here. A press beside the picture closes it
+ * too; the dialog has no padding, so such a press lands on the dialog itself.
+ */
+function StepShot({ shot }: { shot: Shot }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cls = shot.mono ? " mono" : "";
+  return (
+    <>
+      <button type="button" className={`step-shot${cls}`} aria-label={shot.open} onClick={() => dialog.current?.showModal()}>
+        {/* Described by the button's own name; the large one has the words. */}
+        <img src={shot.src} width={shot.size[0]} height={shot.size[1]} loading="lazy" alt="" />
+        <span className="step-zoom" aria-hidden>
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="10.5" cy="10.5" r="6" />
+            <path d="M15 15l5 5M10.5 8v5M8 10.5h5" />
+          </svg>
+        </span>
+      </button>
+      <dialog
+        ref={dialog}
+        className={`shot-dialog${cls}`}
+        aria-label={shot.open}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current?.close();
+        }}
+      >
+        <img src={shot.src} width={shot.size[0]} height={shot.size[1]} loading="lazy" alt={shot.alt} />
+        <form method="dialog">
+          <button className="shot-close" aria-label="Stäng">
+            ×
+          </button>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
 const BENEFITS: [string, string][] = [
   ["Namn i stället för förkortningar", "MA blir Matematik och KRN blir Karin. Lärarnas namn skriver du in en gång – sen står de överallt."],
   ["Du ser hur lång dagen är", "En lång lektion blir en stor ruta och en kort blir liten. Du ser direkt när det är rast och när skoldagen slutar."],
@@ -755,6 +833,22 @@ export default function Landing({
                 <p>{step.body}</p>
                 {step.aside && <p className="step-aside">{step.aside}</p>}
               </div>
+              <figure className="step-fig">
+                {step.shot ? (
+                  <StepShot shot={step.shot} />
+                ) : (
+                  <div className="step-renamed" role="img" aria-label={RENAMED.map(([a, b]) => `${a} blir ${b}`).join(", ")}>
+                    {RENAMED.map(([code, name]) => (
+                      <p key={code}>
+                        <span>{code}</span>
+                        <i aria-hidden>→</i>
+                        <b>{name}</b>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <figcaption>{step.caption}</figcaption>
+              </figure>
             </li>
           ))}
         </ol>

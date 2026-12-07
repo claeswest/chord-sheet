@@ -958,7 +958,9 @@ kbd {
   list-style: none; margin: 36px 0 0; padding: 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
 }
-.steps-list li { position: relative; }
+/* Each step is a column of its own height's worth of rows, so that the three
+   pictures stand on one line however long the text above each is. */
+.steps-list li { position: relative; display: flex; flex-direction: column; }
 .step-pic {
   display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px;
   border-radius: 16px; background: #efedfb; color: var(--brand);
@@ -979,7 +981,58 @@ kbd {
 }
 .steps h3 { font-family: var(--font-site); font-size: 19px; margin: 0 0 8px; letter-spacing: -0.01em; }
 .steps-list p { margin: 0; font-size: 15px; line-height: 1.55; color: #45454f; }
-.steps-list .step-aside { margin-top: 8px; font-size: 13.500px; color: #6b6878; }
+.steps-list .step-aside { margin-top: 8px; font-size: 13.5px; color: #6b6878; }
+/* The picture in a step (7 Dec 2026): pushed to the foot of its column. All
+   three are one shape, the finished sheet's; the photograph is taller than
+   that and shows its middle, where the lessons are. */
+.step-fig { margin: auto 0 0; padding-top: 22px; }
+.step-shot, .step-renamed {
+  display: block; position: relative; width: 100%; aspect-ratio: 1196 / 844;
+  border: 1px solid #dfdde9; border-radius: 12px; overflow: hidden; background: #f6f5fb;
+}
+.step-shot { padding: 0; cursor: zoom-in; font: inherit; }
+.step-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.step-shot:hover { border-color: var(--brand); }
+.step-shot:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 2px; }
+/* "Gärna svartvitt": the school's printout as most printers give it, and a
+   plainer before for the colours of the after. The large one too, so that
+   what opens is what was pressed. */
+.step-shot.mono img, .shot-dialog.mono img { filter: grayscale(1) contrast(1.06); }
+.step-zoom {
+  position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: #33313f;
+  box-shadow: 0 0 0 1px #d9d9e2, 0 2px 6px rgb(20 20 40 / 0.18);
+}
+.step-zoom svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.step-shot:hover .step-zoom { color: var(--brand); }
+.step-renamed { display: grid; align-content: center; gap: 9%; padding: 0 9%; }
+.step-renamed p {
+  display: grid; grid-template-columns: 3.2em 1.4em 1fr; align-items: center; margin: 0;
+  font-family: var(--font-site); font-size: 15px; color: #1a1a1a;
+}
+.step-renamed span {
+  justify-self: start; padding: 2px 7px; border-radius: 6px; background: #e4e2ee;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; color: #55525f;
+}
+.step-renamed i { font-style: normal; color: #a09bc4; }
+.step-renamed b { font-weight: 600; }
+.step-fig figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: #6b6878; }
+/* The large picture. As big as the window allows and never bigger than the
+   picture is. */
+.shot-dialog {
+  padding: 0; border: 0; border-radius: 14px; background: #fff; overflow: visible;
+  max-width: min(94vw, 1196px); max-height: 92vh;
+  box-shadow: 0 24px 80px rgb(10 8 30 / 0.45);
+}
+.shot-dialog::backdrop { background: rgb(22 19 46 / 0.62); }
+.shot-dialog img { display: block; width: auto; height: auto; max-width: 100%; max-height: 92vh; border-radius: 14px; }
+.shot-close {
+  position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: #1a1a1a; cursor: pointer;
+  font-size: 24px; line-height: 1; box-shadow: 0 0 0 1px #d9d9e2, 0 2px 8px rgb(20 20 40 / 0.25);
+}
+.shot-close:hover { color: var(--brand); }
+.shot-close:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 2px; }
 
 /* Two sections: what you get, then why you need it. Same heading and lead;
    the benefits are a three-up grid of term and gloss, the faults a photo with
@@ -1149,7 +1202,11 @@ kbd {
   /* One under the other: the drawing to the left of its text, and the line
      between them running down instead of across. */
   .steps-list { margin-top: 28px; }
-  .steps-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .steps-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  /* Under the text, in its column, and no wider than a picture needs to be to
+     show what it is. */
+  .step-fig { grid-column: 2; margin: 0; padding-top: 14px; max-width: 300px; }
+  .step-renamed { aspect-ratio: auto; gap: 10px; padding: 16px 9%; }
   .step-pic { width: 48px; height: 48px; margin-bottom: 0; border-radius: 14px; }
   .step-pic svg { width: 24px; height: 24px; }
   .steps-list li:not(:last-child)::after {
