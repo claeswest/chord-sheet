@@ -46,15 +46,18 @@ export const MONO_STACK = "ui-monospace, SFMono-Regular, Menlo, Consolas, monosp
 const SANS = "'Poppins', sans-serif";
 const SANS_BODY = "'Inter', sans-serif";
 const SERIF = "'Lora', serif";
-const GARAMOND = "'EB Garamond', serif";
 const CONDENSED = "'Oswald', sans-serif";
+const ROUND = "'Nunito', sans-serif";
+const PLAIN = "'Lato', sans-serif";
+const STURDY = "'Merriweather', serif";
+const ELEGANT = "'Playfair Display', serif";
 
 /**
  * What a new song looks like before anyone styles it: a serif title, words in
  * a plain sans a size up, and chords in the blue ink the rest of the app
  * writes them in. It was small monospace throughout, which read as a text
- * file. That look is still there as the "Clean" preset, and songs saved with
- * it keep it, since every song stores its own style.
+ * file. Songs saved with that look keep it, since every song stores its own
+ * style.
  *
  * The page stays white on purpose. A PDF prints its background, and the
  * "Style it" offer takes a white page with no picture to mean nobody has
@@ -95,41 +98,50 @@ export const JAZZ_PRESET: Partial<SongStyle> = {
 export interface StylePreset {
   id: string;
   label: string;
-  emoji: string;
-  /** Font used to render the preset's button label (for a quick visual cue). */
-  previewStack?: string;
   style: Partial<SongStyle>;
 }
 
+/**
+ * Six looks to start from, named after the kind of song they suit, since that
+ * is what a player knows about a song before knowing anything about fonts.
+ * Between them: one bright white page, two warm paper ones, a manuscript, and
+ * two dark ones for a stage.
+ *
+ * They used to include "Clean" (the old monospace default) and "Modern", which
+ * said nothing about when to pick them, and "Worship". The plain look is the
+ * default now, and "Reset" below the list goes back to it.
+ *
+ * Every font here is in GOOGLE_FONTS, or the Text tab's font menu would show
+ * the wrong name for it.
+ */
 export const STYLE_PRESETS: StylePreset[] = [
   {
-    id: "clean", label: "Clean", emoji: "📄", previewStack: MONO_STACK,
+    // Bright and friendly: round letters, a white page, chords in pink.
+    id: "pop", label: "Pop",
     style: {
       jazzChords: false, background: "#ffffff", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
-      title:   { fontFamily: MONO_STACK, fontSize: 20, color: "#18181b", bold: true,  italic: false },
-      artist:  { fontFamily: MONO_STACK, fontSize: 13, color: "#71717a", bold: false, italic: false },
-      lyrics:  { fontFamily: MONO_STACK, fontSize: 14, color: "#27272a", bold: false, italic: false },
-      chords:  { fontFamily: MONO_STACK, fontSize: 12, color: "#4f46e5", bold: true,  italic: false },
-      section: { fontFamily: MONO_STACK, fontSize: 11, color: "#4f46e5", bold: true,  italic: false },
+      title:   { fontFamily: SANS,  fontSize: 30, color: "#1f1235", bold: true,  italic: false },
+      artist:  { fontFamily: ROUND, fontSize: 14, color: "#6b7280", bold: false, italic: false },
+      lyrics:  { fontFamily: ROUND, fontSize: 16, color: "#27272a", bold: false, italic: false },
+      chords:  { fontFamily: SANS,  fontSize: 14, color: "#db2777", bold: true,  italic: false },
+      section: { fontFamily: SANS,  fontSize: 12, color: "#db2777", bold: true,  italic: false },
     },
   },
   {
-    id: "jazz", label: "Jazz", emoji: "🎷", previewStack: PETALUMA_STACK,
-    style: JAZZ_PRESET,
-  },
-  {
-    id: "modern", label: "Modern", emoji: "✨", previewStack: SANS,
+    // A gig poster: tall condensed capitals on black, chords in amber.
+    id: "rock", label: "Rock",
     style: {
-      jazzChords: false, background: "#ffffff", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
-      title:   { fontFamily: SANS,      fontSize: 28, color: "#111827", bold: true,  italic: false },
-      artist:  { fontFamily: SANS,      fontSize: 14, color: "#6b7280", bold: false, italic: false },
-      lyrics:  { fontFamily: SANS_BODY, fontSize: 15, color: "#1f2937", bold: false, italic: false },
-      chords:  { fontFamily: SANS,      fontSize: 14, color: "#6366f1", bold: true,  italic: false },
-      section: { fontFamily: SANS,      fontSize: 12, color: "#6366f1", bold: true,  italic: false },
+      jazzChords: false, background: "#161616", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
+      title:   { fontFamily: CONDENSED, fontSize: 30, color: "#ffffff", bold: true,  italic: false },
+      artist:  { fontFamily: CONDENSED, fontSize: 14, color: "#a1a1aa", bold: false, italic: false },
+      lyrics:  { fontFamily: SANS_BODY, fontSize: 15, color: "#e4e4e7", bold: false, italic: false },
+      chords:  { fontFamily: CONDENSED, fontSize: 16, color: "#f59e0b", bold: true,  italic: false },
+      section: { fontFamily: CONDENSED, fontSize: 13, color: "#f59e0b", bold: true,  italic: false },
     },
   },
   {
-    id: "folk", label: "Folk", emoji: "🪕", previewStack: SERIF,
+    // A songbook: one serif throughout, brown ink on cream.
+    id: "folk", label: "Folk",
     style: {
       jazzChords: false, background: "#f7f2e9", titleAlign: "center", sectionAlign: "left", sectionDivider: false,
       title:   { fontFamily: SERIF, fontSize: 26, color: "#3f322a", bold: true,  italic: false },
@@ -140,28 +152,46 @@ export const STYLE_PRESETS: StylePreset[] = [
     },
   },
   {
-    id: "worship", label: "Worship", emoji: "🕊️", previewStack: GARAMOND,
+    // Denim and barn red: a sturdy serif title, plain words, red chords.
+    id: "country", label: "Country",
     style: {
-      jazzChords: false, background: "#faf9ff", titleAlign: "center", sectionAlign: "center", sectionDivider: false,
-      title:   { fontFamily: GARAMOND, fontSize: 30, color: "#3b0764", bold: true,  italic: false },
-      artist:  { fontFamily: GARAMOND, fontSize: 15, color: "#7e22ce", bold: false, italic: true  },
-      lyrics:  { fontFamily: GARAMOND, fontSize: 17, color: "#27272a", bold: false, italic: false },
-      chords:  { fontFamily: GARAMOND, fontSize: 15, color: "#7c3aed", bold: true,  italic: false },
-      section: { fontFamily: GARAMOND, fontSize: 13, color: "#7c3aed", bold: true,  italic: false },
+      jazzChords: false, background: "#fdfbf6", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
+      title:   { fontFamily: STURDY, fontSize: 26, color: "#1e3a5f", bold: true,  italic: false },
+      artist:  { fontFamily: PLAIN,  fontSize: 14, color: "#64748b", bold: false, italic: false },
+      lyrics:  { fontFamily: PLAIN,  fontSize: 16, color: "#292524", bold: false, italic: false },
+      chords:  { fontFamily: STURDY, fontSize: 14, color: "#b3261e", bold: true,  italic: false },
+      section: { fontFamily: PLAIN,  fontSize: 12, color: "#b3261e", bold: true,  italic: false },
     },
   },
   {
-    id: "rock", label: "Rock", emoji: "🎸", previewStack: CONDENSED,
+    // The Real Book: handwriting on manuscript paper.
+    id: "jazz", label: "Jazz",
+    style: JAZZ_PRESET,
+  },
+  {
+    // Late at night: an elegant serif title on deep navy, chords in pale blue.
+    id: "blues", label: "Blues",
     style: {
-      jazzChords: false, background: "#161616", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
-      title:   { fontFamily: CONDENSED, fontSize: 30, color: "#ffffff", bold: true,  italic: false },
-      artist:  { fontFamily: CONDENSED, fontSize: 14, color: "#a1a1aa", bold: false, italic: false },
-      lyrics:  { fontFamily: SANS_BODY, fontSize: 15, color: "#e4e4e7", bold: false, italic: false },
-      chords:  { fontFamily: CONDENSED, fontSize: 16, color: "#f59e0b", bold: true,  italic: false },
-      section: { fontFamily: CONDENSED, fontSize: 13, color: "#f59e0b", bold: true,  italic: false },
+      jazzChords: false, background: "#0f1c2e", titleAlign: "center", sectionAlign: "left", sectionDivider: true,
+      title:   { fontFamily: ELEGANT, fontSize: 30, color: "#f1f5f9", bold: true,  italic: false },
+      artist:  { fontFamily: PLAIN,   fontSize: 14, color: "#94a3b8", bold: false, italic: true  },
+      lyrics:  { fontFamily: PLAIN,   fontSize: 16, color: "#e2e8f0", bold: false, italic: false },
+      chords:  { fontFamily: PLAIN,   fontSize: 15, color: "#7dd3fc", bold: true,  italic: false },
+      section: { fontFamily: PLAIN,   fontSize: 12, color: "#7dd3fc", bold: true,  italic: false },
     },
   },
 ];
+
+/** Whether a song still looks exactly as a preset left it, so its tile can say so. */
+export function presetInUse(style: SongStyle, preset: StylePreset): boolean {
+  const same = (a: unknown, b: unknown) => {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    const keys = Object.keys(b as object);
+    return keys.every((k) => (a as Record<string, unknown>)[k] === (b as Record<string, unknown>)[k]);
+  };
+  return (Object.keys(preset.style) as (keyof SongStyle)[]).every((key) => same(style[key], preset.style[key]));
+}
 
 export interface GoogleFont {
   name: string;

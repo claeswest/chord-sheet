@@ -137,6 +137,25 @@ test("a background picture that was replaced can be brought back", async ({ page
   await expect(page.getByRole("button", { name: /^Bring back earlier picture/ })).toHaveCount(1);
 });
 
+test("a style preset changes the song's look and is marked as the one in use", async ({ page }) => {
+  await page.goto("/editor/new?start=demo");
+  await page.getByRole("button", { name: "Text", exact: true }).click();
+  const preset = (name: string) => page.getByRole("button", { name, exact: true });
+
+  // Six of them, each named after a kind of song.
+  for (const name of ["Pop", "Rock", "Folk", "Country", "Jazz", "Blues"]) await expect(preset(name)).toBeVisible();
+
+  await expect(preset("Pop")).toHaveAttribute("aria-pressed", "false");
+  await preset("Pop").click();
+  await expect(preset("Pop")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("textbox", { name: "Song title" })).toHaveCSS("font-family", /Poppins/);
+
+  // Picking another moves the mark with it.
+  await preset("Blues").click();
+  await expect(preset("Blues")).toHaveAttribute("aria-pressed", "true");
+  await expect(preset("Pop")).toHaveAttribute("aria-pressed", "false");
+});
+
 test("saving as a visitor offers a free account to keep the song", async ({ page }) => {
   await writeAndSaveSong(page);
   await expect(page.getByRole("link", { name: /Keep my songs/ })).toHaveAttribute("href", /^\/login\?/);

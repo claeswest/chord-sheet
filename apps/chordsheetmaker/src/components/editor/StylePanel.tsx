@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ALL_FONTS, loadGoogleFont, loadStyleFonts, fontByStack, DEFAULT_STYLE, DEFAULT_BG_STYLE, STYLE_PRESETS } from "@/lib/songStyle";
+import { ALL_FONTS, loadGoogleFont, loadStyleFonts, fontByStack, DEFAULT_STYLE, DEFAULT_BG_STYLE, STYLE_PRESETS, presetInUse } from "@/lib/songStyle";
 import type { SongStyle, TextStyle } from "@/lib/songStyle";
 import { compressImage } from "@clavos/core/image";
 import { generateBackground } from "@/lib/generateBackground";
@@ -659,46 +659,53 @@ export default function StylePanel({ style, onChange, earlierPictures = [], song
             <div className="px-4 pt-3 pb-1">
               <p className="text-[11px] font-semibold text-stone-500 uppercase tracking-widest mb-2">Presets</p>
               <div className="grid grid-cols-3 gap-2">
-                {STYLE_PRESETS.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => {
-                      // Pre-load any web fonts the preset uses so the preview updates instantly.
-                      [p.style.title, p.style.artist, p.style.lyrics, p.style.chords, p.style.section].forEach((s) => {
-                        const font = s?.fontFamily ? ALL_FONTS.find((f) => f.stack === s.fontFamily) : undefined;
-                        if (font) loadGoogleFont(font.url);
-                      });
-                      onChange({ ...style, ...p.style });
-                    }}
-                    className="flex flex-col items-stretch gap-1.5 rounded-xl border border-zinc-200/80 bg-white hover:border-ink/40 transition-colors p-1.5"
-                    title={`Apply the ${p.label} style`}
-                  >
-                    {/* A specimen: the preset's title face and colour on its
-                        page colour, with a chord beside it. */}
-                    <span
-                      aria-hidden
-                      className="h-9 rounded-md border flex items-baseline justify-center gap-1.5 pt-2"
-                      style={{ background: p.style.background ?? "#ffffff", borderColor: "rgba(28,25,23,0.12)" }}
+                {STYLE_PRESETS.map((p) => {
+                  const inUse = presetInUse(style, p);
+                  return (
+                    <button
+                      key={p.id}
+                      onClick={() => {
+                        // Pre-load any web fonts the preset uses so the preview updates instantly.
+                        loadStyleFonts(p.style);
+                        onChange({ ...style, ...p.style });
+                      }}
+                      aria-pressed={inUse}
+                      className={`group flex flex-col items-stretch gap-1.5 rounded-xl border bg-white p-1.5 transition-all ${
+                        inUse ? "border-chord ring-2 ring-chord/25" : "border-zinc-200/80 hover:border-ink/40 hover:-translate-y-0.5 hover:shadow-sm"
+                      }`}
+                      title={`Apply the ${p.label} style`}
                     >
-                      <span style={{
-                        fontFamily: p.style.title?.fontFamily ?? p.previewStack,
-                        color: p.style.title?.color ?? "#18181b",
-                        fontWeight: p.style.title?.bold === false ? 400 : 700,
-                        fontStyle: p.style.title?.italic ? "italic" : "normal",
-                        fontSize: 17,
-                        lineHeight: 1,
-                      }}>Aa</span>
-                      <span style={{
-                        fontFamily: p.style.chords?.fontFamily ?? p.previewStack,
-                        color: p.style.chords?.color ?? "#4f46e5",
-                        fontWeight: 700,
-                        fontSize: 11,
-                        lineHeight: 1,
-                      }}>G7</span>
-                    </span>
-                    <span className="text-xs font-semibold text-stone-700 text-center">{p.label}</span>
-                  </button>
-                ))}
+                      {/* A specimen: the preset's title face and colour on its
+                          page colour, with a chord beside it. */}
+                      <span
+                        aria-hidden
+                        className="relative h-12 rounded-md border flex items-center justify-center gap-1.5"
+                        style={{ background: p.style.background ?? "#ffffff", borderColor: "rgba(28,25,23,0.12)" }}
+                      >
+                        <span style={{
+                          fontFamily: p.style.title?.fontFamily,
+                          color: p.style.title?.color ?? "#18181b",
+                          fontWeight: p.style.title?.bold === false ? 400 : 700,
+                          fontStyle: p.style.title?.italic ? "italic" : "normal",
+                          fontSize: 20,
+                          lineHeight: 1,
+                        }}>Aa</span>
+                        <span style={{
+                          fontFamily: p.style.chords?.fontFamily,
+                          color: p.style.chords?.color ?? "#1c4a94",
+                          fontWeight: 700,
+                          fontSize: 12,
+                          lineHeight: 1,
+                        }}>G7</span>
+                        {/* The one the song is wearing, said with more than a border. */}
+                        {inUse && (
+                          <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-chord text-white text-[9px] font-bold shadow-sm">✓</span>
+                        )}
+                      </span>
+                      <span className={`text-xs font-semibold text-center ${inUse ? "text-chord" : "text-stone-700"}`}>{p.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
