@@ -47,6 +47,11 @@ indigo, and the sheet's own colours) and took indigo. What that is:
 - **The mark** keeps its drawing, in white with a lesson each in yellow, pink
   and green. `icon.svg` is the same drawing; `apple-icon.png` is the same
   with square corners and no transparency, made from it with sharp.
+  `favicon.ico` (10 Dec 2026) is the same drawing at 16, 32 and 48 pixels in
+  one file, drawn from `icon.svg` in a headless Chrome. Until then
+  `/favicon.ico` answered 404, and that address is what Safari, a bookmark,
+  a search engine and most other programs ask for without reading the page.
+  To be made again if the mark changes.
 - **The name** is `<Wordmark />` where it is shown and `SITE_NAME` where it
   is said (labels, titles).
 - The start page's headline is a size smaller than it was (38px at most, from
