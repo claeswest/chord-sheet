@@ -1001,8 +1001,10 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
               Each is a name and its control. The names are left out on a
               phone, where the row would otherwise wrap again. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 xl:pl-4 xl:border-l border-white/20">
-            {/* Duration — the song's length, so the scroll ends when the song does */}
-            <label className="flex items-center gap-2">
+            {/* Duration — the song's length, so the scroll ends when the song does.
+                Left out on a phone, where the row has no room for it: Speed is
+                there, and moving it also lets go of a duration set earlier. */}
+            <label className="hidden sm:flex items-center gap-2">
               <span className={CONTROL_NAME}>Duration</span>
               <input ref={durationInput} aria-label="Song duration in minutes and seconds" placeholder="m:ss"
                 title="How long the song is, like 3:45. The scroll then ends when the song does."
