@@ -258,8 +258,14 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   const [semitones, setSemitones] = useState(initialSong?.semitones ?? 0);
   const [mounted, setMounted] = useState(false);
   const [songId, setSongId] = useState(() => initialSong?.id ?? genId());
-  const [saveFlash, setSaveFlash] = useState(false);
-  const [autoSaved, setAutoSaved] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed" | "partial" | "limit">("idle");
+  const revision = useRef(0);
+  const dirty = useRef(false);
+  const saveMounted = useRef(true);
+  const leaveEditor = useRef<(url: string) => void>(() => {});
+  const writes = useRef(Promise.resolve());
+  const immediate = useRef(false);
+
   const [showOverflow, setShowOverflow] = useState(false);
   const overflowRef = useRef<HTMLDivElement>(null);
   // ── History (undo / redo) ────────────────────────────────────────────────────
@@ -476,7 +482,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.key === "p" || e.key === "P") enterPlayModeRef.current();
       if (e.key === "e" || e.key === "E") setViewMode(false);
-      if (e.key === "s" || e.key === "S") router.push("/songs");
+      if (e.key === "s" || e.key === "S") leaveEditor.current("/songs");
       if (e.key === "?" && !viewModeRef.current) { e.preventDefault(); setShowShortcuts((v) => !v); }
     };
     window.addEventListener("keydown", onKey);
@@ -555,15 +561,12 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
     const newBg = songStyle.backgroundImage;
     if (newBg === lastSavedBgImage.current) return;
     lastSavedBgImage.current = newBg;
-    // Keep sessionStorage in sync
-    if (newBg) {
-      sessionStorage.setItem(`bgImg:${latestSongRef.current.songId}`, newBg);
-    } else {
-      sessionStorage.removeItem(`bgImg:${latestSongRef.current.songId}`);
-    }
-    // Immediate full save — latestSongRef always has current values without stale closure risk
-    const { title: t, artist: a, lines: l, songId: id, songStyle: s } = latestSongRef.current;
-    upsertSong({ id, title: t, artist: a, lines: l, tags: [], style: s }).catch(() => {});
+    immediate.current = true;
+    try {
+      const key = "bgImg:" + latestSongRef.current.songId;
+      if (newBg) sessionStorage.setItem(key, newBg);
+      else sessionStorage.removeItem(key);
+    } catch { /* Optional cache. Persist the complete song below. */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [songStyle.backgroundImage, isLoggedIn]);
 
@@ -707,15 +710,14 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // ── Save / Load ──────────────────────────────────────────────────────────────
 
 
-  const persistSong = useCallback(async (opts?: { flash?: boolean }) => {
+  const persistSong = useCallback(async (version: number) => {
+    let complete = true;
     if (isLoggedIn) {
       try {
         await upsertSong({ id: songId, title, artist, lines, tags: [], style: songStyle, semitones, origin: creationOrigin.current });
       } catch (err) {
         if (err instanceof SongLimitError) {
-          // Redirect to songs page where the upgrade modal will guide the user
-          router.push("/songs");
-          return;
+          return "limit" as const;
         }
         throw err;
       }
@@ -725,16 +727,12 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       const isNewSong = !existing.some((s) => s.id === songId);
       const freeLimit = getSongLimit("free");
       if (isNewSong && freeLimit != null && existing.length >= freeLimit) {
-        if (!guestLimitNotified.current) {
-          guestLimitNotified.current = true;
-          setShowGuestLimitModal(true);
-        }
-        return; // don't persist beyond the free limit
+        return "limit" as const;
       }
       // The picture is saved too when the browser has room for it (see
       // saveSongWithPicture); a bundled one is only a short path either way.
-      saveSongWithPicture({ id: songId, title, artist, lines, updatedAt: new Date().toISOString(), style: songStyle, semitones });
-      setGuestEdited(true); // ensure the "saved on this device" reminder shows
+      complete = saveSongWithPicture({ id: songId, title, artist, lines, updatedAt: new Date().toISOString(), style: songStyle, semitones });
+      if (saveMounted.current && version === revision.current) setGuestEdited(true); // ensure the "saved on this device" reminder shows
       // Guest songs never hit /api/songs, so log create/edit from here
       // (server records them anonymously; edits throttled per song).
       if (isNewSong) {
@@ -747,13 +745,11 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       songSavedTracked.current = true;
       trackSongSaved(isLoggedIn ? "user" : "guest");
     }
-    // Keep the URL in sync so reloads restore the latest title/artist/content
-    const encoded = encodeSong({ id: songId, title, artist, lines, style: songStyle, semitones: semitones || undefined });
-    router.replace(`/editor/new?song=${encoded}`, { scroll: false });
-    if (opts?.flash) {
-      setSaveFlash(true);
-      setTimeout(() => setSaveFlash(false), 1500);
+    if (saveMounted.current && version === revision.current) {
+      const encoded = encodeSong({ id: songId, title, artist, lines, style: songStyle, semitones: semitones || undefined });
+      router.replace(`/editor/new?song=${encoded}`, { scroll: false });
     }
+    return complete ? "saved" as const : "partial" as const;
   }, [isLoggedIn, songId, title, artist, lines, songStyle, semitones, router]);
 
   // The strongest signup moment: the guest has built something worth losing.
@@ -781,18 +777,63 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
     trackKeepModal("shown");
   }, [isLoggedIn, isDemo, guestEdited, title, lines]);
 
-  const handleSave = useCallback(() => {
-    persistSong({ flash: true });
-    // Pressing Save is the clearest statement a guest can make that this is
-    // theirs and they want it kept. Auto-save can't carry that meaning — it
-    // happens a second after the first keystroke, whether they meant it or not.
-    maybeShowKeepModal();
-  }, [persistSong, maybeShowKeepModal]);
-
-  // Keep ref in sync so auto-save effect always calls the latest persistSong
-  // without needing it in the deps array (prevents spurious saves on router refresh)
-  const persistSongRef = useRef(persistSong);
-  persistSongRef.current = persistSong;
+  // Serialize full snapshots so a slow request can't overwrite a newer edit.
+  const flush = useCallback((manual = false) => {
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = null;
+    const version = ++revision.current;
+    dirty.current = true;
+    if (saveMounted.current) setSaveState("saving");
+    const write = async () => {
+      const result = await persistSong(version).catch(() => "failed" as const);
+      if (version !== revision.current) return;
+      dirty.current = result !== "saved";
+      if (!saveMounted.current) return;
+      setSaveState(result);
+      if (result === "limit" && !isLoggedIn && (manual || !guestLimitNotified.current)) {
+        guestLimitNotified.current = true;
+        setShowGuestLimitModal(true);
+      }
+      if (manual && result === "saved") maybeShowKeepModal();
+    };
+    // Guest storage writes happen synchronously, including on pagehide.
+    if (isLoggedIn) writes.current = writes.current.then(write, write);
+    else writes.current = write();
+  }, [persistSong, maybeShowKeepModal, isLoggedIn]);
+  useEffect(() => {
+    leaveEditor.current = async (url) => {
+      if (autoSaveTimer.current) flush();
+      await writes.current;
+      if (!saveMounted.current) return;
+      if (!dirty.current || window.confirm("Some changes are unsaved. Leave anyway?")) router.push(url);
+    };
+  }, [flush, router]);
+  const dirtyLabel = saveState === "failed" ? "Save failed · Retry" :
+    saveState === "partial" ? "Picture unsaved · Retry" :
+    saveState === "limit" ? "Limit reached · Retry" : "";
+  const handleSave = () => flush(true);
+  const pending = useRef(flush);
+  useEffect(() => {
+    saveMounted.current = true;
+    const drain = () => { if (autoSaveTimer.current) pending.current(); };
+    const hide = () => { if (document.hidden) drain(); };
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!dirty.current) return;
+      drain();
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", drain);
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      saveMounted.current = false;
+      drain();
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", drain);
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, []);
 
   // Track start modal state via ref so auto-save can read it without being a dep
   const startModalDismissedRef = useRef(startModalDismissed);
@@ -812,28 +853,29 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
     // but hasn't imported or typed anything yet)
     const hasContent = title || artist ||
       lines.some((l: any) => l.text || l.chords?.length || l.label);
-    if (!hasContent) return;
+    if (!hasContent && !dirty.current) return;
     if (suppressAutoSave.current) {
       suppressAutoSave.current = false;
       return;
     }
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
-    autoSaveTimer.current = setTimeout(async () => {
-      await persistSongRef.current();
-      setAutoSaved(true);
-      setTimeout(() => setAutoSaved(false), 2000);
-    }, 1000);
-    return () => {
-      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
-    };
-  }, [title, artist, lines, songId, songStyle]);
+    revision.current++;
+    dirty.current = true;
+    setSaveState("saving");
+    pending.current = flush;
+    if (immediate.current) flush();
+    else autoSaveTimer.current = setTimeout(() => flush(), 1000);
+    immediate.current = false;
+    // Schedule on content changes only, never on a prompt state change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, artist, lines, songId, songStyle, semitones]);
 
   const handleLoad = useCallback((song: StoredSong) => {
     setSongId(song.id);
     setTitle(song.title);
     setArtist(song.artist);
     setLines(song.lines);
-    setSemitones(0);
+    setSemitones(song.semitones ?? 0);
   }, []);
 
   const handleNew = useCallback(() => {
@@ -922,7 +964,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   const showStunningTip = lookOffer || bgTip !== "idle";
   // One strip at a time. The offer goes first: its result is the better
   // reason to make an account, and the reminder is back as soon as it is settled.
-  const showGuestSaveReminder = guestReminderDue && !showStunningTip;
+  const showGuestSaveReminder = saveState === "saved" && guestReminderDue && !showStunningTip;
 
   function closeLookOffer() {
     setClosedLookOffers((prev) => {
@@ -1120,9 +1162,9 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
 
       {/* Toolbar */}
       <header className="flex items-center gap-2 sm:gap-3 px-3 sm:px-6 h-14 border-b border-rule bg-paper z-10 shrink-0">
-        <Link href="/" className="hidden sm:block shrink-0"><Wordmark className="text-lg" /></Link>
+        <Link href="/" onNavigate={(event) => { event.preventDefault(); leaveEditor.current("/"); }} className="hidden sm:block shrink-0"><Wordmark className="text-lg" /></Link>
         <>
-          <Link href="/songs" className="text-sm text-stone-600 hover:text-ink transition-colors flex items-center gap-1.5 shrink-0">
+          <Link href="/songs" onNavigate={(event) => { event.preventDefault(); leaveEditor.current("/songs"); }} className="text-sm text-stone-600 hover:text-ink transition-colors flex items-center gap-1.5 shrink-0">
             ← Songs {isLoggedIn && <span className="hidden sm:inline"><Kbd variant="light">S</Kbd></span>}
           </Link>
         </>
@@ -1327,16 +1369,12 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
             )}
           </div>
 
-          {/* Save */}
-          <button
-            onClick={handleSave}
-            className={`text-sm px-4 py-1.5 rounded-lg font-semibold transition-colors ${
-              saveFlash
-                ? "bg-green-500 text-white"
-                : "bg-ink text-paper hover:bg-stone-700"
-            }`}
-          >
-            {saveFlash ? "Saved!" : "Save"}
+          <button onClick={handleSave} aria-live="polite"
+            className={`text-sm px-3 py-1.5 rounded-lg font-semibold ${
+              saveState === "saved" ? "bg-green-700 text-white" :
+              dirtyLabel ? "bg-red-700 text-white" : "bg-ink text-paper"
+            }`}>
+            {dirtyLabel || (saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Save")}
           </button>
         </div>
       </header>
@@ -1428,7 +1466,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
                     ? " A picture from your lyrics. The fonts and colours didn't come through — try again in a minute."
                     : isLoggedIn
                     ? " Fonts, colours and a picture, all made from your lyrics."
-                    : " Made from your lyrics, and saved on this device. A free account keeps it everywhere."}
+                    : " Made from your lyrics. A free account keeps it everywhere."}
                 </span>
               </span>
             ) : bgTip === "error" ? (
@@ -1816,7 +1854,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       )}
 
       {/* "Keep your song" modal — one-time guest signup moment */}
-      {showKeepModal && !showGuestLimitModal && (
+      {showKeepModal && saveState === "saved" && !showGuestLimitModal && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
           onClick={() => { setShowKeepModal(false); trackKeepModal("dismissed"); }}
@@ -1845,18 +1883,6 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
           </div>
         </div>
       )}
-
-      {/* Auto-save toast — centered bottom */}
-      <div className={`fixed bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-zinc-900 text-white text-base font-semibold shadow-2xl transition-all duration-300 pointer-events-none z-50 ${
-        autoSaved ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-      }`}>
-        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-green-500">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-white">
-            <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
-          </svg>
-        </span>
-        Saved
-      </div>
 
     </div>
   );

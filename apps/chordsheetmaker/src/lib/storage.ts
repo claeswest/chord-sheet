@@ -82,10 +82,9 @@ export function saveSongWithPicture(song: StoredSong): boolean {
     saveSong(song);
     return true;
   } catch {
-    // Quota. The words and chords matter more than the picture.
-    try {
-      saveSong({ ...song, style: song.style ? { ...song.style, backgroundImage: undefined } : song.style });
-    } catch { /* nothing more to give up */ }
+    // Only a successful fallback counts as a partial save.
+    if (!song.style?.backgroundImage) throw new Error("Device storage unavailable");
+    saveSong({ ...song, style: { ...song.style, backgroundImage: undefined } });
     return false;
   }
 }

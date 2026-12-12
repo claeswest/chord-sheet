@@ -99,7 +99,31 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   const speedKey = songId ? `scrollSpeed:${songId}` : null;
   const savedSpeed = speedKey && typeof window !== "undefined" ? Number(localStorage.getItem(speedKey) ?? 3) : 3;
 
-  const [playing, setPlaying] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "counting" | "playing" | "ended">("idle");
+  const playing = phase === "playing";
+  const active = playing || phase === "counting";
+  const [count, setCount] = useState(3);
+  const durationInput = useRef<HTMLInputElement>(null);
+  const [duration, setDuration] = useState("");
+  const match = /^(\d{1,3}):([0-5]\d)$/.exec(duration);
+  const durationMs = match ? (Number(match[1]) * 60 + Number(match[2])) * 1000 : 0;
+  const togglePlay = useCallback(() => {
+    if (active) { setPhase("idle"); return; }
+    const el = scrollRef.current;
+    if (!el) return;
+    if (el.scrollHeight <= el.clientHeight) { setPhase("ended"); return; }
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 1) el.scrollTop = 0;
+    setCount(3);
+    setPhase(el.scrollTop < 1 ? "counting" : "playing");
+  }, [active]);
+  useEffect(() => {
+    if (phase !== "counting") return;
+    const timer = setTimeout(() => {
+      if (count === 1) setPhase("playing");
+      else setCount(count - 1);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [phase, count]);
   const [speed, setSpeed] = useState(isNaN(savedSpeed) ? 3 : savedSpeed);
   const [sizeAdjust, setSizeAdjust] = useState(() =>
     typeof window !== "undefined" && window.innerWidth < 640 ? -3 : 0
@@ -271,17 +295,30 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.title.fontFamily, s.lyrics.fontFamily, s.chords.fontFamily]);
 
-  // Wake lock — keep screen on while playing
+  // A hidden document loses its screen lock. Ignore late responses after pause.
   useEffect(() => {
-    if (playing) {
-      navigator.wakeLock?.request("screen").then((lock) => {
-        wakeLockRef.current = lock;
-      }).catch(() => {});
-    } else {
-      wakeLockRef.current?.release().catch(() => {});
+    if (!active || !navigator.wakeLock) return;
+    let disposed = false;
+    let requesting = false;
+    const acquire = async () => {
+      if (document.hidden || requesting || (wakeLockRef.current && !wakeLockRef.current.released)) return;
+      requesting = true;
+      try {
+        const lock = await navigator.wakeLock.request("screen");
+        if (disposed || document.hidden) await lock.release();
+        else wakeLockRef.current = lock;
+      } catch { /* Screen lock is optional. */ }
+      finally { requesting = false; }
+    };
+    void acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", acquire);
+      void wakeLockRef.current?.release().catch(() => {});
       wakeLockRef.current = null;
-    }
-  }, [playing]);
+    };
+  }, [active]);
 
   // Keep playingRef in sync so revealControls closure is always fresh
   useEffect(() => { playingRef.current = playing; }, [playing]);
@@ -292,6 +329,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   const revealControls = useCallback(() => {
     setShowControls(true);
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    if (document.activeElement === durationInput.current) return;
     const delay = playingRef.current ? 800 : 3000;
     hideTimerRef.current = setTimeout(() => setShowControls(false), delay);
   }, []);
@@ -314,9 +352,16 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
     lastTimeRef.current = null;
 
     const step = (timestamp: number) => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const distance = el.scrollHeight - el.clientHeight;
+      if (el.scrollTop >= distance - 0.5) {
+        setPhase("ended");
+        return;
+      }
       if (lastTimeRef.current !== null) {
         const elapsed = Math.min(timestamp - lastTimeRef.current, 100); // cap for tab-switch gaps
-        scrollPosRef.current += SPEED_PX_PER_MS[speed] * elapsed;
+        scrollPosRef.current += (durationMs ? distance / durationMs : SPEED_PX_PER_MS[speed]) * elapsed;
         const whole = Math.floor(scrollPosRef.current);
         if (whole >= 1) {
           scrollRef.current?.scrollBy({ top: whole });
@@ -331,7 +376,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       lastTimeRef.current = null;
     };
-  }, [playing, speed]);
+  }, [playing, speed, durationMs]);
 
   // Keyboard shortcuts: Space = play/pause, +/=/ArrowRight = faster, -/ArrowLeft = slower
   useEffect(() => {
@@ -340,15 +385,16 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (e.code === "Space") {
         e.preventDefault();
-        setPlaying((p) => !p);
+        if (e.repeat) return;
+        togglePlay();
         revealControls();
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        setSpeed((s) => Math.min(MAX_SPEED, s + 1));
+        setDuration(""); setSpeed((s) => Math.min(MAX_SPEED, s + 1));
         revealControls();
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        setSpeed((s) => Math.max(1, s - 1));
+        setDuration(""); setSpeed((s) => Math.max(1, s - 1));
         revealControls();
       } else if (e.key === "+" || e.key === "=") {
         e.preventDefault();
@@ -373,7 +419,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [revealControls, queue, onQueueGo]);
+  }, [revealControls, queue, onQueueGo, togglePlay]);
 
   // Reset and re-check whenever background image changes.
   // Base64 data URLs load synchronously — onLoad fires before React attaches
@@ -386,11 +432,6 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
       setImgLoaded(true);
     }
   }, [s.backgroundImage]);
-
-  const togglePlay = useCallback(() => {
-    setPlaying((p) => !p);
-    revealControls();
-  }, [revealControls]);
 
   // Funnel: fire once the first time hands-free auto-scroll actually starts.
   const stageTracked = useRef(false);
@@ -443,7 +484,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
 
   const scrollToTop = useCallback(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-    setPlaying(false);
+    setPhase("idle");
   }, []);
 
   // Track whether user has scrolled down enough to show the button
@@ -677,7 +718,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
               {queue.next ? (
                 <button
                   onClick={() => onQueueGo(queue.next!.url)}
-                  className="group max-w-full rounded-xl bg-black/60 hover:bg-black/75 backdrop-blur-sm text-white px-6 py-4 text-left transition-colors"
+                  className="group w-full max-w-md rounded-xl ring-2 ring-white/80 bg-black/85 hover:bg-black backdrop-blur-sm text-white px-6 py-4 text-left transition-colors"
                 >
                   <span className="block text-[11px] uppercase tracking-[0.16em] text-white/60">
                     Next in {queue.label} · {queue.index + 2} of {queue.total}
@@ -918,10 +959,10 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
             <button
               onClick={(e) => { togglePlay(); (e.currentTarget as HTMLButtonElement).blur(); }}
               className="w-11 h-11 flex items-center justify-center bg-paper hover:bg-white text-ink rounded-full shadow-lg transition-colors"
-              title={playing ? "Pause (Space)" : "Play (Space)"}
-              aria-label={playing ? "Pause" : "Play"}
+              title={active ? "Pause (Space)" : "Play (Space)"}
+              aria-label={active ? "Pause" : "Play"}
             >
-              {playing ? (
+              {active ? (
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                   <rect x="5" y="4" width="3" height="12" rx="1" />
                   <rect x="12" y="4" width="3" height="12" rx="1" />
@@ -939,6 +980,16 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
               Each is a name and its control. The names are left out on a
               phone, where the row would otherwise wrap again. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 xl:pl-4 xl:border-l border-white/20">
+            <label className="flex items-center gap-2 text-xs text-white">
+              Duration
+              <input ref={durationInput} aria-label="Song duration in minutes and seconds" placeholder="m:ss"
+                onFocus={() => { if (hideTimerRef.current) clearTimeout(hideTimerRef.current); setShowControls(true); }}
+                onBlur={revealControls}
+                value={duration} maxLength={6} onChange={(e) => setDuration(e.target.value)}
+                aria-invalid={!!duration && !durationMs}
+                className="w-16 rounded border border-white/40 bg-black/40 p-1 text-center tabular-nums aria-invalid:border-red-400" />
+              {duration && !durationMs && <span role="status">Use 3:45</span>}
+            </label>
             {/* Speed */}
             <label className="flex items-center gap-2">
               <span className={CONTROL_NAME}>Speed</span>
@@ -947,12 +998,12 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
                 min={1}
                 max={MAX_SPEED}
                 value={speed}
-                onChange={(e) => { setSpeed(Number(e.target.value)); revealControls(); }}
+                onChange={(e) => { setDuration(""); setSpeed(Number(e.target.value)); revealControls(); }}
                 className="w-24 sm:w-28 accent-white"
                 title="Slower and faster: ← →"
                 aria-label="Scroll speed"
               />
-              <span className="text-white/80 text-xs tabular-nums w-4">{speed}</span>
+              <span className="text-white/80 text-xs tabular-nums w-7">{durationMs ? "Auto" : speed}</span>
             </label>
 
             {/* Text size */}
@@ -1023,7 +1074,12 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
       </div>
 
       {/* Performance mode hint — tap to play */}
-      {perfMode && !playing && (
+      {phase === "counting" && (
+        <div role="status" className="absolute inset-0 z-30 grid place-items-center pointer-events-none">
+          <span className="rounded-full bg-black/80 text-white text-6xl font-bold grid place-items-center size-28">{count}</span>
+        </div>
+      )}
+      {perfMode && phase === "idle" && (
         <div className="fixed inset-0 z-25 flex items-center justify-center pointer-events-none">
           <div className="bg-black/40 backdrop-blur-sm text-white/60 text-sm px-4 py-2 rounded-full border border-white/10 animate-pulse">
             Tap anywhere to play
