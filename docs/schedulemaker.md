@@ -1315,8 +1315,19 @@ included and a webhook endpoint, and put the three settings in Vercel; the
 deployment after that sells Plus. Seen on the live site, signed out: the Plus
 page prints the price it read from Stripe, the webhook address refuses a call
 without Stripe's signature, and checkout and portal refuse a visitor who is not
-signed in. **Not yet seen by anyone:** a purchase in live mode — checkout, the
-webhook delivering, the portal, the tax on the receipt.
+signed in.
+
+**A purchase in live mode, the same day**, by the owner with his own card:
+Stripe's checkout showed the product, the yearly price and 25 % VAT included;
+paying led back to the Plus page with Plus on and the renewal date; "Hantera
+abonnemang" opened the portal, and after cancelling there the page said the
+subscription was ended and until which day Plus lasts. The way back from the
+portal carries no session, so that last change can only have come by the
+webhook: Stripe's deliveries reach the live address. The owner then ended the
+subscription at once in Stripe's dashboard, with a refund, and the Plus page
+went back to offering Plus for sale — the end of a subscription takes Plus
+away. **Still not seen:** a card that fails at renewal, a subscription running
+out by itself at the end of its period, and deleting an account that has one.
 
 What follows was written when it was built and tried against Stripe's sandbox
 from a laptop, before it was switched on. The Plus page sells Plus where three

@@ -115,7 +115,7 @@ export default async function PlusPage({
       {tack && onPlus && (
         <p className="plus-thanks" role="status">
           <strong>Tack! Nu har du Plus.</strong> De extra stilarna finns bland de andra i steg tre,
-          och länken skapar du under Dela.
+          och schemats egen webbsida skapar du under Dela.
         </p>
       )}
       {tack && account && !onPlus && (
