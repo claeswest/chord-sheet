@@ -1415,6 +1415,11 @@ own signature; anything in live mode with a real card.
 6. Read the wording on `/plus` and `/integritet` once as the seller: it
    promises a refund within 14 days and names the contact address.
 
+The box a locked style opens in step three said until 12 Dec 2026 that Plus
+could not be bought yet. That sentence would have been wrong the day selling
+was switched on, and the editor is a client component that does not know which
+it is, so the box now only points to the Plus page, which does.
+
 To try it again on a laptop: `apps/schedulemaker/.env.local` (not in git)
 holds the sandbox key, the test price and a local webhook secret. With that
 file in place `npm run dev:schedules` sells Plus against the sandbox; without
@@ -1473,6 +1478,14 @@ The second Plus feature, and the one the owner judged worth most to someone
 who makes schedules for others. The copy-in-a-link above is frozen when it is
 sent: move a lesson to another room and every family has the old room. This
 link holds a token instead; whoever opens it sees what was saved last.
+
+**What it is called (12 Dec 2026).** To a visitor it is "en egen webbsida för
+schemat", not "en länk som alltid visar senaste versionen". The owner's
+objection to the old words: they describe the mechanism, and people take a
+shared link to be a file. What they get is a page that is always up to date,
+so that is what the Plus page, the privacy page, the share dialog, the guide
+and the API's refusal now say. The link is still called a link where it is the
+thing being copied or turned off.
 
 - **Where:** the share dialog in step three now has two halves. "Dela en kopia
   med klassen" is the old link, unchanged. Under it, "En länk som alltid är

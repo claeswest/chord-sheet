@@ -82,7 +82,7 @@ export default function LiveLink({
       if (!res.ok) throw new Error(data.error ?? "");
       setToken(data.token);
     } catch (e) {
-      setError((e instanceof Error && e.message) || "Det gick inte att skapa länken. Försök igen.");
+      setError((e instanceof Error && e.message) || "Det gick inte att skapa sidan. Försök igen.");
     } finally {
       setBusy(false);
     }
@@ -113,7 +113,7 @@ export default function LiveLink({
   return (
     <section className="live-link" aria-labelledby="live-link-title">
       <p className="panel-title" id="live-link-title">
-        En länk som alltid är aktuell <span className="plus-tag now">Plus</span>
+        En egen webbsida för schemat <span className="plus-tag now">Plus</span>
       </p>
 
       {loading ? (
@@ -121,8 +121,8 @@ export default function LiveLink({
       ) : !url && !onPlus ? (
         <>
           <p className="share-lead">
-            Ändrar du schemat ser alla som har länken det nya, utan att du skickar något igen. Det
-            ingår i Plus.
+            Schemat får en egen sida som du skickar länken till. Ändrar du schemat ser alla det
+            nya, utan att du skickar något igen. Det ingår i Plus.
           </p>
           <Link href="/plus" className="btn">
             Läs om Plus →
@@ -147,7 +147,7 @@ export default function LiveLink({
             className="share-link"
             readOnly
             value={url}
-            aria-label="Länk som alltid visar senaste versionen"
+            aria-label="Länk till schemats webbsida"
             onFocus={(e) => e.target.select()}
           />
           {copied === "by-hand" && (
@@ -188,11 +188,12 @@ export default function LiveLink({
       ) : (
         <>
           <p className="share-lead">
-            Alla som har länken ser schemat som det är sparat, med rubriken. Ändrar du och sparar
-            ser de det nya – ingen behöver få en ny länk. Du kan stänga av den när du vill.
+            Schemat får en egen sida. Alla som har länken dit ser schemat som det är sparat, med
+            rubriken. Ändrar du och sparar ser de det nya – ingen behöver få en ny länk. Du kan
+            stänga av sidan när du vill.
           </p>
           <button className="primary" onClick={turnOn} disabled={busy}>
-            {busy ? "Skapar…" : "Skapa länken"}
+            {busy ? "Skapar…" : "Skapa sidan"}
           </button>
         </>
       )}

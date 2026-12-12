@@ -32,7 +32,7 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Plus – Fixa schemat",
   description:
-    "Plus är för dig som gör scheman åt andra: fler stilar och en länk som alltid visar senaste versionen.",
+    "Plus är för dig som gör scheman åt andra: fler stilar och en egen webbsida för schemat, som alltid är uppdaterad.",
 };
 
 // What it shows depends on who is signed in.
@@ -191,9 +191,9 @@ export default async function PlusPage({
           </li>
           <li>
             <span className="plus-tag now">Finns nu</span>
-            <strong>En länk som alltid visar senaste versionen.</strong> Byter en lektion sal
-            ändrar du det en gång, och alla som har länken ser det nya schemat. Ingen behöver få
-            en ny länk. Du skapar den under Dela i steg tre.
+            <strong>Schemat får en egen webbsida.</strong> Skicka länken till klassen eller
+            laget. Ändrar du schemat ser alla det nya nästa gång de öppnar sidan. Du behöver inte
+            skicka något nytt. Du skapar sidan under Dela i steg tre.
           </li>
           <li>
             <span className="plus-tag">Kommer</span>

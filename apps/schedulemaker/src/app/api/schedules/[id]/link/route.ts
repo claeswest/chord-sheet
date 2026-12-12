@@ -31,7 +31,7 @@ export async function POST(_req: NextRequest, { params }: Ctx) {
   const account = await currentAccount();
   if (!account) return unauthorized();
   if (!PLANS[account.plan].features.liveLink) {
-    return NextResponse.json({ error: "Länken som alltid visar senaste versionen ingår i Plus." }, { status: 403 });
+    return NextResponse.json({ error: "En egen webbsida för schemat ingår i Plus." }, { status: 403 });
   }
   const { id } = await params;
   const token = await createLink(account.id, id);

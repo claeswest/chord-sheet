@@ -130,10 +130,10 @@ export default function PrivacyPage() {
           också. Skicka den bara dit den ska.
         </p>
         <p>
-          Har du Plus kan du i stället skapa en länk som alltid visar senaste versionen. Den
-          fungerar annorlunda: schemat ligger sparat hos oss, och alla som har länken ser det som
-          det är sparat, med rubriken, utan att logga in. Länken gäller tills du stänger av den
-          eller tar bort schemat eller kontot.
+          Har du Plus kan du i stället ge schemat en egen webbsida. Den fungerar annorlunda:
+          schemat ligger sparat hos oss, och alla som har länken till sidan ser det som det är
+          sparat, med rubriken, utan att logga in. Sidan finns tills du stänger av den eller tar
+          bort schemat eller kontot.
         </p>
       </section>
 

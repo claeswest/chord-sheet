@@ -675,8 +675,8 @@ const PAGES: Guide[] = [
         body: (
           <p>
             Länken är en kopia av schemat som det såg ut när du skickade den. Byter en lektion sal får
-            du skicka en ny. I <Link href="/plus">Plus</Link> ingår en länk som alltid visar den senast
-            sparade versionen, så att ingen behöver få en ny.
+            du skicka en ny. I <Link href="/plus">Plus</Link> får schemat en egen webbsida som alltid
+            visar det du senast sparade, så att ingen behöver få en ny länk.
           </p>
         ),
       },
