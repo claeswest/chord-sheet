@@ -1160,8 +1160,10 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       {/* Keyboard shortcuts cheatsheet */}
       {showShortcuts && <ShortcutsDialog mode="edit" onClose={() => setShowShortcuts(false)} />}
 
-      {/* Small-screen tip — friendly, and never stacked on top of other banners */}
-      {showSmallScreenBanner && !showDemoBanner && !showGuestSaveReminder && (
+      {/* Small-screen tip — friendly, and never stacked on top of other banners.
+          That includes the "Style it" offer, which this rule used to forget,
+          so a phone could show the two at once. */}
+      {showSmallScreenBanner && !showDemoBanner && !showGuestSaveReminder && !showStunningTip && (
         <div className="md:hidden flex items-center gap-3 px-4 py-2.5 bg-zinc-50 border-b border-zinc-200 text-zinc-600 text-sm">
           <span className="shrink-0">💡</span>
           <span className="flex-1">Tip: editing is easiest on a bigger screen — playing works great right here.</span>

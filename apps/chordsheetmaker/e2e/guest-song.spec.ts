@@ -259,3 +259,27 @@ test("deleting a song asks first, and then it is gone for good", async ({ page }
   await page.reload();
   await expect(page.getByRole("heading", { name: "Your library is empty" })).toBeVisible();
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the bigger-screen tip gives way to the offer to style the song", async ({ page }) => {
+    await page.goto("/editor/new");
+    await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+    const tip = page.getByText("editing is easiest on a bigger screen");
+    const offer = page.getByRole("status").filter({ hasText: "Give this song a look" });
+
+    // An empty song: the tip has the space to itself.
+    await expect(tip).toBeVisible();
+    await expect(offer).toHaveCount(0);
+
+    // Four lines of words bring the offer, and there is room for one strip, not two.
+    await page.getByRole("textbox", { name: "Type lyrics here…" }).fill("One for the money");
+    for (const line of ["Two for the show", "Three to get ready", "Four to go"]) {
+      await page.keyboard.press("Enter");
+      await page.keyboard.type(line);
+    }
+    await expect(offer).toBeVisible();
+    await expect(tip).toHaveCount(0);
+  });
+});
