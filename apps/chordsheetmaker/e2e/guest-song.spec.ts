@@ -156,6 +156,43 @@ test("a style preset changes the song's look and is marked as the one in use", a
   await expect(preset("Pop")).toHaveAttribute("aria-pressed", "false");
 });
 
+test("closing the page right after an edit saves the song and does not warn", async ({ page }) => {
+  await page.goto("/editor/new");
+  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+  await page.getByRole("textbox", { name: "Song title" }).fill(TITLE);
+  await page.getByRole("textbox", { name: "Type lyrics here…" }).fill(LYRIC);
+
+  // What the browser asks the page as it closes, inside the second before the
+  // song would have saved itself. A visitor's song goes into the browser's own
+  // storage, which is done at once, so there is nothing to warn about.
+  const warned = await page.evaluate(() => {
+    const closing = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(closing);
+    return closing.defaultPrevented;
+  });
+  expect(warned).toBe(false);
+
+  await page.goto("/songs");
+  await expect(page.getByRole("link", { name: TITLE, exact: true })).toBeVisible();
+});
+
+test("play mode remembers how long a song should take", async ({ page }) => {
+  await writeAndSaveSong(page);
+  await page.goto("/songs");
+  await page.getByRole("link", { name: TITLE, exact: true }).click();
+  await expect(page).toHaveURL(/\/view\?song=/);
+
+  const duration = page.getByRole("textbox", { name: "Song duration in minutes and seconds" });
+  await duration.fill("3:45");
+  await page.reload();
+  await expect(duration).toHaveValue("3:45");
+
+  // Half a time is not kept in place of a whole one.
+  await duration.fill("3:4");
+  await page.reload();
+  await expect(duration).toHaveValue("3:45");
+});
+
 test("saving as a visitor offers a free account to keep the song", async ({ page }) => {
   await writeAndSaveSong(page);
   await expect(page.getByRole("link", { name: /Keep my songs/ })).toHaveAttribute("href", /^\/login\?/);

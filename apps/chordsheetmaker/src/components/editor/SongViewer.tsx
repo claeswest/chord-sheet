@@ -82,6 +82,8 @@ const SPEED_PX_PER_MS: Record<number, number> = {
 const MAX_SPEED = 20;
 
 // The three controls beside Play — speed, text size, key — share these.
+/** A song's length as "m:ss": minutes, a colon, two digits of seconds. */
+const DURATION = /^(\d{1,3}):([0-5]\d)$/;
 const CONTROL_NAME = "hidden sm:inline text-[11px] font-medium uppercase tracking-[0.12em] text-white/50 select-none";
 const STEPPER = "flex items-center rounded-lg border border-white/20 overflow-hidden";
 const STEP = "w-8 h-7 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors text-sm";
@@ -103,10 +105,29 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   const playing = phase === "playing";
   const active = playing || phase === "counting";
   const [count, setCount] = useState(3);
+  // How long the song should take. Remembered per song, as the speed it stands
+  // in for is: it used to be forgotten on every reload.
+  const durationKey = songId ? `scrollDuration:${songId}` : null;
   const durationInput = useRef<HTMLInputElement>(null);
   const [duration, setDuration] = useState("");
-  const match = /^(\d{1,3}):([0-5]\d)$/.exec(duration);
+  const [durationFocused, setDurationFocused] = useState(false);
+  const match = DURATION.exec(duration);
   const durationMs = match ? (Number(match[1]) * 60 + Number(match[2])) * 1000 : 0;
+  // Read after mount rather than while rendering: the server has no storage,
+  // and what it renders must match the first render here.
+  useEffect(() => {
+    if (!durationKey) return;
+    try { setDuration(localStorage.getItem(durationKey) ?? ""); } catch { /* remembering is optional */ }
+  }, [durationKey]);
+  const changeDuration = useCallback((value: string) => {
+    setDuration(value);
+    if (!durationKey) return;
+    try {
+      // Only a whole time is kept. A half-typed one is not worth remembering.
+      if (!value) localStorage.removeItem(durationKey);
+      else if (DURATION.test(value)) localStorage.setItem(durationKey, value);
+    } catch { /* remembering is optional */ }
+  }, [durationKey]);
   const togglePlay = useCallback(() => {
     if (active) { setPhase("idle"); return; }
     const el = scrollRef.current;
@@ -390,11 +411,11 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
         revealControls();
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        setDuration(""); setSpeed((s) => Math.min(MAX_SPEED, s + 1));
+        changeDuration(""); setSpeed((s) => Math.min(MAX_SPEED, s + 1));
         revealControls();
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
-        setDuration(""); setSpeed((s) => Math.max(1, s - 1));
+        changeDuration(""); setSpeed((s) => Math.max(1, s - 1));
         revealControls();
       } else if (e.key === "+" || e.key === "=") {
         e.preventDefault();
@@ -419,7 +440,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [revealControls, queue, onQueueGo, togglePlay]);
+  }, [revealControls, queue, onQueueGo, togglePlay, changeDuration]);
 
   // Reset and re-check whenever background image changes.
   // Base64 data URLs load synchronously — onLoad fires before React attaches
@@ -980,15 +1001,18 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
               Each is a name and its control. The names are left out on a
               phone, where the row would otherwise wrap again. */}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 xl:pl-4 xl:border-l border-white/20">
-            <label className="flex items-center gap-2 text-xs text-white">
-              Duration
+            {/* Duration — the song's length, so the scroll ends when the song does */}
+            <label className="flex items-center gap-2">
+              <span className={CONTROL_NAME}>Duration</span>
               <input ref={durationInput} aria-label="Song duration in minutes and seconds" placeholder="m:ss"
-                onFocus={() => { if (hideTimerRef.current) clearTimeout(hideTimerRef.current); setShowControls(true); }}
-                onBlur={revealControls}
-                value={duration} maxLength={6} onChange={(e) => setDuration(e.target.value)}
+                title="How long the song is, like 3:45. The scroll then ends when the song does."
+                onFocus={() => { if (hideTimerRef.current) clearTimeout(hideTimerRef.current); setShowControls(true); setDurationFocused(true); }}
+                onBlur={() => { setDurationFocused(false); revealControls(); }}
+                value={duration} maxLength={6} onChange={(e) => changeDuration(e.target.value)}
                 aria-invalid={!!duration && !durationMs}
-                className="w-16 rounded border border-white/40 bg-black/40 p-1 text-center tabular-nums aria-invalid:border-red-400" />
-              {duration && !durationMs && <span role="status">Use 3:45</span>}
+                className="w-14 h-7 rounded-lg border border-white/20 bg-white/5 px-1 text-xs text-white text-center tabular-nums outline-none placeholder:text-white/40 focus:border-white/60 aria-invalid:border-red-400" />
+              {/* Not while it is being typed: "3:4" is on its way to "3:45". */}
+              {duration && !durationMs && !durationFocused && <span role="status" className="text-xs text-red-300">Use 3:45</span>}
             </label>
             {/* Speed */}
             <label className="flex items-center gap-2">
@@ -998,7 +1022,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
                 min={1}
                 max={MAX_SPEED}
                 value={speed}
-                onChange={(e) => { setDuration(""); setSpeed(Number(e.target.value)); revealControls(); }}
+                onChange={(e) => { changeDuration(""); setSpeed(Number(e.target.value)); revealControls(); }}
                 className="w-24 sm:w-28 accent-white"
                 title="Slower and faster: ← →"
                 aria-label="Scroll speed"

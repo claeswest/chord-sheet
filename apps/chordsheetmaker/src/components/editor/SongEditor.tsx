@@ -44,7 +44,7 @@ import { generateBackground } from "@/lib/generateBackground";
 import { generateTextStyle } from "@/lib/generateTextStyle";
 import {
   trackEditorOpened, trackStartChoice, trackFirstChord, trackSongSaved,
-  trackDemoStarted, trackFirstEdit, trackSignupNudge, trackKeepModal, trackStunningTip, trackStyleIt, activityBeacon,
+  trackDemoStarted, trackFirstEdit, trackSignupNudge, trackKeepModal, trackStunningTip, trackStyleIt, trackPaywallSeen, activityBeacon,
 } from "@/lib/analytics";
 
 const genId = () => Math.random().toString(36).slice(2, 10);
@@ -205,8 +205,9 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // editing a song with content, so the path to a free account is always there.
   const [guestEdited, setGuestEdited] = useState(false);
   const guestNudgeFired = useRef(false);
-  // Guests are capped at the free song limit — block saving a new song past it.
-  const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
+  // A new song past the plan's limit is not saved, and this dialog says so and
+  // what to do about it: an account for a guest, the plans for someone signed in.
+  const [showLimitModal, setShowLimitModal] = useState(false);
   // One-time "keep your song" modal for guests — fired at a moment of pride
   // (leaving play mode) or at an idle pause, never twice per device.
   const [showKeepModal, setShowKeepModal] = useState(false);
@@ -226,7 +227,15 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // The style to go back to. Kept across "Try another", so Undo always
   // returns to how the song looked before any of it.
   const styleBeforeLook = useRef<SongStyle | null>(null);
-  const guestLimitNotified = useRef(false);
+  const limitNotified = useRef(false);
+  // Counted once, under the same name as the library's upgrade prompt, which
+  // is where someone signed in met the limit before.
+  const paywallTracked = useRef(false);
+  useEffect(() => {
+    if (!showLimitModal || !isLoggedIn || paywallTracked.current) return;
+    paywallTracked.current = true;
+    trackPaywallSeen("song_limit");
+  }, [showLimitModal, isLoggedIn]);
   const [title, setTitle] = useState(isDemo ? DEMO_SONG.title : (initialSong?.title ?? ""));
   const [artist, setArtist] = useState(isDemo ? DEMO_SONG.artist : (initialSong?.artist ?? ""));
   const [activeChord, setActiveChord] = useState<string | null>(null);
@@ -732,6 +741,9 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       // The picture is saved too when the browser has room for it (see
       // saveSongWithPicture); a bundled one is only a short path either way.
       complete = saveSongWithPicture({ id: songId, title, artist, lines, updatedAt: new Date().toISOString(), style: songStyle, semitones });
+      // Written, and said so at once. flush() also records it, but only after
+      // an await, which is too late for the page that is closing right now.
+      if (complete && version === revision.current) dirty.current = false;
       if (saveMounted.current && version === revision.current) setGuestEdited(true); // ensure the "saved on this device" reminder shows
       // Guest songs never hit /api/songs, so log create/edit from here
       // (server records them anonymously; edits throttled per song).
@@ -790,9 +802,11 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       dirty.current = result !== "saved";
       if (!saveMounted.current) return;
       setSaveState(result);
-      if (result === "limit" && !isLoggedIn && (manual || !guestLimitNotified.current)) {
-        guestLimitNotified.current = true;
-        setShowGuestLimitModal(true);
+      // Signed in or not. Someone signed in used to be sent to the library,
+      // where the way to upgrade is; a red button alone left them nowhere.
+      if (result === "limit" && (manual || !limitNotified.current)) {
+        limitNotified.current = true;
+        setShowLimitModal(true);
       }
       if (manual && result === "saved") maybeShowKeepModal();
     };
@@ -820,6 +834,9 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
     const warn = (event: BeforeUnloadEvent) => {
       if (!dirty.current) return;
       drain();
+      // A guest's song is in the browser's storage by now, so there is nothing
+      // left to warn about. Someone signed in still has a request on its way.
+      if (!dirty.current) return;
       event.preventDefault();
       event.returnValue = true;
     };
@@ -1829,24 +1846,29 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
         />
       )}
 
-      {/* Guest free-limit wall — can't save a new song past the free limit */}
-      {showGuestLimitModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setShowGuestLimitModal(false)}>
+      {/* The song limit — a new song past it can't be saved */}
+      {showLimitModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4" onClick={() => setShowLimitModal(false)}>
           <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm text-center" onClick={(e) => e.stopPropagation()}>
             <div className="w-12 h-12 rounded-xl bg-paper-deep flex items-center justify-center mx-auto mb-4">
               <svg className="w-6 h-6 text-ink" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm3 8H9V6a3 3 0 0 1 6 0v3Z"/></svg>
             </div>
-            <h2 className="text-lg font-bold text-zinc-900 mb-1.5">You&apos;ve reached the free limit</h2>
+            <h2 className="text-lg font-bold text-zinc-900 mb-1.5">
+              {isLoggedIn ? "Your library is full" : <>You&apos;ve reached the free limit</>}
+            </h2>
             <p className="text-sm text-zinc-500 leading-relaxed mb-5">
-              {`Free includes ${getSongLimit("free")} songs. `}Create a free account to keep the ones you&apos;ve made, then go Pro for unlimited songs, PDF export and sharing — a 7-day free trial, no card charged today.
+              {`Free includes ${getSongLimit("free")} songs. `}
+              {isLoggedIn
+                ? <>This one is not saved yet. Pro has unlimited songs, PDF export and sharing.</>
+                : <>Create a free account to keep the ones you&apos;ve made, then go Pro for unlimited songs, PDF export and sharing — a 7-day free trial, no card charged today.</>}
             </p>
             <Link
-              href="/login?next=/songs&from=save"
+              href={isLoggedIn ? "/pricing" : "/login?next=/songs&from=save"}
               className="block w-full bg-ink text-paper hover:bg-stone-700 text-sm font-semibold py-3 rounded-lg transition-colors"
             >
-              Create a free account →
+              {isLoggedIn ? "See the plans →" : "Create a free account →"}
             </Link>
-            <button onClick={() => setShowGuestLimitModal(false)} className="mt-3 text-sm text-zinc-400 hover:text-zinc-600 transition-colors">
+            <button onClick={() => setShowLimitModal(false)} className="mt-3 text-sm text-zinc-400 hover:text-zinc-600 transition-colors">
               Maybe later
             </button>
           </div>
@@ -1854,7 +1876,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       )}
 
       {/* "Keep your song" modal — one-time guest signup moment */}
-      {showKeepModal && saveState === "saved" && !showGuestLimitModal && (
+      {showKeepModal && saveState === "saved" && !showLimitModal && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
           onClick={() => { setShowKeepModal(false); trackKeepModal("dismissed"); }}
