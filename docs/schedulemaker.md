@@ -1498,7 +1498,11 @@ thing being copied or turned off.
 **A PDF from the page (12 Dec 2026).** The owner's picture of what a buyer
 gets: a teacher sends out "Klass 7A höstterminen 2026" and every family can
 download exactly that schedule. The page had "Skriv ut" and "Gör ett eget av
-det här"; it now has **Skapa PDF** between them.
+det här"; it now has a PDF button between them. It is called **Ladda ner PDF**
+there, not "Skapa PDF" as in the editor — the owner's remark the same day:
+whoever opens the page was sent a finished schedule and is fetching it, not
+making one. Seen on the live site after the deployment: the service answered
+with a one-page PDF for a real link, in about a second.
 
 - The button sends `/api/pdf` the token and nothing else (`{ "link": … }`).
   The server prints the schedule stored behind it. That is the point of doing

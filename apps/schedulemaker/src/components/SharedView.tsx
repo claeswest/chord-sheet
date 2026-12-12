@@ -126,11 +126,13 @@ export default function SharedView({
           </button>
           <button className="with-icon" onClick={makePdf} disabled={makingPdf}>
             <PdfIcon />
+            {/* "Ladda ner", not the editor's "Skapa": whoever is here was sent
+                a finished schedule and is fetching it, not making one. */}
             {makingPdf ? (
-              "Skapar…"
+              "Hämtar…"
             ) : (
               <span>
-                <span className="wide">Skapa </span>PDF
+                <span className="wide">Ladda ner </span>PDF
               </span>
             )}
           </button>
