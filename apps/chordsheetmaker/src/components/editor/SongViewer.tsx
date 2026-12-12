@@ -84,6 +84,16 @@ const MAX_SPEED = 20;
 // The three controls beside Play — speed, text size, key — share these.
 /** A song's length as "m:ss": minutes, a colon, two digits of seconds. */
 const DURATION = /^(\d{1,3}):([0-5]\d)$/;
+
+/**
+ * That length in milliseconds, or 0 when it is not one a song can have. 0:00
+ * is written like a time and is not one: it must count as unusable everywhere,
+ * or it is refused on screen and remembered all the same.
+ */
+function durationMsOf(value: string): number {
+  const match = DURATION.exec(value);
+  return match ? (Number(match[1]) * 60 + Number(match[2])) * 1000 : 0;
+}
 const CONTROL_NAME = "hidden sm:inline text-[11px] font-medium uppercase tracking-[0.12em] text-white/50 select-none";
 const STEPPER = "flex items-center rounded-lg border border-white/20 overflow-hidden";
 const STEP = "w-8 h-7 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors text-sm";
@@ -111,21 +121,24 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   const durationInput = useRef<HTMLInputElement>(null);
   const [duration, setDuration] = useState("");
   const [durationFocused, setDurationFocused] = useState(false);
-  const match = DURATION.exec(duration);
-  const durationMs = match ? (Number(match[1]) * 60 + Number(match[2])) * 1000 : 0;
+  const durationMs = durationMsOf(duration);
   // Read after mount rather than while rendering: the server has no storage,
   // and what it renders must match the first render here.
   useEffect(() => {
     if (!durationKey) return;
-    try { setDuration(localStorage.getItem(durationKey) ?? ""); } catch { /* remembering is optional */ }
+    try {
+      const kept = localStorage.getItem(durationKey) ?? "";
+      setDuration(durationMsOf(kept) ? kept : "");
+    } catch { /* remembering is optional */ }
   }, [durationKey]);
   const changeDuration = useCallback((value: string) => {
     setDuration(value);
     if (!durationKey) return;
     try {
-      // Only a whole time is kept. A half-typed one is not worth remembering.
+      // Only a time the scroll can use is kept. A half-typed one, or 0:00,
+      // must not take the place of the good one that was there.
       if (!value) localStorage.removeItem(durationKey);
-      else if (DURATION.test(value)) localStorage.setItem(durationKey, value);
+      else if (durationMsOf(value)) localStorage.setItem(durationKey, value);
     } catch { /* remembering is optional */ }
   }, [durationKey]);
   const togglePlay = useCallback(() => {

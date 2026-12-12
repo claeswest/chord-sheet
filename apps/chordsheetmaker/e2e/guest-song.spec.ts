@@ -191,6 +191,12 @@ test("play mode remembers how long a song should take", async ({ page }) => {
   await duration.fill("3:4");
   await page.reload();
   await expect(duration).toHaveValue("3:45");
+
+  // Nor is 0:00, which is written like a time and is not one.
+  await duration.fill("0:00");
+  await expect(duration).toHaveAttribute("aria-invalid", "true");
+  await page.reload();
+  await expect(duration).toHaveValue("3:45");
 });
 
 test("saving as a visitor offers a free account to keep the song", async ({ page }) => {

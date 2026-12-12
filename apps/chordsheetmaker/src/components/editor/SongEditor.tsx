@@ -1859,14 +1859,20 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
             <p className="text-sm text-zinc-500 leading-relaxed mb-5">
               {`Free includes ${getSongLimit("free")} songs. `}
               {isLoggedIn
-                ? <>This one is not saved yet. Pro has unlimited songs, PDF export and sharing.</>
+                ? <>This one is not saved yet. Pro has unlimited songs, PDF export and sharing. The plans open in a new tab, so the song stays here: come back and press Save.</>
                 : <>Create a free account to keep the ones you&apos;ve made, then go Pro for unlimited songs, PDF export and sharing — a 7-day free trial, no card charged today.</>}
             </p>
+            {/* Signed in, the plans open in a tab of their own. The song has
+                not been saved (that is what this dialog is about), so it lives
+                only in this page: following the link here would throw it away
+                at the very moment its owner is asked to pay to keep it. Back
+                in this tab after upgrading, Save goes through. */}
             <Link
               href={isLoggedIn ? "/pricing" : "/login?next=/songs&from=save"}
+              {...(isLoggedIn ? { target: "_blank", rel: "noopener" } : {})}
               className="block w-full bg-ink text-paper hover:bg-stone-700 text-sm font-semibold py-3 rounded-lg transition-colors"
             >
-              {isLoggedIn ? "See the plans →" : "Create a free account →"}
+              {isLoggedIn ? "See the plans ↗" : "Create a free account →"}
             </Link>
             <button onClick={() => setShowLimitModal(false)} className="mt-3 text-sm text-zinc-400 hover:text-zinc-600 transition-colors">
               Maybe later
