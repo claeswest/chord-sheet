@@ -174,8 +174,68 @@ export function parseChordSheet(text: string): SongLine[] {
   }
 
   return result.length > 0
-    ? result
+    ? tidyLyricSpacing(result)
     : [{ id: genId(), type: "lyric", text: "", chords: [] }];
+}
+
+/**
+ * Takes the stretched gaps out of the words, and keeps each chord over the
+ * word it was over.
+ *
+ * A sheet written for a typewriter face pads the words so that the chords
+ * above have room: "Why   she   had  to   go". An AI asked for a song writes
+ * them that way too. The app places chords by where they fall in the words,
+ * not by column, so the padding does nothing here but leave holes in the line
+ * for somebody to close by hand.
+ *
+ * A gap is left alone when closing it would put two chords on the same spot:
+ * a run of spaces holding the chords of a break, or the room at the end of a
+ * line for the chords that come after the last word.
+ */
+export function tidyLyricSpacing(lines: SongLine[]): SongLine[] {
+  return lines.map((line) => {
+    if (line.type !== "lyric" || !line.text.trim() || !/^ | {2}| $/.test(line.text)) return line;
+    const text = line.text;
+    const at = line.chords.map((c) => Math.max(0, Math.round(c.position)));
+
+    let tidy = "";
+    // For every place in the old words, and one past the end: where it is now.
+    const moved: number[] = [];
+    let i = 0;
+    while (i < text.length) {
+      if (text[i] !== " ") {
+        moved[i] = tidy.length;
+        tidy += text[i++];
+        continue;
+      }
+      let end = i;
+      while (end < text.length && text[end] === " ") end++;
+      const leading = i === 0;
+      const trailing = end === text.length;
+      // The chords that would all land on one spot if the gap were closed.
+      const sharing = trailing
+        ? at.filter((p) => p > i).length
+        : at.filter((p) => (leading ? p >= i : p > i) && p <= end).length;
+      const keep = trailing
+        ? (sharing > 0 ? end - i : 0)
+        : sharing > 1 ? end - i : leading ? 0 : 1;
+      for (let k = i; k < end; k++) moved[k] = tidy.length + Math.min(k - i, keep);
+      tidy += " ".repeat(keep);
+      i = end;
+    }
+    moved[text.length] = tidy.length;
+    if (tidy === text) return line;
+
+    return {
+      ...line,
+      text: tidy,
+      // A chord past the end of the words stays as far past it as it was.
+      chords: line.chords.map((c, n) => ({
+        ...c,
+        position: at[n] <= text.length ? moved[at[n]] : tidy.length + (at[n] - text.length),
+      })),
+    };
+  });
 }
 
 // ── #3 Leftover ChordPro-style tokens ────────────────────────────────────────
