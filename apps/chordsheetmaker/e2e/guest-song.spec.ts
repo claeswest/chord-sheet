@@ -44,7 +44,7 @@ test("a title typed on the start screen is searched for at once", async ({ page 
   // The AI is paid per request, so this test answers for it. A request that
   // got past these two would reach the guard and fail the test.
   const asked: string[] = [];
-  const found = { title: "Paper Lanterns", artist: "The Tests", text: "Verse 1\n[Am]Paper lanterns [G]on the water" };
+  const found = { title: "Paper Lanterns", artist: "The Tests", text: "Verse 1\n[Am]Paper   lanterns   [G]on  the   water" };
   await page.route("**/api/ai/search", (route) => {
     asked.push(route.request().postDataJSON().query);
     return route.fulfill({ json: found });
@@ -67,6 +67,8 @@ test("a title typed on the start screen is searched for at once", async ({ page 
 
   await page.getByRole("button", { name: /Import$/ }).click();
   await expect(page.getByRole("textbox", { name: "Song title" })).toHaveValue("Paper Lanterns");
+  // The AI stretched the words to make room for the chords, as it does. They arrive closed up.
+  await expect(page.locator("[data-lyric-input]").first()).toHaveValue("Paper lanterns on the water");
   expect(asked).toEqual(["paper lanterns", "paper lanterns"]);
 });
 
@@ -197,6 +199,18 @@ test("play mode remembers how long a song should take", async ({ page }) => {
   await expect(duration).toHaveAttribute("aria-invalid", "true");
   await page.reload();
   await expect(duration).toHaveValue("3:45");
+});
+
+test("play mode remembers the capo a song is played with", async ({ page }) => {
+  await writeAndSaveSong(page);
+  await page.goto("/songs");
+  await page.getByRole("link", { name: TITLE, exact: true }).click();
+  await expect(page).toHaveURL(/\/view\?song=/);
+
+  await page.getByRole("button", { name: "Add a capo" }).click();
+  await page.getByRole("button", { name: "Capo up a fret" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Capo on fret 2. Take it off" })).toBeVisible();
 });
 
 test("saving as a visitor offers a free account to keep the song", async ({ page }) => {

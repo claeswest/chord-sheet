@@ -112,7 +112,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: "Can I add a capo or transpose for my voice?",
-        a: "Yes. Transpose any song up or down with one tap, or use the capo tool to keep easy open-chord shapes while changing the key.",
+        a: "Yes. Transpose any song up or down with one tap. In play mode, set a capo and the chart shows the shapes to play with it on, so you keep easy open chords in any key.",
       },
       {
         q: "Can I import chord sheets I already have?",

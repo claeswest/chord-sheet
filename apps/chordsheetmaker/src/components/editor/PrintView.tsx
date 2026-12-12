@@ -28,10 +28,12 @@ interface Props {
   watermark?: boolean;
   /** A free account's export says where it was made. */
   branded?: boolean;
+  /** The fret a capo is on, when the chords in `lines` are the shapes played under one. */
+  capo?: number;
   songStyle?: SongStyle;
 }
 
-export default function PrintView({ title, artist, lines, watermark = true, branded = false, songStyle }: Props) {
+export default function PrintView({ title, artist, lines, watermark = true, branded = false, capo = 0, songStyle }: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
@@ -104,9 +106,27 @@ export default function PrintView({ title, artist, lines, watermark = true, bran
             fontStyle:  s.artist?.italic ? "italic" : "normal",
             color:      s.artist?.color ?? "#555",
             textAlign:  s.titleAlign ?? "center",
+            // The capo line below takes over the space the artist is followed by.
+            ...(capo > 0 ? { marginBottom: "2pt" } : {}),
           }}
         >
           {artist}
+        </div>
+      )}
+
+      {/* On paper too: these chords are shapes, and wrong without the capo. */}
+      {capo > 0 && (
+        <div
+          style={{
+            fontSize:     `${artistPt}pt`,
+            fontFamily:   s.chords.fontFamily ?? MONO_STACK,
+            fontWeight:   "bold",
+            color:        s.chords.color ?? "#4f46e5",
+            textAlign:    s.titleAlign ?? "center",
+            marginBottom: "18pt",
+          }}
+        >
+          Capo {capo}
         </div>
       )}
 

@@ -80,6 +80,8 @@ const SPEED_PX_PER_MS: Record<number, number> = {
   16: 0.05, 17: 0.06, 18: 0.072, 19: 0.086, 20: 0.103,
 };
 const MAX_SPEED = 20;
+/** The highest fret a capo is offered on. Past the ninth there is little neck left to play. */
+const MAX_CAPO = 9;
 
 // The three controls beside Play — speed, text size, key — share these.
 /** A song's length as "m:ss": minutes, a colon, two digits of seconds. */
@@ -232,9 +234,35 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
   // it does carry into a PDF made from here, which should match the screen.
   const [keyShift, setKeyShift] = useState(0);
 
+  // A capo, for a guitarist: the chords on screen become the shapes to play
+  // with it on, and the song sounds as it did. It belongs to the player and
+  // not to the song. The pianist and the singer reading the same chart have no
+  // use for one, so it is kept in this browser, song by song, and is no part
+  // of what is saved or shared. Until somebody asks for it, it is one quiet
+  // word among the controls and nothing on the sheet.
+  const capoKey = songId ? `capo:${songId}` : null;
+  const [capo, setCapo] = useState(0);
+  useEffect(() => {
+    if (!capoKey) return;
+    try {
+      const kept = Number(localStorage.getItem(capoKey));
+      setCapo(Number.isInteger(kept) && kept > 0 && kept <= MAX_CAPO ? kept : 0);
+    } catch { /* remembering is optional */ }
+  }, [capoKey]);
+  const changeCapo = useCallback((fret: number) => {
+    const next = Math.min(MAX_CAPO, Math.max(0, fret));
+    setCapo(next);
+    if (!capoKey) return;
+    try {
+      if (next) localStorage.setItem(capoKey, String(next));
+      else localStorage.removeItem(capoKey);
+    } catch { /* remembering is optional */ }
+  }, [capoKey]);
+
   // #3 Convert leftover inline [Em7] tokens into real positioned chords
   const writtenLines = useMemo(() => extractInlineChords(lines), [lines]);
-  const cleanLines = useMemo(() => transposeSong(writtenLines, keyShift), [writtenLines, keyShift]);
+  // What is shown: the key for tonight, and under a capo the shapes that make it.
+  const cleanLines = useMemo(() => transposeSong(writtenLines, keyShift - capo), [writtenLines, keyShift, capo]);
   // The key on the Key control: "Fm", and "Gm" once it has been moved up two.
   const playedKey = useMemo(() => keyOf(writtenLines, keyShift), [writtenLines, keyShift]);
 
@@ -611,6 +639,21 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
                 }}
               >
                 {artist}
+              </p>
+            )}
+            {/* Said on the sheet, in the chords' own ink: the chords under it
+                are shapes, and are wrong without the capo on. */}
+            {capo > 0 && !hideChords && (
+              <p
+                className="mt-2"
+                style={{
+                  fontSize: (s.artist?.fontSize ?? 13) + sizeAdjust,
+                  fontFamily: s.chords.fontFamily ?? MONO_STACK,
+                  fontWeight: "bold",
+                  color: s.chords.color ?? "#4f46e5",
+                }}
+              >
+                Capo {capo}
               </p>
             )}
           </div>
@@ -1107,6 +1150,47 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
                 </div>
               </div>
             )}
+
+            {/* Capo — one quiet word until a guitarist wants it. Hidden with
+                the chords, like Key. */}
+            {!hideChords && (capo === 0 ? (
+              <button
+                onClick={() => { changeCapo(1); revealControls(); }}
+                className="h-7 px-2.5 rounded-lg border border-white/20 text-[11px] font-medium uppercase tracking-[0.12em] text-white/50 hover:text-white hover:bg-white/10 transition-colors"
+                title="For guitar: show the chord shapes to play with a capo on"
+                aria-label="Add a capo"
+              >
+                Capo
+              </button>
+            ) : (
+              <div className={STEPPER}>
+                <button
+                  onClick={() => { changeCapo(capo - 1); revealControls(); }}
+                  className={STEP}
+                  title="Down a fret"
+                  aria-label="Capo down a fret"
+                >
+                  −
+                </button>
+                <button
+                  onClick={() => { changeCapo(0); revealControls(); }}
+                  className="h-7 min-w-[4.25rem] px-2 flex items-center justify-center border-x border-white/20 text-xs font-semibold tabular-nums text-white hover:bg-white/10 transition-colors"
+                  title="Take the capo off"
+                  aria-label={`Capo on fret ${capo}. Take it off`}
+                >
+                  Capo {capo}
+                </button>
+                <button
+                  onClick={() => { changeCapo(capo + 1); revealControls(); }}
+                  disabled={capo === MAX_CAPO}
+                  className={`${STEP} disabled:opacity-30 disabled:hover:bg-transparent`}
+                  title="Up a fret"
+                  aria-label="Capo up a fret"
+                >
+                  +
+                </button>
+              </div>
+            ))}
           </div>
 
         </div>
@@ -1127,7 +1211,7 @@ export default function SongViewer({ title, artist, lines, onEdit, songStyle, so
       )}
 
       {/* Hidden print view — required for PDF export */}
-      <PrintView title={title} artist={artist} lines={cleanLines} songStyle={songStyle} watermark branded={entitlements?.branded ?? true} />
+      <PrintView title={title} artist={artist} lines={cleanLines} capo={capo} songStyle={songStyle} watermark branded={entitlements?.branded ?? true} />
 
       {/* Scroll to top button — appears once scrolled down, sits above the control bar */}
       <button

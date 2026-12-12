@@ -92,3 +92,28 @@ test("Edit leaves play mode for the editor", async ({ page }) => {
   await page.getByRole("button", { name: /^Edit/ }).click();
   await expect(page.getByRole("textbox", { name: "Song title" })).toHaveValue("Demo Song");
 });
+
+test("a capo shows the shapes to play, and stays out of the way until asked for", async ({ page }) => {
+  await openDemoInPlayMode(page);
+  const capoOnSheet = page.locator("p").filter({ hasText: /^Capo \d$/ }).filter({ visible: true });
+
+  // Most players never use one: a pianist or a singer sees one quiet word
+  // among the controls and nothing on the sheet.
+  await expect(capoOnSheet).toHaveCount(0);
+  await page.getByRole("button", { name: "Add a capo" }).click();
+  await page.getByRole("button", { name: "Capo up a fret" }).click();
+
+  // With a capo on the second fret, A minor is played as G minor and E minor
+  // as D minor. (Em is the one to look for gone: "Am" is still on the Key control.)
+  await expect(capoOnSheet).toHaveText("Capo 2");
+  await expect(chordNamed(page, "Gm").first()).toBeVisible();
+  await expect(chordNamed(page, "Em")).toHaveCount(0);
+  // The song still sounds in its own key.
+  await expect(page.getByRole("button", { name: "Key of Am, as written" })).toBeDisabled();
+
+  await page.getByRole("button", { name: "Capo on fret 2. Take it off" }).click();
+  await expect(chordNamed(page, "Em").first()).toBeVisible();
+  await expect(chordNamed(page, "Gm")).toHaveCount(0);
+  await expect(capoOnSheet).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add a capo" })).toBeVisible();
+});
