@@ -1544,11 +1544,32 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   background: #ececf1; color: #55555f; vertical-align: 1px;
 }
 .plus-tag.now { background: #e3f4e7; color: #23683a; }
-.plus-dots { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: -3px; }
+/* Wraps: seventeen dots in a row are wider than a phone, and pushed the whole
+   list out past the edge of the screen. */
+.plus-dots { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; margin-left: 8px; vertical-align: -3px; }
+@media (max-width: 600px) { .plus-dots { display: flex; margin: 8px 0 2px; } }
 .plus-dots span { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px #d6d6de; }
 .legal a.btn.primary { color: #fff; }
 .plus-ask { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-.plus-ask .hint { margin: 0; }
+.plus-ask .hint { margin: 0; flex: 1 1 220px; }
+/* What the page is about for whoever is looking at it, lifted out of the
+   text: the offer with its price, or the subscription one already has. */
+.legal .plus-box {
+  background: #fff; border: 1px solid #e4e4ea; border-radius: 14px;
+  padding: 18px 18px 16px; margin-top: 22px;
+}
+.legal .plus-box > :last-child { margin-bottom: 0; }
+.legal .plus-box .plus-ask { margin-top: 12px; }
+.legal .plus-buy { border-color: #c9c4f4; box-shadow: 0 0 0 4px rgb(74 62 224 / 0.08); }
+.legal .plus-price { margin: 0 0 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.legal .plus-price strong { font-family: var(--font-site); font-size: 26px; line-height: 1.2; color: #1a1a1a; }
+.legal .plus-price span { font-size: 15px; color: #6b6b6b; }
+.legal .plus-terms { padding-left: 18px; margin-bottom: 4px; }
+.legal .plus-terms li { margin-bottom: 8px; }
+.plus-note { background: #f4f4f7; border: 1px solid #e4e4ea; border-radius: 14px; padding: 12px 16px; }
+.legal .plus-thanks > :last-child { margin-bottom: 0; }
+.plus-next { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.legal .plus-next a.btn:not(.primary) { color: #1a1a1a; }
 .plus-thanks { background: #f3faf5; border: 1px solid #cfe6d5; border-radius: 14px; padding: 14px 16px; }
 
 /* The second way to share, in the share dialog — see components/LiveLink. */

@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   const price = plusPriceId();
   if (!sellingEnabled() || !price) {
-    return NextResponse.json({ error: "Plus går inte att köpa än." }, { status: 503 });
+    return NextResponse.json({ error: "Plus går inte att köpa just nu." }, { status: 503 });
   }
   if (account.plan === "plus") {
     return NextResponse.json({ error: "Du har redan Plus." }, { status: 409 });
@@ -73,7 +73,8 @@ export async function POST(req: NextRequest) {
       // Stripe puts the session's id in place of the braces. The Plus page
       // uses it to turn Plus on without waiting for the webhook.
       success_url: `${base}/plus?klart={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/plus`,
+      // Said on the page: someone who backs out wonders whether anything was taken.
+      cancel_url: `${base}/plus?avbrutet=1`,
       client_reference_id: account.id,
       subscription_data: { metadata: { app: "schedulemaker", userId: account.id } },
     });

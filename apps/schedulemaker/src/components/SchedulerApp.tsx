@@ -1487,7 +1487,8 @@ export default function SchedulerApp({
                 </p>
                 <p className="share-lead">
                   {plusStyle.note} Plus är för dig som gör scheman åt andra. På sidan om Plus
-                  står vad som ingår och hur du får det.
+                  står vad som ingår och vad det kostar. Ditt schema ligger kvar här under
+                  tiden.
                 </p>
                 <div className="controls" style={{ marginTop: 16, marginBottom: 0 }}>
                   <Link href="/plus" className="btn primary">

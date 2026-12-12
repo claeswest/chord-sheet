@@ -317,7 +317,7 @@ export default function SavedSchedules({
             <dd>
               {planName}.{" "}
               {plus ? (
-                <Link href="/plus">Vad som ingår</Link>
+                <Link href="/plus">Abonnemang och vad som ingår</Link>
               ) : (
                 <>
                   Gör du scheman åt andra? <Link href="/plus">Läs om Plus</Link>
@@ -331,7 +331,7 @@ export default function SavedSchedules({
               <p className="hint">
                 Tar bort kontot och alla scheman du har sparat här. Det går inte att ångra. Ett schema som
                 ligger öppet i den här webbläsaren finns kvar där. Betalar du för Plus avslutas
-                abonnemanget på en gång. <Link href="/integritet">Vad vi sparar och varför</Link>
+                abonnemanget på en gång, utan återbetalning för tiden som är kvar. <Link href="/integritet">Vad vi sparar och varför</Link>
               </p>
               {armed === "account" ? (
                 <span className="confirm">

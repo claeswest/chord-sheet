@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.error(`[stripe] portal failed: ${e instanceof Error ? e.message : String(e)}`);
     return NextResponse.json(
-      { error: "Det gick inte att öppna sidan. Försök igen om en stund." },
+      { error: "Det gick inte att öppna abonnemangssidan hos Stripe. Försök igen om en stund." },
       { status: 502 },
     );
   }

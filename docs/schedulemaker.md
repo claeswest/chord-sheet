@@ -1329,6 +1329,47 @@ went back to offering Plus for sale — the end of a subscription takes Plus
 away. **Still not seen:** a card that fails at renewal, a subscription running
 out by itself at the end of its period, and deleting an account that has one.
 
+**The Plus page, state by state (12 Dec 2026).** The owner asked for every
+text and button around Plus to be clear before and after a purchase and before
+and after a cancellation. What changed:
+
+- **The price and the way to pay come first**, in a box of their own above the
+  list of what is included, and the button is there a second time below the
+  terms. Before, the price was the last thing on a long page.
+- **The button says "Köp Plus"** (it said "Skaffa Plus") and "Öppnar kassan…"
+  while Stripe's address is fetched. Signed out it is "Logga in för att köpa
+  Plus", and the login page reached that way says why an account is needed
+  instead of saying that one is not.
+- **The terms are a list**, "Bra att veta innan du köper": renews by itself,
+  ended on the page at any time, 14 days' right of withdrawal, card at Stripe,
+  what "Kommer" means, and what happens to one's schedules afterwards. The
+  same promises as before, none added.
+- **Each state of a subscription says what holds and what to do**: renewing
+  (the date), cancelled (until which day, that nothing more is charged, what
+  happens to the schedules, and that it can be taken back), a failed card,
+  unpaid, and Plus given without a purchase. The line beside "Hantera
+  abonnemang" says what Stripe's page is for in that state.
+- **After paying** the thank-you box has two ways on, "Till mina scheman" and
+  "Gör ett nytt schema". If Stripe has not confirmed the payment yet the page
+  says so and shows no buy button — it used to show both.
+- **Backing out of the checkout** lands on `/plus?avbrutet=1`, which says that
+  nothing was charged.
+- Mina scheman says that deleting the account ends a paid subscription without
+  a refund for the time left, which is what the code does.
+- **A fault found on the way:** on a phone the row of seventeen style dots was
+  wider than the screen and pushed the whole list of what is included out past
+  the edge. It has been there since the five styles for work were added. The
+  dots wrap now.
+
+Checked on a laptop against the dev database, with a test account written
+into each state (made-up ids, dates in the future, nothing bought), at 1100
+and 390 px: signed out, Gratis, backed out, just paid, renewing, cancelled,
+card failed, unpaid, given, paid but not confirmed, and the login page. Not
+checked: that Stripe's portal really offers to take a cancellation back, which
+the page now says it does — it is what the portal does by default, but nobody
+has pressed it; the pictures in Mina scheman, the locked-style box and the
+login page with Google switched on, where only words changed.
+
 What follows was written when it was built and tried against Stripe's sandbox
 from a laptop, before it was switched on. The Plus page sells Plus where three
 server settings exist and asks who wants it where they do not.
