@@ -188,13 +188,23 @@ export function parseChordSheet(text: string): SongLine[] {
  * not by column, so the padding does nothing here but leave holes in the line
  * for somebody to close by hand.
  *
- * A gap is left alone when closing it would put two chords on the same spot:
- * a run of spaces holding the chords of a break, or the room at the end of a
- * line for the chords that come after the last word.
+ * But a gap can also be music: a pause, or a note held while the chord changes
+ * under it. Spaces alone cannot say which they are, so only what looks like
+ * padding is closed, and the rest is left as it was written:
+ *
+ *   - A gap with a chord in it stays. That chord changes between the words,
+ *     and closing the gap would move it onto the next one.
+ *   - A line with no chords stays. Nothing there needed room, so whoever
+ *     spaced it out meant to.
+ *   - Room at the end of a line stays while chords stand in it.
+ *
+ * What this still gets wrong: a held note written as bare spaces, with no
+ * chord over the gap, in a line that has chords elsewhere. It is closed.
+ * Dashes and dots ("so - long", "wait...") are words here and are never touched.
  */
 export function tidyLyricSpacing(lines: SongLine[]): SongLine[] {
   return lines.map((line) => {
-    if (line.type !== "lyric" || !line.text.trim() || !/^ | {2}| $/.test(line.text)) return line;
+    if (line.type !== "lyric" || line.chords.length === 0 || !line.text.trim() || !/^ | {2}| $/.test(line.text)) return line;
     const text = line.text;
     const at = line.chords.map((c) => Math.max(0, Math.round(c.position)));
 
@@ -212,13 +222,9 @@ export function tidyLyricSpacing(lines: SongLine[]): SongLine[] {
       while (end < text.length && text[end] === " ") end++;
       const leading = i === 0;
       const trailing = end === text.length;
-      // The chords that would all land on one spot if the gap were closed.
-      const sharing = trailing
-        ? at.filter((p) => p > i).length
-        : at.filter((p) => (leading ? p >= i : p > i) && p <= end).length;
-      const keep = trailing
-        ? (sharing > 0 ? end - i : 0)
-        : sharing > 1 ? end - i : leading ? 0 : 1;
+      // A chord standing in the gap means the gap is doing something.
+      const holdsChord = at.some((p) => p >= i && (trailing || p < end));
+      const keep = holdsChord ? end - i : leading || trailing ? 0 : 1;
       for (let k = i; k < end; k++) moved[k] = tidy.length + Math.min(k - i, keep);
       tidy += " ".repeat(keep);
       i = end;

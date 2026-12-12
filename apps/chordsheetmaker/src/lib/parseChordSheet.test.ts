@@ -47,9 +47,28 @@ describe("tidyLyricSpacing", () => {
     expect(line).toMatchObject({ text: "Yes ter day", chords: [{ position: 0 }, { position: 6 }, { position: 10 }] });
   });
 
+  it("leaves a gap with a chord in it: that change falls between the words", () => {
+    // A held note or a pause, with the chord changing under it.
+    const line = lyric("Hello          world", [["G", 0], ["D", 9]]);
+    expect(tidyLyricSpacing([line])[0]).toBe(line);
+  });
+
   it("leaves a gap that holds the chords of a break, so they do not pile up", () => {
     // Two chords inside the gap, and a third on the next word.
     const line = lyric("Stop          go", [["C", 0], ["F", 6], ["G", 10], ["Am", 14]]);
+    expect(tidyLyricSpacing([line])[0]).toBe(line);
+  });
+
+  it("closes the padded gaps in a line and still keeps the one with a chord in it", () => {
+    const [line] = tidyLyricSpacing([lyric("One   two        three   four", [["C", 0], ["G", 6], ["Am", 12], ["F", 17], ["C", 25]])]);
+    expect(line).toMatchObject({
+      text: "One two        three four",
+      chords: [{ position: 0 }, { position: 4 }, { position: 10 }, { position: 15 }, { position: 21 }],
+    });
+  });
+
+  it("leaves a line without chords as it was written", () => {
+    const line = lyric("Oh    oh    oh");
     expect(tidyLyricSpacing([line])[0]).toBe(line);
   });
 
