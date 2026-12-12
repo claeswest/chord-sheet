@@ -1309,10 +1309,18 @@ schedule with two weeks.
 
 ### Selling Plus (26 Nov 2026)
 
-Built, and tried against Stripe's sandbox from a laptop; **not switched on.**
-The Plus page sells Plus where three server settings exist and asks who wants
-it where they do not, so the code being live changes nothing on the site until
-the owner adds them.
+**Switched on 12 Dec 2026.** The owner activated the "Fixa schemat" Stripe
+account, added the Swedish tax registration, made a yearly price with tax
+included and a webhook endpoint, and put the three settings in Vercel; the
+deployment after that sells Plus. Seen on the live site, signed out: the Plus
+page prints the price it read from Stripe, the webhook address refuses a call
+without Stripe's signature, and checkout and portal refuse a visitor who is not
+signed in. **Not yet seen by anyone:** a purchase in live mode — checkout, the
+webhook delivering, the portal, the tax on the receipt.
+
+What follows was written when it was built and tried against Stripe's sandbox
+from a laptop, before it was switched on. The Plus page sells Plus where three
+server settings exist and asks who wants it where they do not.
 
 - **The three settings**, all or none (`sellingEnabled` in `lib/stripe.ts`):
   `STRIPE_SECRET_KEY` (from this app's own Stripe account — each of the
@@ -1486,6 +1494,33 @@ shared link to be a file. What they get is a page that is always up to date,
 so that is what the Plus page, the privacy page, the share dialog, the guide
 and the API's refusal now say. The link is still called a link where it is the
 thing being copied or turned off.
+
+**A PDF from the page (12 Dec 2026).** The owner's picture of what a buyer
+gets: a teacher sends out "Klass 7A höstterminen 2026" and every family can
+download exactly that schedule. The page had "Skriv ut" and "Gör ett eget av
+det här"; it now has **Skapa PDF** between them.
+
+- The button sends `/api/pdf` the token and nothing else (`{ "link": … }`).
+  The server prints the schedule stored behind it. That is the point of doing
+  it by token: `/api/pdf` puts a schedule *sent* by someone signed out through
+  `withinPlan`, which takes a Plus style away — a parent would have got the
+  teacher's schedule in the default style. Read from the link it is printed as
+  the page shows it, the same rule as the page itself (`cleanState`, no plan
+  check: the owner's plan decided what could be saved). It is also the latest
+  version even in a tab left open since last week.
+- A token that matches nothing gives 404 and the page says the link shows no
+  schedule any more. The same rate limit as every other PDF.
+- No picture drawn in the browser if the server cannot, unlike in the editor:
+  the page says to use "Skriv ut" and "Spara som PDF".
+- On a phone the three buttons share one row with shorter labels ("Gör ett
+  eget", "PDF", "Skriv ut"). Wrapped, the bar was 143 px tall at 390 px wide;
+  now 94.
+- Checked on a laptop against the dev database, signed out, at 1280 and
+  390 px: a schedule saved in the style Business, the file downloaded by the
+  button, one A4 landscape page in that style with the heading; the same
+  schedule *sent* signed out still loses the style; an unknown token, a
+  malformed one and a turned-off link all give 404. **Not checked:** on
+  Vercel, where the browser is the packaged one; a real phone; Safari.
 
 - **Where:** the share dialog in step three now has two halves. "Dela en kopia
   med klassen" is the old link, unchanged. Under it, "En länk som alltid är

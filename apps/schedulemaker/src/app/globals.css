@@ -1567,8 +1567,19 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   background: #e3f4e7; color: #23683a;
 }
 
-/* The page a live link opens: the sheet, and a strip with two things to do. */
+/* The page a live link opens: the sheet, and a strip with three things to do. */
 .shared-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* On a phone the three share one row, with the shorter labels: wrapped, the
+   third sat alone on a row of its own and the bar took a fifth of the screen. */
+@media (max-width: 600px) {
+  .shared-actions { flex-wrap: nowrap; width: 100%; }
+  .shared-actions > button {
+    flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap;
+    padding-left: 8px; padding-right: 8px;
+  }
+  .shared-actions > button.primary { flex-grow: 1.2; }
+  .shared-actions .wide { display: none; }
+}
 .shared-foot { margin: 14px 0 0; text-align: center; }
 
 /* Mina scheman */

@@ -121,8 +121,9 @@ export default function LiveLink({
       ) : !url && !onPlus ? (
         <>
           <p className="share-lead">
-            Schemat får en egen sida som du skickar länken till. Ändrar du schemat ser alla det
-            nya, utan att du skickar något igen. Det ingår i Plus.
+            Schemat får en egen sida som du skickar länken till. Där kan alla skriva ut det eller
+            ladda ner det som PDF. Ändrar du schemat ser alla det nya, utan att du skickar något
+            igen. Det ingår i Plus.
           </p>
           <Link href="/plus" className="btn">
             Läs om Plus →
@@ -189,8 +190,8 @@ export default function LiveLink({
         <>
           <p className="share-lead">
             Schemat får en egen sida. Alla som har länken dit ser schemat som det är sparat, med
-            rubriken. Ändrar du och sparar ser de det nya – ingen behöver få en ny länk. Du kan
-            stänga av sidan när du vill.
+            rubriken, och kan skriva ut det eller ladda ner det som PDF. Ändrar du och sparar ser
+            de det nya – ingen behöver få en ny länk. Du kan stänga av sidan när du vill.
           </p>
           <button className="primary" onClick={turnOn} disabled={busy}>
             {busy ? "Skapar…" : "Skapa sidan"}

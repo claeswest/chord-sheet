@@ -192,8 +192,9 @@ export default async function PlusPage({
           <li>
             <span className="plus-tag now">Finns nu</span>
             <strong>Schemat får en egen webbsida.</strong> Skicka länken till klassen eller
-            laget. Ändrar du schemat ser alla det nya nästa gång de öppnar sidan. Du behöver inte
-            skicka något nytt. Du skapar sidan under Dela i steg tre.
+            laget. Där kan de läsa schemat i mobilen, skriva ut det, ladda ner det som PDF eller
+            göra ett eget av det. Ändrar du schemat ser alla det nya nästa gång de öppnar sidan.
+            Du behöver inte skicka något nytt. Du skapar sidan under Dela i steg tre.
           </li>
           <li>
             <span className="plus-tag">Kommer</span>

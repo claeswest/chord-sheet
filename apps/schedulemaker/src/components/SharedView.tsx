@@ -2,8 +2,9 @@
 
 // What someone sees who opens a link that always shows the latest version.
 //
-// The sheet, exactly as its owner saved it, and two things to do with it:
-// print it, or make a schedule of one's own from it. No account, no editor,
+// The sheet, exactly as its owner saved it, and three things to do with it:
+// print it, save it as a PDF, or make a schedule of one's own from it. No
+// account, no editor,
 // nothing to sign in to — the person opening this was sent a link by a teacher
 // or a coach and wants to see when Tuesday starts.
 //
@@ -16,16 +17,72 @@ import FitToWidth from "@/components/FitToWidth";
 import { LogoMark, SITE_NAME, Wordmark } from "@/components/Logo";
 import PrintFit from "@/components/PrintFit";
 import ScheduleSheet from "@/components/ScheduleSheet";
-import { PrintIcon } from "@/components/UiIcon";
+import { PdfIcon, PrintIcon } from "@/components/UiIcon";
 import { packSchedule } from "@/lib/share";
+import { pdfName, saveFile } from "@/lib/sheetPdf";
 import { paperOf, type SheetState } from "@/lib/sheetState";
 
 const dateOf = (iso: string) =>
   new Date(iso).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" });
 
-export default function SharedView({ state, updated }: { state: SheetState; updated: string }) {
+/** As long as the editor waits for the same thing. The server gives up at 45 s. */
+const PDF_WAIT_MS = 50_000;
+
+export default function SharedView({
+  state,
+  updated,
+  link,
+}: {
+  state: SheetState;
+  updated: string;
+  /** The token in this page's address. What the PDF is asked for by. */
+  link: string;
+}) {
   const paper = paperOf(state.paper);
   const [copying, setCopying] = useState(false);
+  const [makingPdf, setMakingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  /**
+   * This schedule as a file.
+   *
+   * Asked for by the link, not by sending the schedule: the server prints the
+   * one stored behind the token, so the file is what its owner saved — in the
+   * owner's style, which a visitor's own plan would otherwise take away — and
+   * the latest version even if this tab has been open since last week.
+   *
+   * No picture drawn here if the server cannot, unlike in the editor: the
+   * page says how to get a PDF from "Skriv ut" instead.
+   */
+  async function makePdf() {
+    if (makingPdf) return;
+    setMakingPdf(true);
+    setPdfError(null);
+    try {
+      const res = await fetch("/api/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ link }),
+        signal: AbortSignal.timeout(PDF_WAIT_MS),
+      });
+      if (res.status === 404) {
+        setPdfError("Länken visar inget schema längre. Ladda om sidan.");
+        return;
+      }
+      if (res.status === 429) {
+        setPdfError("Det blev många PDF:er på kort tid. Vänta en stund och försök igen.");
+        return;
+      }
+      const got = res.ok ? await res.blob() : null;
+      if (!got || got.type !== "application/pdf" || got.size < 1000) throw new Error(`no pdf (${res.status})`);
+      saveFile(got, pdfName(state.schedule.heading, state.schedule.title));
+    } catch (e) {
+      console.warn("[pdf]", e);
+      setPdfError("Det gick inte att skapa en PDF just nu. Tryck på Skriv ut och välj ”Spara som PDF” i stället.");
+    } finally {
+      setMakingPdf(false);
+    }
+  }
 
   /**
    * "Gör ett eget": hand the schedule to the editor the way a shared copy
@@ -59,7 +116,23 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
         </div>
         <div className="shared-actions">
           <button onClick={makeOwn} disabled={copying}>
-            {copying ? "Öppnar…" : "Gör ett eget av det här"}
+            {copying ? (
+              "Öppnar…"
+            ) : (
+              <span>
+                Gör ett eget<span className="wide"> av det här</span>
+              </span>
+            )}
+          </button>
+          <button className="with-icon" onClick={makePdf} disabled={makingPdf}>
+            <PdfIcon />
+            {makingPdf ? (
+              "Skapar…"
+            ) : (
+              <span>
+                <span className="wide">Skapa </span>PDF
+              </span>
+            )}
           </button>
           <button className="primary with-icon" onClick={() => window.print()}>
             <PrintIcon />
@@ -69,6 +142,11 @@ export default function SharedView({ state, updated }: { state: SheetState; upda
       </div>
     </header>
     <main className="app shared-page">
+      {pdfError && (
+        <p className="error no-print" role="alert">
+          {pdfError}
+        </p>
+      )}
       <style>{`@page { size: ${paper.css}; margin: 0; }
         .sheet { width: ${paper.w}; min-height: ${paper.h}; }`}</style>
 

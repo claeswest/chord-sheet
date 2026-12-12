@@ -74,5 +74,5 @@ export default async function SharedPage({ params }: { params: Promise<{ token: 
     );
   }
 
-  return <SharedView state={state} updated={found.updatedAt.toISOString()} />;
+  return <SharedView state={state} updated={found.updatedAt.toISOString()} link={token} />;
 }

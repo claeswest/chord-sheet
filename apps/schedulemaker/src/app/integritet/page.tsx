@@ -132,8 +132,9 @@ export default function PrivacyPage() {
         <p>
           Har du Plus kan du i stället ge schemat en egen webbsida. Den fungerar annorlunda:
           schemat ligger sparat hos oss, och alla som har länken till sidan ser det som det är
-          sparat, med rubriken, utan att logga in. Sidan finns tills du stänger av den eller tar
-          bort schemat eller kontot.
+          sparat, med rubriken, utan att logga in. De kan också skriva ut det och ladda ner det som
+          PDF; filen görs då av vår server från det sparade schemat och sparas inte. Sidan finns
+          tills du stänger av den eller tar bort schemat eller kontot.
         </p>
       </section>
 
