@@ -521,11 +521,31 @@ export default function Landing({
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
+  // Whether the style panel is where the button would lie. It lay over the
+  // styles and the switches while they were being chosen among, which a
+  // review of the page pointed out (13 Dec 2026). The strip watched is the
+  // bottom eighth of the screen, which is where the button is: it comes back
+  // when the end of the panel has passed that strip — when the choosing is
+  // done, which is when the way back up is wanted.
+  const styles = useRef<HTMLDivElement>(null);
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const el = styles.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const seen = new IntersectionObserver(([e]) => setUnder(e.isIntersecting), { rootMargin: "-87% 0px 0px 0px" });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   const toUpload = () => {
     const el = panel.current;
     if (!el) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    // In one column the panel is a screen of its own. In two it stands under
+    // the headline and beside the example, a short way down: there the top
+    // of the page is the place to arrive at.
+    const behavior = calm ? "auto" : "smooth";
+    if (window.matchMedia("(min-width: 901px)").matches) window.scrollTo({ top: 0, behavior });
+    else el.scrollIntoView({ behavior, block: "start" });
     // The real button gets the focus, and with it the ring that says "this
     // one". Without scrolling to it: the line above already goes to the top
     // of the panel, which is where the heading is.
@@ -770,7 +790,7 @@ export default function Landing({
             </form>
           </dialog>
 
-          <div className="style-panel">
+          <div className="style-panel" ref={styles}>
             {/* Says what is chosen and for what. It was "Hitta er stil" over
                 "Prova på exemplet. Det du väljer följer med till ert eget
                 schema", and the owner found the second sentence odd (13 Dec
@@ -1058,6 +1078,20 @@ export default function Landing({
         })}
       </section>
 
+      {/* The end of the argument, and the way back to where it is acted on.
+          On a wide screen only: in one column the button along the bottom of
+          the screen is that way, and two of them at once is one too many. */}
+      <section className="closing" aria-labelledby="closing-heading">
+        <h2 id="closing-heading">Gör ert eget schema</h2>
+        <p>Det tar några minuter. Gratis, och du behöver inget konto.</p>
+        <button type="button" className="primary" onClick={toUpload}>
+          <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+            <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+          </svg>
+          Ladda upp schemat
+        </button>
+      </section>
+
       <footer className="landing-foot">
         <h2>Ert schema stannar hos er</h2>
         <p>
@@ -1098,7 +1132,7 @@ export default function Landing({
           Always in the page and hidden by a class, so that it can glide in;
           hidden, it is out of the tab order too. Not while a photo is being
           read: there is nothing to upload then. */}
-      <button type="button" className={`to-upload ${past && !working ? "on" : ""}`} onClick={toUpload}>
+      <button type="button" className={`to-upload ${past && !under && !working ? "on" : ""}`} onClick={toUpload}>
         <svg viewBox="0 0 24 24" aria-hidden focusable="false">
           <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
         </svg>

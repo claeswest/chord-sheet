@@ -707,6 +707,18 @@ frame, pressing it opens it large, a style or a switch goes back to the
 result. Not checked on a real phone. Left for later, by the owner's choice:
 the example before the upload on a phone, and a shorter page.
 
+Two small things from the same review, done the same day. **The pill stays
+off the style panel**: it lay over the styles and the switches while they
+were being chosen among. It is away while any of the panel is in the bottom
+eighth of the screen, where the pill is, and comes back when the end of the
+panel has passed that strip. **The page ends with a way back up on a wide
+screen**, where there is no pill: a block before the privacy text, "Gör ert
+eget schema", with a button that goes to the top of the page and gives the
+real button the focus. Not in one column, where the pill is that way.
+Checked by scrolling the page in steps of 60 px at 390×844, 360×640 and
+820×1100, with and without all styles shown: at no position is the pill
+over the panel; and at 1280×900 the closing button leads to the top.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |

@@ -1106,9 +1106,18 @@ kbd {
    off above and below. That way the parts stay where they are in the page —
    nothing is moved out of <main> to be made wide — and a shadow does not add
    to what can be scrolled, so the page gets no wider. */
-.steps, .benefits, .pitfalls {
+.steps, .benefits, .pitfalls, .closing {
   background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax);
 }
+/* The last word before the privacy text: the site's palest colour again, and
+   everything in the middle. Not in one column, where the button along the
+   bottom of the screen does this. */
+.closing { --band: #efedfb; padding: 60px 0 64px; text-align: center; }
+.closing h2 { font-family: var(--font-site); font-size: clamp(22px, 2.4vw, 27px); margin: 0 0 8px; letter-spacing: -0.015em; }
+.closing p { margin: 0 0 22px; font-size: 16px; color: #45454f; }
+.closing button { display: inline-flex; align-items: center; gap: 9px; padding: 14px 26px 14px 22px; font-size: 16px; border-radius: 10px; }
+.closing svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) { .closing { display: none; } }
 .steps { --band: #fff; padding: 68px 0 72px; }
 .benefits { --band: #efedfb; padding: 72px 0 78px; }
 .pitfalls { --band: #fff; padding: 72px 0 84px; }
