@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium, Inter } from "next/font/google";
+import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium, Inter, Fredoka, Chewy, Berkshire_Swash } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
@@ -31,6 +31,12 @@ const oxanium = Oxanium({ subsets: ["latin"], variable: "--font-oxanium", displa
 // four above. Without it they would be set in whatever sans-serif the
 // computer has, which on Windows is Arial — and Grafit is that already.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
+// Rymd, Dino and Saga (13 Dec 2026), on the same terms: one face each, fetched
+// by the sheet that asks for it. Rymd's is round and friendly where Robot's is
+// squared; Dino's is chunky; Saga's heading is a storybook swash.
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap", preload: false });
+const chewy = Chewy({ subsets: ["latin"], weight: "400", variable: "--font-chewy", display: "swap", preload: false });
+const berkshire = Berkshire_Swash({ subsets: ["latin"], weight: "400", variable: "--font-berkshire", display: "swap", preload: false });
 
 const DESCRIPTION =
   "Fota schemat som kom hem från skolan och få ett tydligt, färgglatt schema med riktiga namn – redo för kylskåpet. Gratis och utan konto.";
@@ -61,7 +67,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sv">
-      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable} ${shrikhand.variable} ${bebas.variable} ${pixelify.variable} ${oxanium.variable} ${inter.variable}`}>{children}</body>
+      <body className={`${lexend.variable} ${lora.variable} ${caveat.variable} ${shrikhand.variable} ${bebas.variable} ${pixelify.variable} ${oxanium.variable} ${inter.variable} ${fredoka.variable} ${chewy.variable} ${berkshire.variable}`}>{children}</body>
     </html>
   );
 }

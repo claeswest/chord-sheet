@@ -372,6 +372,66 @@ const DRAWINGS: Record<string, Drawing> = {
       <circle class="l c" style="fill:#2de2c8" cx="66" cy="26" r="3"/>
       <path class="l c" style="fill:#2de2c8" d="M12 8l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
   },
+  // Rymd — a ringed planet in orange, a rocket on its way up and to the
+  // right, and stars. One wide drawing, on the right.
+  space: {
+    pop: "#ffd166",
+    wide: true,
+    svg: `<circle class="l c" style="fill:#ff9f68" cx="26" cy="38" r="13"/>
+      <path class="ch" d="M15.5 33.5c6 2.5 15 2.5 21 0M14 41c7 2.5 17 2.5 24 0"/>
+      <ellipse class="l" cx="26" cy="38" rx="23" ry="6.5" transform="rotate(-16 26 38)"/>
+      <g transform="rotate(32 64 32)">
+        <path class="l c" style="fill:#ffd166" d="M61 46c.8 4.5 1.8 7 3 9.5 1.2-2.5 2.2-5 3-9.5Z"/>
+        <path class="l c" style="fill:#ff6b8b" d="M57.5 36l-6 9 7-2.2ZM70.5 36l6 9-7-2.2Z"/>
+        <path class="l c" style="fill:#f4f1ff" d="M64 8c7 7 9.5 19.5 7 32.5H57c-2.5-13 0-25.5 7-32.5Z"/>
+        <circle class="l c" style="fill:#5ec8ff" cx="64" cy="24" r="4"/>
+      </g>
+      <path class="l c" style="fill:#ffd166" d="M10 8l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4Z"/>
+      <path class="l c" style="fill:#ffffff" d="M82 46l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1Z"/>
+      <circle class="s" cx="44" cy="10" r="1.6"/>
+      <circle class="s" cx="50" cy="58" r="1.3"/>
+      <circle class="s" cx="6" cy="56" r="1.4"/>`,
+  },
+  // Dino — a stegosaurus, smiling, with orange plates down its back and a
+  // fern beside it.
+  dino: {
+    pop: "#8cc63f",
+    wide: true,
+    svg: `<path class="l c" style="fill:#f4a259" d="M27 34 30 23.5 36 30ZM36 29.5 40.5 17.5 47 27.5ZM47 28 52.5 18.5 56.5 31Z"/>
+      <path class="l c" style="fill:#a8d672" d="M26 47.5v9h7v-9ZM48 47.5v9h7v-9Z"/>
+      <path class="l c" style="fill:#a8d672" d="M8 47c7 1 13-1 18.5-7C33 30 44 25 54 31.500c3 2 6 3 9 1.5 3.500-3.500 8.5-4 11.5-1 3 3 1.5 7.5-3 8.5-3.500.8-6.500.5-9 1-2.500 3.500-5.500 6-9.500 6.500H24c-6 0-11.5.3-16-1Z"/>
+      <circle class="f" cx="34" cy="40" r="2.4"/>
+      <circle class="f" cx="42" cy="36" r="2"/>
+      <circle class="f" cx="46" cy="42" r="1.8"/>
+      <circle class="s" style="fill:#263219" cx="73" cy="35" r="1.5"/>
+      <path class="l" d="M71.5 39c1.8 1.2 3.800 1.200 5.500-.3"/>
+      <path class="l" d="M80 58c1-9 2.500-15 6-20M81.5 51.5l-4-3M82.5 46.5l-3.5-3.5M83 52l3.500-2.5M84.5 45l3-2.5"/>
+      <path class="l" d="M2 58h84"/>`,
+  },
+  // Saga — a castle of three towers with pointed roofs and flags, and stars
+  // round it.
+  fairytale: {
+    pop: "#f7b6d2",
+    wide: true,
+    svg: `<path class="l" d="M44 7V1.5M22 13V9M66 13V9"/>
+      <path class="l c" style="fill:#ffd166" d="M44 1.5l7 2.3-7 2.300ZM22 9l5 1.7-5 1.700ZM66 9l5 1.7-5 1.700Z"/>
+      <rect class="l c" style="fill:#fbe3f1" x="16" y="27" width="12" height="31"/>
+      <rect class="l c" style="fill:#fbe3f1" x="60" y="27" width="12" height="31"/>
+      <path class="l c" style="fill:#fdf0f8" d="M28 58V33h4v-4h5v4h4v-4h6v4h4v-4h5v4h4v25Z"/>
+      <rect class="l c" style="fill:#fbe3f1" x="37" y="19" width="14" height="14"/>
+      <path class="l c" style="fill:#f7b6d2" d="M14 27 22 13 30 27Z"/>
+      <path class="l c" style="fill:#f7b6d2" d="M58 27 66 13 74 27Z"/>
+      <path class="l c" style="fill:#c9b3f5" d="M35 19 44 7 53 19Z"/>
+      <path class="l c" style="fill:#c98bd8" d="M39 58v-8a5 5 0 0 1 10 0v8Z"/>
+      <rect class="l c" style="fill:#c9b3f5" x="20" y="34" width="4" height="6.5" rx="2"/>
+      <rect class="l c" style="fill:#c9b3f5" x="64" y="34" width="4" height="6.5" rx="2"/>
+      <rect class="l c" style="fill:#c9b3f5" x="42" y="23" width="4" height="6" rx="2"/>
+      <path class="l" d="M6 58h76"/>
+      <path class="l c" style="fill:#ffd166" d="M7 14l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>
+      <path class="l c" style="fill:#f7b6d2" d="M81 28l1.1 2.8 2.8 1.1-2.8 1.1-1.1 2.8-1.1-2.8-2.8-1.1 2.8-1.1Z"/>
+      <circle class="s" style="fill:#c98bd8" cx="80" cy="10" r="1.5"/>
+      <circle class="s" style="fill:#f08bb8" cx="9" cy="40" r="1.4"/>`,
+  },
   // The five for work. Things on a desk and outside a window, not in a toy
   // box: each is one object, drawn in the same line as the rest.
   // Kontor — a desk calendar, one day marked.

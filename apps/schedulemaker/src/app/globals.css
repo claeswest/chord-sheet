@@ -295,6 +295,85 @@
   border-image: linear-gradient(90deg, #2de2c8, #b06cff) 1;
 }
 [data-theme="robot"] .dayname { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* Rymd, Dino and Saga (13 Dec 2026): three Plus styles for a child's room,
+ * so that the Plus styles fill three rows of five. Built like Sport and
+ * Robot — the variables, a face for the heading, a day row of their own and
+ * a drawing in the corner — and undone for ink-saving further down. */
+
+/* Rymd: the third dark paper, a deep blue-violet, told from Skymning and
+ * Robot by a warm yellow, a round face and stars in the header. The stars
+ * are small dots in the header's background, placed by hand so that none of
+ * them falls on the heading. */
+[data-theme="space"] {
+  --paper: #161437; --ink: #f4f1ff; --muted: #a9a5d8; --rule: #2c2962;
+  --accent: #ffd166; --accent-soft: #221f52;
+  --font-display: var(--font-fredoka), var(--font-rounded);
+  --radius: 7px;
+}
+[data-theme="space"] .sheet-head {
+  background-image:
+    radial-gradient(circle at 4% 22%, #ffffff 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 11% 70%, #ffd166 0 1.5px, transparent 2.1px),
+    radial-gradient(circle at 19% 36%, #ffffff 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 26% 82%, #ffffff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 70% 18%, #ffffff 0 1px, transparent 1.6px),
+    radial-gradient(circle at 74% 78%, #ffd166 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 62% 92%, #ffffff 0 0.8px, transparent 1.4px);
+  background-repeat: no-repeat;
+}
+[data-theme="space"] .sheet h1.banner {
+  display: inline-block; max-width: calc(100% - 80mm);
+  font-weight: 600; font-size: 30px; letter-spacing: 0.03em; color: var(--accent);
+}
+[data-theme="space"] .thead { border-bottom: 2.5px dotted var(--accent); }
+[data-theme="space"] .dayname { font-weight: 600; font-size: 17px; letter-spacing: 0.02em; color: var(--accent); }
+
+/* Dino: sand and leaf green, a chunky face, and a row of spikes under the
+ * days, as on a stegosaurus's back. The spikes are two gradients side by
+ * side, standing on a line drawn with a shadow. The chunky face is for the
+ * heading and the days only, as Sport's is: in the lessons it closed the
+ * letters up, and those are the part that is read. */
+[data-theme="dino"] {
+  --paper: #fbf7e8; --ink: #263219; --muted: #6a7553; --rule: #e7dfc2;
+  --accent: #4f8a2b; --accent-soft: #e7f0d3;
+  --font-display: var(--font-rounded);
+  --radius: 9px;
+}
+[data-theme="dino"] .sheet h1.banner {
+  display: inline-block; max-width: calc(100% - 80mm);
+  font-family: var(--font-chewy), var(--font-rounded); font-weight: 400; font-size: 36px; letter-spacing: 0.04em; line-height: 1.1; color: var(--accent);
+}
+[data-theme="dino"] .thead {
+  border-bottom: 0; padding-bottom: calc(2mm + 8px);
+  background:
+    linear-gradient(135deg, transparent 50%, var(--accent) 50%) 0 calc(100% - 2px) / 16px 8px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--accent) 50%) 0 calc(100% - 2px) / 16px 8px repeat-x;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+[data-theme="dino"] .dayname { font-family: var(--font-chewy), var(--font-rounded); font-weight: 400; font-size: 19px; letter-spacing: 0.04em; }
+
+/* Saga: pastel pink and lilac, a storybook swash for the heading with a
+ * sparkle on each side, a double rule and the days in italics. The lessons
+ * are the most rounded of any style's: it is the softest of them. */
+[data-theme="fairytale"] {
+  --paper: #fffafd; --ink: #3b2a4d; --muted: #86749a; --rule: #f1e3f0;
+  --accent: #b05cc4; --accent-soft: #f6e9fa;
+  --font-display: var(--font-lora), var(--font-serif);
+  --radius: 11px;
+}
+[data-theme="fairytale"] .sheet h1.banner {
+  display: inline-block; max-width: calc(100% - 80mm);
+  font-family: var(--font-berkshire), var(--font-serif);
+  font-weight: 400; font-size: 34px; letter-spacing: 0.02em; line-height: 1.2; color: #8e3fa6;
+}
+[data-theme="fairytale"] .sheet h1.banner::before,
+[data-theme="fairytale"] .sheet h1.banner::after {
+  content: "✦"; display: inline-block; margin: 0 0.45em; font-family: var(--font-serif);
+  font-size: 0.5em; vertical-align: 0.3em; color: #f08bb8;
+}
+[data-theme="fairytale"] .thead { border-bottom: 4px double var(--accent); }
+[data-theme="fairytale"] .dayname { font-style: italic; font-size: 17px; color: #8e3fa6; }
 [data-theme="playful"] .sheet h1.banner {
   font-family: var(--font-caveat), cursive;
   font-size: 32px; letter-spacing: 0.03em;
@@ -899,8 +978,8 @@ kbd {
    size. The Plus ones were six across (four on a phone), so that twelve made
    whole rows — and were a different size from the five above and the five
    below them, which the owner saw on his phone as pictures that did not match
-   (13 Dec 2026). Twelve in fives ends on a row of two, which is the lesser
-   fault. */
+   (13 Dec 2026). Twelve in fives ended on a row of two, and three styles
+   were added the same day so that fifteen fill three rows. */
 .style-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 2px; }
 .style-grid[hidden] { display: none; }
 /* "Visa fler stilar": what folds the Plus styles out. Drawn as a place where
@@ -991,6 +1070,26 @@ kbd {
 .style-pic[data-theme="arcade"] .sp-week i { box-shadow: inset 0 0 0 1px rgb(28 35 64 / 0.2); }
 .style-pic[data-theme="robot"] .sp-title { background: var(--accent); box-shadow: 0 0 5px rgb(45 226 200 / 0.7); }
 .style-pic[data-theme="robot"] .sp-days { border-image: linear-gradient(90deg, #2de2c8, #b06cff) 1; }
+.style-pic[data-theme="space"] {
+  background-image:
+    radial-gradient(circle at 14% 16%, #ffffff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 86% 12%, #ffd166 0 1px, transparent 1.5px),
+    radial-gradient(circle at 74% 24%, #ffffff 0 0.7px, transparent 1.2px);
+}
+.style-pic[data-theme="space"] .sp-title { background: var(--accent); }
+.style-pic[data-theme="space"] .sp-days { border-bottom-style: dotted; border-bottom-width: 2px; }
+.style-pic[data-theme="space"] .sp-days i { background: var(--accent); opacity: 0.85; }
+.style-pic[data-theme="dino"] .sp-title { height: 4.5px; background: var(--accent); }
+.style-pic[data-theme="dino"] .sp-days {
+  border-bottom: 0; padding-bottom: 4px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--accent) 50%) 0 calc(100% - 1px) / 5px 3px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--accent) 50%) 0 calc(100% - 1px) / 5px 3px repeat-x;
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+.style-pic[data-theme="fairytale"] .sp-title { height: 4px; background: #b05cc4; }
+.style-pic[data-theme="fairytale"] .sp-days { border-bottom: 3px double var(--accent); }
+.style-pic[data-theme="fairytale"] .sp-days i { background: #c98bd8; }
 .style-pic[data-theme="office"] .sp-days i { background: var(--accent); opacity: 1; }
 .style-pic[data-theme="business"] .sp-title { width: 54%; height: 3px; }
 .style-pic[data-theme="business"] .sp-days { background: #23272f; border-bottom-width: 2px; padding: 2.5px 0; }
@@ -1956,6 +2055,14 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 /* A black gradient, not "border-image: none": the build's CSS step drops that
    declaration as if it were saying nothing, and the rule came out empty. */
 [data-ink="save"][data-theme="robot"] .thead { border-image: linear-gradient(#000000, #000000) 1; }
+/* Rymd loses its sky, Dino its spikes (a plain rule instead), and Saga the
+   colour of its heading, sparkles and days. Their faces stay. */
+[data-ink="save"][data-theme="space"] .sheet-head { background-image: none; }
+[data-ink="save"][data-theme="dino"] .thead { background: none; box-shadow: none; border-bottom: 2px solid #000; padding-bottom: 2mm; }
+[data-ink="save"][data-theme="fairytale"] .sheet h1.banner,
+[data-ink="save"][data-theme="fairytale"] .sheet h1.banner::before,
+[data-ink="save"][data-theme="fairytale"] .sheet h1.banner::after,
+[data-ink="save"][data-theme="fairytale"] .dayname { color: #000; }
 /* The five for work. Business loses its bar and Vård its pills, and the
    names their colour; Kommun's double rule and Minimal's hairline are black
    already, since the accent is. */

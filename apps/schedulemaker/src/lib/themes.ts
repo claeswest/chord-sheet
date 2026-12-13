@@ -103,6 +103,32 @@ export const THEMES: Theme[] = [
     note: "Mörkt och futuristiskt med lysande turkos – och en robot i hörnet.",
     plus: true,
   },
+  // Three more for a child's room (13 Dec 2026), so that the Plus styles are
+  // fifteen and fill three rows of five in the picker; twelve left a row of
+  // two. Chosen for what was missing: there was no space, no animal and no
+  // fairy tale. Rymd is the third dark paper, after Skymning and Robot, and
+  // is told from them by a warm yellow and a sky of stars in the header.
+  {
+    id: "space",
+    name: "Rymd",
+    dot: "radial-gradient(circle at 36% 36%, #ffd166 0 24%, #161437 28%)",
+    note: "Djupblått med stjärnor, en planet och en raket.",
+    plus: true,
+  },
+  {
+    id: "dino",
+    name: "Dino",
+    dot: "linear-gradient(135deg, #4f8a2b 50%, #f2d58a 50%)",
+    note: "Grönt och sandfärgat med taggar under dagarna – och en dinosaurie.",
+    plus: true,
+  },
+  {
+    id: "fairytale",
+    name: "Saga",
+    dot: "linear-gradient(135deg, #f7b6d2 50%, #b9a2f0 50%)",
+    note: "Pastell och glitter, med ett sagoslott i hörnet.",
+    plus: true,
+  },
   // Five for work (6 Dec 2026). The owner asked for styles that are "för
   // vuxna och seriösa" — an office, a company, a hospital, a municipality.
   // Everything above was drawn for a child and a fridge. These have plain

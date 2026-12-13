@@ -2123,3 +2123,22 @@ shows the class copy alone, as before. The button that opens it says "Dela
 schemat" on wide screens (was "Dela med klassen"), and the Plus page points
 to "Dela schemat". Checked locally against the dev database at 1280 and 390
 px: signed out, on Plus without a page, and with one, both tabs each.
+
+**Three more Plus styles: Rymd, Dino and Saga (13 Dec 2026).** Twelve Plus
+styles in the picker's rows of five ended on a row of two, and the owner
+asked for three more so the rows come out even. They fill what the twelve
+lacked — space, an animal and a fairy tale — and are built like Sport and
+Robot: variables, a heading face, a day row of their own, a style picture and
+a wide drawing. **Rymd** (`space`) is the third dark paper, deep blue-violet
+with a warm yellow, Fredoka, small stars in the header's background and a
+planet with a rocket. **Dino** (`dino`) is sand and leaf green with a row of
+spikes under the days and a stegosaurus; its face, Chewy, is for the heading
+and the days only, since in the lessons it closed the letters up. **Saga**
+(`fairytale`) is pastel pink and lilac, Berkshire Swash for the heading with
+a sparkle each side, a double rule, the days in italics and a castle. Each
+face is loaded like the other style faces (`preload: false`). Ink-saving takes
+away Rymd's stars, Dino's spikes (a plain black rule instead) and Saga's
+colours. The count by "Visa fler stilar" (20 now) and the Plus page's
+list follow the theme list on their own. Checked locally on the start
+page's example, in colour and in ink-saving, and on `/print`, where each
+face was loaded.
