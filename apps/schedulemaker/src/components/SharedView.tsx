@@ -167,6 +167,7 @@ export default function SharedView({
             theme={state.theme}
             illustration={state.illustration}
             caps={state.caps}
+            details={state.details}
           />
         </div>
       </FitToWidth>

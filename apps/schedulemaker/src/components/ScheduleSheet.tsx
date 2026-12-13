@@ -485,6 +485,7 @@ function MergedCard({
   lessons,
   glossary,
   editable,
+  details = true,
   choosing,
   fit,
   onKeepAll,
@@ -493,6 +494,8 @@ function MergedCard({
   lessons: Lesson[];
   glossary: Glossary;
   editable: boolean;
+  /** Room and teacher on each row. The note is there either way. */
+  details?: boolean;
   /** Nobody has decided yet: a row is an answer, not a lesson to edit. */
   choosing?: boolean;
   /** Type sized to the lesson's own minutes — see optionFit. */
@@ -531,7 +534,7 @@ function MergedCard({
           const subject = say(l.subject, glossary.subjects) ?? l.subject;
           const teacher = say(l.teacher, glossary.teachers);
           const tint = glossary.colors?.[l.subject.trim()];
-          const detail = [l.room, teacher, l.note].filter(Boolean).join(SEP);
+          const detail = (details ? [l.room, teacher, l.note] : [l.note]).filter(Boolean).join(SEP);
 
           return (
             <li
@@ -575,6 +578,7 @@ function LessonCard({
   compact,
   tight,
   icons,
+  details = true,
   onEdit,
 }: {
   lesson: Lesson;
@@ -586,13 +590,15 @@ function LessonCard({
   tight?: boolean;
   /** Draw the subject's little picture. */
   icons?: boolean;
+  /** Room and teacher under the subject. The note is there either way. */
+  details?: boolean;
   onEdit?: () => void;
 }) {
   const subject = say(lesson.subject, glossary.subjects) ?? lesson.subject;
   const teacher = say(lesson.teacher, glossary.teachers);
   const tint = glossary.colors?.[lesson.subject.trim()];
   const pause = isBreak(lesson.subject);
-  const where = [lesson.room, teacher, lesson.note].filter(Boolean).join(SEP);
+  const where = (details ? [lesson.room, teacher, lesson.note] : [lesson.note]).filter(Boolean).join(SEP);
 
   return (
     <div
@@ -643,6 +649,7 @@ export default function ScheduleSheet({
   theme = "",
   illustration = true,
   caps = false,
+  details = true,
   onChange,
   onEditLesson,
   onAddLesson,
@@ -661,6 +668,12 @@ export default function ScheduleSheet({
   illustration?: boolean;
   /** Subject names in capitals. A class on the sheet; the rest is CSS. */
   caps?: boolean;
+  /**
+   * Room and teacher under each lesson. Only for the finished sheet: while
+   * editing they are always there, since step two is where the teachers are
+   * named and the times are checked against the original.
+   */
+  details?: boolean;
   onChange?: (next: Schedule) => void;
   onEditLesson?: (weekId: string, dayId: string, lesson: Lesson) => void;
   onAddLesson?: (weekId: string, dayId: string) => void;
@@ -736,6 +749,7 @@ export default function ScheduleSheet({
             lessons={kept}
             glossary={glossary}
             editable={editable}
+            details={details || editable}
             choosing={asking}
             // An open question keeps its full size and floats over the grid;
             // it has buttons to hit, and it stops existing once answered.
@@ -761,6 +775,7 @@ export default function ScheduleSheet({
             compact={room !== null && room < COMPACT_PX}
             tight={room !== null && room < TIGHT_PX}
             icons={icons}
+            details={details || editable}
             onEdit={() => onEditLesson?.(week.id, day.id, kept[0])}
           />
         )}

@@ -114,6 +114,7 @@ const DEFAULTS = {
   icons: true,
   illustration: true,
   caps: false,
+  details: true,
 } as const;
 
 /** The start page's example: what can be tried on it, and how it starts. */
@@ -166,6 +167,8 @@ export default function SchedulerApp({
   const [illustration, setIllustration] = useState<boolean>(DEFAULTS.illustration);
   /** Subject names in capitals: the letters a six-year-old learns first. */
   const [caps, setCaps] = useState<boolean>(DEFAULTS.caps);
+  /** Room and teacher under each lesson (13 Dec 2026, the owner's ask): off for a cleaner sheet. */
+  const [details, setDetails] = useState<boolean>(DEFAULTS.details);
   /**
    * What the start page's example is wearing: a style and four switches of its
    * own, which a visit always finds at their defaults.
@@ -291,6 +294,7 @@ export default function SchedulerApp({
             icons: s.icons ?? DEFAULTS.icons,
             illustration: s.illustration ?? DEFAULTS.illustration,
             caps: s.caps ?? DEFAULTS.caps,
+            details: s.details ?? DEFAULTS.details,
           };
           setGlossary(restored.glossary);
           setTheme(restored.theme);
@@ -298,6 +302,7 @@ export default function SchedulerApp({
           setIcons(restored.icons);
           setIllustration(restored.illustration);
           setCaps(restored.caps);
+          setDetails(restored.details);
           setPaper(restored.paper);
           const id = typeof s.savedId === "string" ? s.savedId : undefined;
           setSavedId(id);
@@ -318,7 +323,7 @@ export default function SchedulerApp({
 
   /** Everything a save sends, as text — also what "has it changed since?" compares. */
   const sheetNow = schedule
-    ? JSON.stringify({ schedule, glossary, theme, paper, ink, icons, illustration, caps } satisfies SheetState)
+    ? JSON.stringify({ schedule, glossary, theme, paper, ink, icons, illustration, caps, details } satisfies SheetState)
     : null;
   const unsaved = sheetNow !== null && sheetNow !== savedAs;
 
@@ -337,6 +342,7 @@ export default function SchedulerApp({
             icons,
             illustration,
             caps,
+            details,
             savedId,
             dirty: savedId ? unsaved : undefined,
           } satisfies Stored),
@@ -345,7 +351,7 @@ export default function SchedulerApp({
     } catch {
       /* a full or disabled store just means edits don't survive a reload */
     }
-  }, [loaded, schedule, glossary, theme, paper, ink, icons, illustration, caps, savedId, unsaved]);
+  }, [loaded, schedule, glossary, theme, paper, ink, icons, illustration, caps, details, savedId, unsaved]);
   /**
    * Two kinds of schedule are edited here, and they get different rows above
    * them. One that is being made has the three steps. One that was saved and
@@ -452,7 +458,7 @@ export default function SchedulerApp({
       let blob: Blob | null = null;
       if (PRINT_ON_SERVER) {
         try {
-          const state: SheetState = { schedule, glossary, theme, paper, ink, icons, illustration, caps };
+          const state: SheetState = { schedule, glossary, theme, paper, ink, icons, illustration, caps, details };
           const res = await fetch("/api/pdf", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -662,6 +668,8 @@ export default function SchedulerApp({
         setIcons(look.icons);
         setIllustration(look.illustration);
         setCaps(look.caps);
+        // Not one of the start page's switches: a new schedule shows them.
+        setDetails(DEFAULTS.details);
         // Written here and now, not left to the effect that normally keeps
         // storage up to date: the editor reads storage as it opens, and that
         // must not be a race with this page's next render. No savedId — this
@@ -810,6 +818,7 @@ export default function SchedulerApp({
     setIcons(DEFAULTS.icons);
     setIllustration(DEFAULTS.illustration);
     setCaps(DEFAULTS.caps);
+    setDetails(DEFAULTS.details);
     setSample(SAMPLE_LOOK);
     setMode("edit");
     setOpenLesson(null);
@@ -1258,6 +1267,7 @@ export default function SchedulerApp({
                   {/* Beside the styles, not among them: they apply to whichever
                       one is chosen. */}
                   <Check label="Ämnessymboler" on={icons} onChange={setIcons} />
+                  <Check label="Sal och lärare" on={details} onChange={setDetails} />
                   <Check label="Versaler" on={caps} onChange={setCaps} />
                   <Check label="Illustration" on={illustration} onChange={setIllustration} />
                   <Check label="Bläcksnål utskrift" on={ink} onChange={setInk} />
@@ -1450,7 +1460,7 @@ export default function SchedulerApp({
           <PrintFit
             pageHeightMm={parseInt(sheetPaper.h, 10)}
             pageWidthMm={parseInt(sheetPaper.w, 10)}
-            deps={`${JSON.stringify(schedule)}|${editing}|${paper}|${theme}|${ink}|${icons}|${illustration}|${caps}`}
+            deps={`${JSON.stringify(schedule)}|${editing}|${paper}|${theme}|${ink}|${icons}|${illustration}|${caps}|${details}`}
             onFit={setFit}
           />
 
@@ -1467,6 +1477,7 @@ export default function SchedulerApp({
                 theme={theme}
                 illustration={illustration}
                 caps={caps}
+                details={details}
                 onChange={setSchedule}
                 onEditLesson={(weekId, dayId, lesson) => setOpenLesson({ weekId, dayId, lesson })}
                 onAddLesson={addLesson}

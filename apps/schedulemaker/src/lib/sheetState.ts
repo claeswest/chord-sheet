@@ -31,6 +31,12 @@ export type SheetState = {
   illustration: boolean;
   /** Subject names in capitals, for a child who has learnt those letters first. */
   caps: boolean;
+  /**
+   * Room and teacher under each lesson. Off for a sheet that says only what
+   * and when — a young child in one classroom with one teacher all day. A
+   * lesson's note is shown either way.
+   */
+  details: boolean;
 };
 
 /** Where this browser keeps the schedule being worked on. */
@@ -50,6 +56,7 @@ export type StoredSheet = {
   icons?: boolean;
   illustration?: boolean;
   caps?: boolean;
+  details?: boolean;
   /**
    * The saved schedule this one is, for someone with an account: set when it
    * is saved or opened from "Mina scheman", so the next save updates that one
@@ -197,5 +204,8 @@ export function cleanState(input: unknown): SheetState | null {
     // Off unless asked for: every schedule made before the switch existed
     // has none, and has to print as it did.
     caps: i.caps === true,
+    // On unless turned off: every schedule made before the switch existed
+    // shows them, and has to print as it did.
+    details: i.details !== false,
   };
 }

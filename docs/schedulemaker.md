@@ -2076,3 +2076,17 @@ step two; a new schedule still shares only from step three. On phones the
 row's four buttons are a size smaller so they stay on one line at 360 px and
 up; at 320 px "Ta bort" wraps to a line of its own. Checked on a laptop
 against the dev database at 1280, 390, 360 and 320 px.
+
+**A switch "Sal och lärare" (13 Dec 2026).** The owner asked for a cleaner
+sheet. Step three has a fifth switch, after "Ämnessymboler": on (the
+default), room and teacher are under each lesson as before; off, they are
+not, and a lesson's note still is ("Ta med gympapåse"). One switch rather
+than two, since hiding only the one is rarely wanted. While editing (step
+two) they are always shown: that is where the teachers are named and the
+times checked against the original. The choice is a field of the sheet,
+`details` in `SheetState`, absent meaning on, so every schedule made before
+prints as it did; it is saved with the schedule, sent with "Skapa PDF" and
+shown on a Plus page. It is not in a shared link, like the rest of one's
+choices, and not among the start page's switches. Checked on a laptop with a
+schedule seeded in the browser (no reading): on, off, after a reload, the
+PDF request, and the print page the PDF is made from, at 1280 and 390 px.
