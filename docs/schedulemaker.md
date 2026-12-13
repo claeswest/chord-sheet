@@ -641,6 +641,20 @@ existed, so anyone with a schedule could never see it again without pressing
 "Börja om", which throws the schedule away. The editor had no logo and no way
 home, and the only link to an account was a small grey word in a corner.
 
+**The way back up to the upload (13 Dec 2026).** On a phone the start page is
+some nine screens long and its one action is on the first of them. Where the
+page is one column (900 px and narrower), a pill at the bottom of the screen
+— "↑ Ladda upp schemat" — appears once the upload panel has been scrolled
+past, and leads back to it: the page glides up to the panel and the real
+button gets the focus, so its ring says which one. The owner asked for it and
+left the words open; it has the words of the button it leads to, so that what
+is pressed and what is arrived at are plainly the same thing. It is not there
+while a photo is being read, and not on a wide screen. The site's foot has
+room under its last line on that page, so the pill never lies on top of it
+(`body:has(.to-upload)`; a browser without `:has()` gets the pill over the
+last line, nothing worse). Checked on a laptop at 390×780, 360×640, 820×1100
+and 1280×900; not on a real phone.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |

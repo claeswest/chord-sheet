@@ -1136,6 +1136,32 @@ kbd {
 .landing-foot p + p { margin-top: 8px; }
 .landing-foot a { color: var(--brand); text-underline-offset: 3px; }
 
+/* The way back up to the upload. Only where the page is one column: there
+   the upload is a long way above whoever has read on. A pill and not a bar
+   across the screen, so that the styles being tried under it keep their
+   room, and so that it is not mistaken for the bar of the steps after this. */
+.to-upload { display: none; }
+.upload-panel { scroll-margin-top: 14px; }
+@media (max-width: 900px) {
+  .to-upload {
+    display: inline-flex; align-items: center; gap: 8px;
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30;
+    transform: translate(-50%, 14px); opacity: 0; visibility: hidden;
+    padding: 13px 22px 13px 18px; border: 0; border-radius: 999px;
+    background: #1a1a1a; color: #fff; font: inherit; font-size: 15.5px; font-weight: 650; white-space: nowrap;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.22), 0 0 0 3px rgb(255 255 255 / 0.85);
+    cursor: pointer;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+  }
+  .to-upload.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+  .to-upload svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .to-upload:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 3px; }
+  /* Room under the last line of the page, which the pill would otherwise
+     lie on top of with nothing further down to scroll to. */
+  body:has(.to-upload) .site-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { .to-upload { transition: none; } }
+
 /* ── The foot of the site ────────────────────────────────────────────────
    See SiteFooter.tsx. As wide as the window, with its contents set to the
    bar's width so that its mark stands under the bar's. The site's colour

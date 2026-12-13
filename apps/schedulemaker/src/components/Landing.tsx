@@ -487,6 +487,33 @@ export default function Landing({
     if (typing) area.current?.focus();
   }, [typing]);
 
+  // Whether the upload has been scrolled past. The page is long on a phone —
+  // the example, seventeen styles, three steps, two specimens — and its one
+  // action is at the top of it. Past that, a button along the bottom leads
+  // back up (the owner asked for it, 13 Dec 2026). Shown by the stylesheet
+  // on small screens only: beside the hero on a wide one the way back is short.
+  const panel = useRef<HTMLDivElement>(null);
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    // Above the screen, not merely out of it: before the first scroll the
+    // panel can be below the fold on a short screen, and then it is ahead.
+    const seen = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.bottom <= 0));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  const toUpload = () => {
+    const el = panel.current;
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    // The real button gets the focus, and with it the ring that says "this
+    // one". Without scrolling to it: the line above already goes to the top
+    // of the panel, which is where the heading is.
+    el.querySelector<HTMLInputElement>("input.filein")?.focus({ preventScroll: true });
+  };
+
   const drop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
@@ -520,7 +547,7 @@ export default function Landing({
             för kylskåpet.
           </p>
 
-          <div className="upload-panel">
+          <div className="upload-panel" ref={panel}>
             {/* The whole job, before it starts: this is step one of three. */}
             <Stepper current={1} />
             <h2>Börja här</h2>
@@ -964,6 +991,19 @@ export default function Landing({
       {/* The links to the guides were here, as a row of small words under
           everything ("Läs mer"). They are in the site's foot since 6 Dec
           2026 — see SiteFooter.tsx — which is on this page too. */}
+
+      {/* The way back up to the upload, on a small screen. It has the words of
+          the button it leads to, so that what is pressed and what is arrived
+          at are plainly the same thing, and an arrow for where that is.
+          Always in the page and hidden by a class, so that it can glide in;
+          hidden, it is out of the tab order too. Not while a photo is being
+          read: there is nothing to upload then. */}
+      <button type="button" className={`to-upload ${past && !working ? "on" : ""}`} onClick={toUpload}>
+        <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+          <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+        </svg>
+        Ladda upp schemat
+      </button>
 
       {dragging && (
         <div className="dropnote" aria-hidden>
