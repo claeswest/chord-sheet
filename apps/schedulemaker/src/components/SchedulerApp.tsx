@@ -118,13 +118,14 @@ const DEFAULTS = {
 } as const;
 
 /** The start page's example: what can be tried on it, and how it starts. */
-type SampleLook = { theme: string; ink: boolean; icons: boolean; illustration: boolean; caps: boolean };
+type SampleLook = { theme: string; ink: boolean; icons: boolean; illustration: boolean; caps: boolean; details: boolean };
 const SAMPLE_LOOK: SampleLook = {
   theme: DEFAULTS.theme,
   ink: DEFAULTS.ink,
   icons: DEFAULTS.icons,
   illustration: DEFAULTS.illustration,
   caps: DEFAULTS.caps,
+  details: DEFAULTS.details,
 };
 
 /**
@@ -668,8 +669,7 @@ export default function SchedulerApp({
         setIcons(look.icons);
         setIllustration(look.illustration);
         setCaps(look.caps);
-        // Not one of the start page's switches: a new schedule shows them.
-        setDetails(DEFAULTS.details);
+        setDetails(look.details);
         // Written here and now, not left to the effect that normally keeps
         // storage up to date: the editor reads storage as it opens, and that
         // must not be a race with this page's next render. No savedId — this
@@ -1104,6 +1104,8 @@ export default function SchedulerApp({
           onIllustration={(on) => setSample((s) => ({ ...s, illustration: on }))}
           caps={sample.caps}
           onCaps={(on) => setSample((s) => ({ ...s, caps: on }))}
+          details={sample.details}
+          onDetails={(on) => setSample((s) => ({ ...s, details: on }))}
           accounts={account ? account.enabled : accountsFromPage}
           plus={account?.plan === "plus"}
           signedIn={Boolean(account?.email)}
@@ -1267,8 +1269,8 @@ export default function SchedulerApp({
                   {/* Beside the styles, not among them: they apply to whichever
                       one is chosen. */}
                   <Check label="Ämnessymboler" on={icons} onChange={setIcons} />
-                  <Check label="Sal och lärare" on={details} onChange={setDetails} />
                   <Check label="Versaler" on={caps} onChange={setCaps} />
+                  <Check label="Sal och lärare" on={details} onChange={setDetails} />
                   <Check label="Illustration" on={illustration} onChange={setIllustration} />
                   <Check label="Bläcksnål utskrift" on={ink} onChange={setInk} />
                 </div>

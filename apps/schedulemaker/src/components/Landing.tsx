@@ -380,6 +380,8 @@ export default function Landing({
   onIllustration,
   caps,
   onCaps,
+  details,
+  onDetails,
   accounts = false,
   plus = false,
   signedIn = false,
@@ -400,6 +402,9 @@ export default function Landing({
   onIllustration: (on: boolean) => void;
   caps: boolean;
   onCaps: (on: boolean) => void;
+  /** Room and teacher under each lesson. */
+  details: boolean;
+  onDetails: (on: boolean) => void;
   /** Whether this site has accounts. Decides what the privacy text may promise. */
   accounts?: boolean;
   /** Whether whoever is here is on Plus, and so may choose its styles. */
@@ -761,6 +766,7 @@ export default function Landing({
                     theme={shown}
                     illustration={illustration}
                     caps={caps}
+                    details={details}
                   />
                 </FitToWidth>
               </div>
@@ -925,7 +931,7 @@ export default function Landing({
                 its own. What is drawn on the sheet first, and the one that is a
                 question about your printer rather than your taste last. */}
             <div className="inkrow">
-              {/* Why these four are not among the pictures. */}
+              {/* Why these five are not among the pictures. */}
               <p className="style-group">Gäller alla stilar</p>
               <Check
                 label="Ämnessymboler"
@@ -945,6 +951,17 @@ export default function Landing({
                 onChange={(on) => {
                   setBefore(false);
                   onCaps(on);
+                }}
+              />
+              {/* After the two about the subject: what else a lesson says. Off
+                  for a young child in one room with one teacher all day. */}
+              <Check
+                label="Sal och lärare"
+                hint="under varje lektion – utan dem blir schemat luftigare"
+                on={details}
+                onChange={(on) => {
+                  setBefore(false);
+                  onDetails(on);
                 }}
               />
               <Check

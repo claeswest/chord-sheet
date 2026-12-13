@@ -2087,6 +2087,10 @@ times checked against the original. The choice is a field of the sheet,
 `details` in `SheetState`, absent meaning on, so every schedule made before
 prints as it did; it is saved with the schedule, sent with "Skapa PDF" and
 shown on a Plus page. It is not in a shared link, like the rest of one's
-choices, and not among the start page's switches. Checked on a laptop with a
+choices. The same day it was put among the start page's switches too, third,
+after "Versaler" (the editor has the same order), with the hint "under varje
+lektion – utan dem blir schemat luftigare"; what is chosen there follows a
+new schedule into the editor, as the other four do. Checked there with the
+read answered in the browser, not by the AI. Checked on a laptop with a
 schedule seeded in the browser (no reading): on, off, after a reload, the
 PDF request, and the print page the PDF is made from, at 1280 and 390 px.
