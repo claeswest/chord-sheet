@@ -210,6 +210,17 @@ function StepShot({ shot }: { shot: Shot }) {
   );
 }
 
+/**
+ * The week the example at the top was made from, as it came home from school.
+ * The same photograph as in step one and under "Känner du igen det här?" —
+ * here in its own colours, since this is where it is set against the result.
+ */
+const ORIGINAL = {
+  src: "/solglantan.webp",
+  size: [900, 990] as [number, number],
+  alt: "Foto av skolans utskrivna schema för klass 3B, samma vecka som exemplet: en tidsaxel från 06:00 till 17:30 där mer än hälften är grått, och lektioner märkta med förkortningar som SO, MA och KRN.",
+};
+
 const BENEFITS: [string, string][] = [
   ["Namn i stället för förkortningar", "MA blir Matematik och KRN blir Karin. Lärarnas namn skriver du in en gång – sen står de överallt."],
   ["Du ser hur lång dagen är", "En lång lektion blir en stor ruta och en kort blir liten. Du ser direkt när det är rast och när skoldagen slutar."],
@@ -492,6 +503,13 @@ export default function Landing({
   // action is at the top of it. Past that, a button along the bottom leads
   // back up (the owner asked for it, 13 Dec 2026). Shown by the stylesheet
   // on small screens only: beside the hero on a wide one the way back is short.
+  // Which of the two the example shows: the school's printout, or what this
+  // app made of it. The change is the product, and until 13 Dec 2026 the two
+  // only met far down the page. Choosing a style or a switch goes back to the
+  // result, since that is what they change.
+  const [before, setBefore] = useState(false);
+  const original = useRef<HTMLDialogElement>(null);
+
   const panel = useRef<HTMLDivElement>(null);
   const [past, setPast] = useState(false);
   useEffect(() => {
@@ -581,6 +599,13 @@ export default function Landing({
                   "Ladda upp schemat"
                 )}
               </label>
+              {/* The two things that decide whether the button is pressed, on
+                  a line of their own straight under it. They began the small
+                  print under the panel, where they were the first of three
+                  sentences in grey. */}
+              <p className="free-line">
+                Gratis <span aria-hidden>·</span> Inget konto behövs
+              </p>
               <p className="or" role="status">
                 {working ? (
                   waiting
@@ -596,7 +621,11 @@ export default function Landing({
                       </span>{" "}
                       för att klistra in en skärmbild.
                     </span>
-                    <span className="on-touch">Fota schemat direkt eller välj en bild du redan har.</span>
+                    {/* With what the line over the button says with a mouse:
+                        that line is not shown where this one is. */}
+                    <span className="on-touch">
+                      Fota schemat direkt eller välj en bild du redan har. Lite snett går bra.
+                    </span>
                   </>
                 )}
               </p>
@@ -662,36 +691,84 @@ export default function Landing({
               at the foot of the page, and making it twice reads as protesting.
               What belongs beside the button is only what you need before you
               press it.
-              Three plain sentences, one fact each. It was "Schemat läses av med
+              Two plain sentences, one fact each; that it is free and needs no
+              account is under the button since 13 Dec 2026. It was "Schemat läses av med
               AI hos Google och sparas inte hos oss", which the owner read twice
               without being sure what happens to the photo: it did not say that
               the photo is sent anywhere, or what is not kept. */}
           <p className="fineprint">
-            Gratis, och du behöver inget konto. Bilden skickas till Googles AI-tjänst, som läser av
-            schemat. Vi sparar varken bilden eller schemat.
+            Bilden skickas till Googles AI-tjänst, som läser av schemat. Vi sparar varken bilden
+            eller schemat.
           </p>
         </div>
 
         {/* The label is visible text inside the figure, so it is the figure's
             accessible name already. An aria-label on top of it made a screen
             reader read the same sentence twice. */}
-        <figure className="hero-sheet">
+        <figure className="hero-sheet" aria-label="Exempel: samma skolvecka före och efter">
           {/* The style is applied to this figure, so the swatches below change
               the actual sheet rather than a picture of one — and the choice is
               lifted to the app, so it is still yours after you upload. */}
-          <p className="preview-label">Så här kan ert schema se ut</p>
-          <div className="paper" data-theme={shown || undefined} data-ink={ink ? "save" : undefined}>
-            <FitToWidth>
-              <ScheduleSheet
-                schedule={SAMPLE_SCHEDULE}
-                glossary={SAMPLE_GLOSSARY}
-                icons={icons}
-                theme={shown}
-                illustration={illustration}
-                caps={caps}
-              />
-            </FitToWidth>
+          {/* Two buttons with a state each, not a slider: a slider across a
+              photograph and a sheet of different shapes shows half of each and
+              all of neither. The line "Så här kan ert schema se ut" stood
+              here; the two words on the buttons say it. */}
+          <div className="ba" role="group" aria-label="Vad exemplet visar">
+            <button type="button" aria-pressed={before} onClick={() => setBefore(true)}>
+              Skolans original
+            </button>
+            <button type="button" aria-pressed={!before} onClick={() => setBefore(false)}>
+              Fixat schema
+            </button>
           </div>
+          <div className="paper" data-theme={shown || undefined} data-ink={ink ? "save" : undefined}>
+            {/* The photograph lies over the sheet and takes its shape, so
+                that nothing on the page moves when the two are switched. It
+                is cut to the days and the lessons; pressed, it opens whole. */}
+            <div className={`paper-in ${before ? "is-before" : ""}`}>
+              <div aria-hidden={before || undefined}>
+                <FitToWidth>
+                  <ScheduleSheet
+                    schedule={SAMPLE_SCHEDULE}
+                    glossary={SAMPLE_GLOSSARY}
+                    icons={icons}
+                    theme={shown}
+                    illustration={illustration}
+                    caps={caps}
+                  />
+                </FitToWidth>
+              </div>
+              <button
+                type="button"
+                className="paper-before"
+                aria-label="Visa skolans schema i stor bild"
+                onClick={() => original.current?.showModal()}
+              >
+                <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} decoding="async" alt="" />
+                <span className="step-zoom" aria-hidden>
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <circle cx="10.5" cy="10.5" r="6" />
+                    <path d="M15 15l5 5M10.5 8v5M8 10.5h5" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+          <dialog
+            ref={original}
+            className="shot-dialog"
+            aria-label="Skolans schema i stor bild"
+            onClick={(e) => {
+              if (e.target === original.current) original.current?.close();
+            }}
+          >
+            <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} loading="lazy" alt={ORIGINAL.alt} />
+            <form method="dialog">
+              <button className="shot-close" aria-label="Stäng">
+                ×
+              </button>
+            </form>
+          </dialog>
 
           <div className="style-panel">
             {/* Says what is chosen and for what. It was "Hitta er stil" over
@@ -775,6 +852,7 @@ export default function Landing({
                       aria-pressed={shown === t.id}
                       aria-label={locked(t) ? `${t.name} – ingår i Plus` : t.name}
                       onClick={() => {
+                        setBefore(false);
                         if (locked(t)) setTrying(t.id);
                         else {
                           setTrying(null);
@@ -827,7 +905,10 @@ export default function Landing({
                 label="Ämnessymboler"
                 hint="en liten bild vid varje ämne, för den som inte läser än"
                 on={icons}
-                onChange={onIcons}
+                onChange={(on) => {
+                  setBefore(false);
+                  onIcons(on);
+                }}
               />
               {/* Next to the symbols: both are about how a subject is shown
                   to a child who is only starting to read. */}
@@ -835,19 +916,28 @@ export default function Landing({
                 label="Versaler"
                 hint="ämnena med STORA BOKSTÄVER, för den som nyss har börjat läsa"
                 on={caps}
-                onChange={onCaps}
+                onChange={(on) => {
+                  setBefore(false);
+                  onCaps(on);
+                }}
               />
               <Check
                 label="Illustration"
                 hint="en liten teckning uppe i hörnet, olika för varje stil"
                 on={illustration}
-                onChange={onIllustration}
+                onChange={(on) => {
+                  setBefore(false);
+                  onIllustration(on);
+                }}
               />
               <Check
                 label="Bläcksnål utskrift"
                 hint="svart på vitt utan färgade rutor – snällt mot skrivaren"
                 on={ink}
-                onChange={onInk}
+                onChange={(on) => {
+                  setBefore(false);
+                  onInk(on);
+                }}
               />
             </div>
           </div>

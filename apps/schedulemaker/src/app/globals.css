@@ -816,6 +816,57 @@ kbd {
 }
 
 .hero-sheet { margin: 0; }
+/* What the example shows: the school's printout, or what was made of it. Two
+   halves of one control, the chosen one lifted off the ground. */
+.ba {
+  display: inline-flex; gap: 3px; padding: 3px; margin: 0 0 12px;
+  background: #e9e7f1; border-radius: 11px;
+}
+.ba button {
+  padding: 7px 14px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 600; color: #5b5865; white-space: nowrap;
+}
+.ba button:hover { color: #1a1a1a; }
+.ba button[aria-pressed="true"] { background: #fff; color: #1a1a1a; box-shadow: 0 1px 2px rgb(20 20 40 / 0.14); }
+.ba button:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 1px; }
+.paper-in { position: relative; }
+/* The photograph, over the sheet and in its frame. Always there, so that it
+   is fetched before it is asked for; unseen, it cannot be pressed or reached
+   with a keyboard either. */
+.paper-before {
+  position: absolute; inset: 0; padding: 0; border: 1px solid #e6e6ec; border-radius: 12px; overflow: hidden;
+  background: #fff; cursor: zoom-in; font: inherit;
+  opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+}
+.paper-in.is-before .paper-before { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* Cut to the row of days and the lessons under it: the top of the paper and
+   the grey afternoon are what the frame, which is the sheet's shape, has no
+   room for. */
+.paper-before img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; }
+.paper-before:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 2px; }
+.paper-before:hover .step-zoom { color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .paper-before { transition: none; } }
+@media (max-width: 480px) {
+  .ba { display: flex; }
+  .ba button { flex: 1 1 0; min-width: 0; padding: 8px 6px; }
+}
+/* Free, and no account: under the button, in the middle, in black. */
+.free-line { margin: 12px 0 0; text-align: center; font-size: 13.5px; font-weight: 650; color: #1a1a1a; }
+.free-line span { margin: 0 3px; color: #8a8a99; }
+/* On a phone the panel is the button and what is needed to press it. The
+   three steps and "Börja här" are a screen's worth of preamble there; the
+   heading stays for whoever hears the page instead of seeing it. */
+@media (max-width: 600px) {
+  .upload-panel .stepper { display: none; }
+  .upload-panel h2 {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+}
+/* With a finger the line under the button says what this one does. */
+@media (hover: none) and (pointer: coarse) { .upload-hint { display: none; } }
+/* And where all three are gone the button is the first thing in the panel. */
+@media (max-width: 600px) and (hover: none) and (pointer: coarse) { .hero .upload-panel .start { margin-top: 0; } }
 .hero-sheet .fit-outer {
   background: #fff; border: 1px solid #e6e6ec; border-radius: 12px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 18px 44px -12px rgba(20, 20, 40, 0.22);
@@ -2320,7 +2371,6 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .upload-panel .pickfile { justify-content: center; width: 100%; border-radius: 10px; }
 .upload-panel .or { line-height: 1.65; }
 .hero-copy .fineprint { margin-top: 18px; max-width: 54ch; font-size: 12px; line-height: 1.65; }
-.preview-label { margin: 0 0 12px; color: #625d71; font-size: 12px; font-weight: 600; }
 .style-panel { margin-top: 20px; padding: 22px; background: #fff; border: 1px solid #e3e0ec; border-radius: 16px; }
 /* The three switches, one under the other. */
 .style-panel .inkrow { display: grid; justify-content: start; gap: 12px; border-top: 1px solid #eeeaf3; padding-top: 16px; margin-top: 16px; }

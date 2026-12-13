@@ -673,6 +673,40 @@ is why they are not among the pictures. Measured at 360, 390, 430, 820 and
 1280 px in Chrome: every picture the same size and no name cut. Not seen in
 Safari on a phone, which is where the fault was reported.
 
+**Before and after at the top, and a shorter upload panel (13 Dec 2026).**
+The owner had another assistant review the start page and chose two of its
+five points to do first.
+
+- **The example can be switched to the school's own printout.** Two buttons
+  over it, "Skolans original" and "Fixat schema", the second chosen from the
+  start. The change is the product, and the two only met far down the page.
+  The photograph is `/solglantan.webp`, the week the example was made from,
+  in its own colours. It lies over the sheet and takes the sheet's shape, so
+  nothing on the page moves when the two are switched; it is cut to the row of
+  days and the lessons, and opens whole when pressed (the dialog of the three
+  steps). Choosing a style or a switch goes back to the result. The line "Så
+  här kan ert schema se ut" is gone: the buttons say it. Two buttons and not a
+  slider, because a slider across a photograph and a sheet of different shapes
+  shows half of each and all of neither.
+- **The upload panel says less.** "Gratis · Inget konto behövs" is a line of
+  its own straight under the button; it was the first of three grey sentences
+  under the panel, which now has the two about Google's AI and about nothing
+  being kept. On a phone (600 px and narrower) the three steps and "Börja
+  här" are not shown — the heading stays for a screen reader — and with a
+  finger the line over the button is not shown either, since the line under
+  it says the same and now ends "Lite snett går bra". Measured at 390×844 the
+  button is 159 px higher for it (477 → 318) and the example 100 px higher
+  (813 → 713), with the switch over it on the first screen.
+- The review also said that Ctrl + V is offered on a phone. It is not: that
+  line is shown to a mouse, and a narrow window on a laptop is what the
+  reviewer looked at.
+
+Checked on a laptop at 390×844, 360×640, 820×1100 and 1280×900: the switch
+changes the picture and nothing else moves, the photograph fills the sheet's
+frame, pressing it opens it large, a style or a switch goes back to the
+result. Not checked on a real phone. Left for later, by the owner's choice:
+the example before the upload on a phone, and a shorter page.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |
