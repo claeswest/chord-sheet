@@ -1725,8 +1725,19 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
 
 /* The second way to share, in the share dialog — see components/LiveLink. */
 .dialog.share { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; }
-.live-link { margin-top: 22px; padding-top: 18px; border-top: 1px solid #e4e4ea; }
-.live-link .panel-title .plus-tag { margin: 0 0 0 6px; vertical-align: 2px; }
+/* Who the schedule is for, above the one link that goes to them (13 Dec 2026).
+   The start page's before/after switch, stretched across the dialog. */
+.share-to { display: flex; gap: 3px; padding: 3px; margin: 12px 0 2px; background: #e9e7f1; border-radius: 11px; }
+.share-to button {
+  flex: 1 1 0; min-width: 0; padding: 8px 10px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 600; color: #5b5865;
+}
+.share-to button:hover { color: #1a1a1a; }
+.share-to button[aria-pressed="true"] { background: #fff; color: #1a1a1a; box-shadow: 0 1px 2px rgb(20 20 40 / 0.14); }
+.share-to button:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 1px; }
+.live-link { margin-top: 0; }
+.live-for { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #45454f; }
+.live-for + .share-lead { margin-top: 6px; }
 .live-link .confirm { margin-left: 0; flex-wrap: wrap; }
 .live-link .quiet { margin-left: 0; }
 .live-warning {

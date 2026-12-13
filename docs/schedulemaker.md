@@ -2107,3 +2107,19 @@ top. The three steps' words were gone over too: step two says what the names
 are for and that a group is chosen only where there is one, and step three
 names sharing with the class beside printing and the PDF. Checked at 1280,
 820, 390 and 360 px: nothing spills out of the picture or the page.
+
+**The share dialog asks who it is for, and shows one link (13 Dec 2026).**
+Where there are accounts it showed two links one under the other — "Dela en
+kopia med klassen" and "En egen webbsida för schemat" — and the owner found
+that more than most people would follow. Now it is "Dela schemat" with a
+switch at the top: **Med klassen** is the copy (`#s=`) that other parents
+put their own child's name on, as before; **Med familjen** is the schedule's
+own page (Plus), introduced as "för dem som ska se just ert schema – den
+andra föräldern, mor- och farföräldrar eller fritids", with its states as
+before (read about Plus / save first / make the page / the link). It opens
+on the family when the schedule already has a page, otherwise on the class.
+The family link has "Skicka länken" on phones too. A site without accounts
+shows the class copy alone, as before. The button that opens it says "Dela
+schemat" on wide screens (was "Dela med klassen"), and the Plus page points
+to "Dela schemat". Checked locally against the dev database at 1280 and 390
+px: signed out, on Plus without a page, and with one, both tabs each.

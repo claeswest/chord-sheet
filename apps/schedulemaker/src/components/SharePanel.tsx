@@ -11,6 +11,16 @@
 // from this sheet: the class and school that go, and the banner that stays.
 // If someone wrote the child's name where the class goes, this is where they
 // see it before anyone else does.
+//
+// Where there are accounts there are two links, and until 13 Dec 2026 the
+// dialog showed both, one under the other — a copy, and the schedule's own
+// page — which the owner found more than most people would follow. Now it
+// asks who the schedule is for and shows one: "Med klassen" is the copy that
+// other parents put their own child's name on; "Med familjen" is the page
+// that shows this child's schedule as saved, for the other parent,
+// grandparents or fritids. The two are told apart by who gets them, which a
+// parent knows, instead of by how they work, which a parent need not. It
+// opens on the family when the schedule already has a page.
 
 import { useEffect, useRef, useState } from "react";
 import LiveLink from "@/components/LiveLink";
@@ -49,6 +59,14 @@ export default function SharePanel({
   // until the page is running in one.
   const [canShare, setCanShare] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  /** Who the link is for. Only asked where there are accounts. */
+  const [to, setTo] = useState<"class" | "family">("class");
+  /** Once someone has chosen, a late answer about the page does not choose for them. */
+  const picked = useRef(false);
+  const choose = (next: "class" | "family") => {
+    picked.current = true;
+    setTo(next);
+  };
 
   useEffect(() => {
     let live = true;
@@ -94,8 +112,23 @@ export default function SharePanel({
         onClick={(e) => e.stopPropagation()}
       >
         <p className="panel-title" id="share-title">
-          {live ? "Dela en kopia med klassen" : "Dela schemat med klassen"}
+          {live ? "Dela schemat" : "Dela schemat med klassen"}
         </p>
+
+        {live && (
+          <div className="share-to" role="group" aria-label="Vem ska få schemat?">
+            <button type="button" aria-pressed={to === "class"} onClick={() => choose("class")}>
+              Med klassen
+            </button>
+            <button type="button" aria-pressed={to === "family"} onClick={() => choose("family")}>
+              Med familjen
+            </button>
+          </div>
+        )}
+
+        {/* Both are drawn and one is hidden, so that the page's state and
+            whatever was copied survive a look at the other. */}
+        <div hidden={to !== "class"}>
         <p className="share-lead">
           Alla i klassen har samma schema. Skicka länken i klasschatten, så slipper de andra fota och
           skriva in namnen – de sätter sitt eget barns namn överst, gör sina val och skriver ut.
@@ -163,14 +196,18 @@ export default function SharePanel({
             </button>
           )}
         </div>
+        </div>
 
         {live && (
           <>
-            {/* Two ways to share, and they differ in the one way that matters:
-                the copy above is frozen the moment it is sent, and this one
-                follows the schedule. Kept apart, each under its own heading,
-                so nobody takes one for the other. */}
-            <LiveLink {...live} />
+            <div hidden={to !== "family"}>
+              <LiveLink
+                {...live}
+                onFound={(has) => {
+                  if (has && !picked.current) setTo("family");
+                }}
+              />
+            </div>
             <div className="controls" style={{ marginTop: 18, marginBottom: 0 }}>
               <button onClick={onClose} style={{ marginLeft: "auto" }}>
                 Stäng

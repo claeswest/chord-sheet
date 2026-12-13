@@ -1,7 +1,8 @@
 "use client";
 
-// The second way to share, in the share dialog: a link that always shows the
-// latest saved version. See lib/linkDb.ts for what it is.
+// The share dialog's "Med familjen": a link that always shows the latest saved
+// version. See lib/linkDb.ts for what it is, and SharePanel for why it is
+// reached by saying who it is for.
 //
 // It has four states, and says which one it is in rather than showing a button
 // that does not work:
@@ -30,6 +31,7 @@ export default function LiveLink({
   unsaved,
   saving,
   onSave,
+  onFound,
 }: {
   plan: "free" | "plus" | undefined;
   signedIn: boolean;
@@ -39,6 +41,8 @@ export default function LiveLink({
   unsaved: boolean;
   saving: boolean;
   onSave: () => void;
+  /** Told once it is known whether the schedule already has a page. */
+  onFound?: (has: boolean) => void;
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -48,6 +52,9 @@ export default function LiveLink({
   /** "Stäng av länken" is armed before it fires: it breaks the link for everyone holding it. */
   const [closing, setClosing] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  // As in SharePanel: a share sheet is only known once the page runs in one.
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === "function"), []);
 
   const onPlus = signedIn && plan === "plus";
 
@@ -62,12 +69,19 @@ export default function LiveLink({
     setLoading(true);
     fetch(`/api/schedules/${savedId}/link`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => live && setToken(typeof d.token === "string" ? d.token : null))
+      .then((d) => {
+        if (!live) return;
+        const t = typeof d.token === "string" ? d.token : null;
+        setToken(t);
+        onFound?.(Boolean(t));
+      })
       .catch(() => live && setError("Det gick inte att se om schemat har en länk. Stäng och öppna rutan igen."))
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
+    // onFound is read when the answer comes; a new one each render is no reason to ask again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, savedId]);
 
   const url = token ? `${window.location.origin}/s/${token}` : null;
@@ -105,6 +119,15 @@ export default function LiveLink({
     }
   }
 
+  async function send() {
+    if (!url) return;
+    try {
+      await navigator.share({ title: "Schemat", url });
+    } catch {
+      /* closed the share sheet without choosing — not an error */
+    }
+  }
+
   async function copy() {
     if (!url) return;
     setCopied((await copyText(url, field.current)) ? "yes" : "by-hand");
@@ -112,8 +135,12 @@ export default function LiveLink({
 
   return (
     <section className="live-link" aria-labelledby="live-link-title">
-      <p className="panel-title" id="live-link-title">
-        En egen webbsida för schemat <span className="plus-tag now">Plus</span>
+      {/* Who it is for first: that is what the tab above asked. */}
+      <p className="live-for" id="live-link-title">
+        För dem som ska se just ert schema – den andra föräldern, mor- och farföräldrar eller
+        fritids.
+        {/* No Plus mark here: where Plus is missing the text under this says
+            "Det ingår i Plus", and a mark of its own ended up alone on a line. */}
       </p>
 
       {loading ? (
@@ -121,9 +148,9 @@ export default function LiveLink({
       ) : !url && !onPlus ? (
         <>
           <p className="share-lead">
-            Schemat får en egen sida som du skickar länken till. Där kan alla skriva ut det eller
-            ladda ner det som PDF. Ändrar du schemat ser alla det nya, utan att du skickar något
-            igen. Det ingår i Plus.
+            Schemat får en egen sida, med rubriken, som du skickar länken till. Där kan de skriva ut
+            det eller ladda ner det som PDF. Ändrar du schemat ser de det nya, utan att du skickar
+            något igen. Det ingår i Plus.
           </p>
           <Link href="/plus" className="btn">
             Läs om Plus →
@@ -141,7 +168,8 @@ export default function LiveLink({
       ) : url ? (
         <>
           <p className="share-lead">
-            Alla som har länken ser schemat som det är sparat, med rubriken. De behöver inget konto.
+            De ser schemat som det är sparat, med rubriken, och kan skriva ut det. Ändrar du och
+            sparar ser de det nya – samma länk hela terminen. De behöver inget konto.
           </p>
           <input
             ref={field}
@@ -166,7 +194,12 @@ export default function LiveLink({
             </p>
           )}
           <div className="controls" style={{ marginTop: 12, marginBottom: 0 }}>
-            <button className="primary" onClick={copy}>
+            {canShare && (
+              <button className="primary" onClick={send}>
+                Skicka länken
+              </button>
+            )}
+            <button className={canShare ? "" : "primary"} onClick={copy}>
               {copied === "yes" ? "Kopierad!" : "Kopiera länken"}
             </button>
             {closing ? (
@@ -189,9 +222,9 @@ export default function LiveLink({
       ) : (
         <>
           <p className="share-lead">
-            Schemat får en egen sida. Alla som har länken dit ser schemat som det är sparat, med
-            rubriken, och kan skriva ut det eller ladda ner det som PDF. Ändrar du och sparar ser
-            de det nya – ingen behöver få en ny länk. Du kan stänga av sidan när du vill.
+            Schemat får en egen sida. De som har länken ser det som det är sparat, med rubriken,
+            och kan skriva ut det eller ladda ner det som PDF. Ändrar du och sparar ser de det nya –
+            ingen behöver få en ny länk. Du kan stänga av sidan när du vill.
           </p>
           <button className="primary" onClick={turnOn} disabled={busy}>
             {busy ? "Skapar…" : "Skapa sidan"}

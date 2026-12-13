@@ -1311,7 +1311,7 @@ export default function SchedulerApp({
                       <button className="with-icon" onClick={() => setSharing(true)} disabled={openChoices > 0}>
                         <ShareIcon />
                         <span>
-                          Dela<span className="wide"> med klassen</span>
+                          Dela<span className="wide"> schemat</span>
                         </span>
                       </button>
                     )}
@@ -1356,7 +1356,7 @@ export default function SchedulerApp({
                     <button className="with-icon" onClick={() => setSharing(true)}>
                       <ShareIcon />
                       <span>
-                        Dela<span className="wide"> med klassen</span>
+                        Dela<span className="wide"> schemat</span>
                       </span>
                     </button>
                     <button className="with-icon" onClick={makePdf} disabled={makingPdf}>

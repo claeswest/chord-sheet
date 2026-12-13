@@ -154,7 +154,7 @@ export default async function PlusPage({
         <div className="plus-thanks" role="status">
           <p>
             <strong>Tack! Nu har du Plus.</strong> De nya stilarna finns bland de andra i steg tre,
-            och schemats egen webbsida skapar du under Dela med klassen.
+            och schemats egen webbsida skapar du under Dela schemat.
           </p>
           <p className="plus-next">
             <Link href="/scheman" className="btn primary">
@@ -179,7 +179,7 @@ export default async function PlusPage({
         <p className="plus-thanks" role="status">
           <strong>Du har Plus.</strong> Det är tilldelat ditt konto, så du betalar inget. De extra
           stilarna finns bland de andra i steg tre, och schemats egen webbsida skapar du under Dela
-          med klassen.
+          schemat.
         </p>
       )}
 
