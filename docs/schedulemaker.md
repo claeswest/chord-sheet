@@ -2094,3 +2094,16 @@ new schedule into the editor, as the other four do. Checked there with the
 read answered in the browser, not by the AI. Checked on a laptop with a
 schedule seeded in the browser (no reading): on, off, after a reload, the
 PDF request, and the print page the PDF is made from, at 1280 and 390 px.
+
+**Step two of "Från foto till kylskåp i tre steg" has a picture of its own
+(13 Dec 2026).** It was three lines of "MA → Matematik" on a pale card, which
+the owner found dull between a photograph and a finished sheet. Now it is
+drawn in the sheet's manner (`StepEdit` in Landing.tsx): a lesson as read,
+"MA / KRN" in a dashed grey box, an arrow, and the same lesson as "Matematik /
+Karin" in maths' own colour with its symbol; under them the editor's choice
+"Slöjd · välj det som gäller" with Textilslöjd chosen and Träslöjd beside it.
+The colour comes from the sample's glossary, so it matches the sheet at the
+top. The three steps' words were gone over too: step two says what the names
+are for and that a group is chosen only where there is one, and step three
+names sharing with the class beside printing and the PDF. Checked at 1280,
+820, 390 and 360 px: nothing spills out of the picture or the page.

@@ -26,7 +26,8 @@ import Check from "./Check";
 import Stepper from "./Stepper";
 import { LockIcon } from "./UiIcon";
 import { SAMPLE_SCHEDULE, SAMPLE_TEACHERS } from "@/lib/sample";
-import { EMPTY_GLOSSARY, codesIn, withDefaultColors, withKnownNames } from "@/lib/glossary";
+import { EMPTY_GLOSSARY, codesIn, edgeOn, inkOn, withDefaultColors, withKnownNames } from "@/lib/glossary";
+import SubjectIcon from "./SubjectIcon";
 import { THEMES, type Theme } from "@/lib/themes";
 import { isPdf } from "@/lib/pdfPage";
 
@@ -112,7 +113,7 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
   {
     title: "Fota schemat",
     // PDF is named: it is what most schools send, and the upload takes it.
-    body: "Ta en bild med mobilen, eller ladda upp en skärmbild eller en PDF. Har du schemat som text går det att klistra in.",
+    body: "Ta en bild med mobilen eller ladda upp en skärmbild eller PDF. Har du schemat som text kan du klistra in det.",
     aside: "Lite snett eller skrynkligt går bra.",
     shot: {
       src: "/solglantan.webp",
@@ -130,16 +131,16 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
     // parent who has already seen the choice. And the reminder to check the times
     // is here, where the checking is done, with its reason: it used to sit in
     // brackets in the lead of the section about the school's printout.
-    body: "Skriv in lärarnas namn en gång och välj ditt barns grupp i språk och slöjd.",
+    body: "Skriv in lärarnas namn en gång, så står de på varje lektion. Läser barnet språk eller slöjd i grupp väljer du vilken.",
     aside: "Kolla tiderna mot originalet – AI:n läser bra, men inte felfritt.",
-    caption: "Förkortningarna blir riktiga namn.",
+    caption: "Förkortningarna blir namn, och du väljer ert barns grupp.",
     icon: `<path d="M4 20l1.1-4.7L16.3 4.1a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L8.7 18.9Z"/><path d="M14.2 6.2l3.6 3.6"/>`,
   },
   {
     title: "Upp på kylskåpet",
     // The tip about several children ends the job it belongs to. It used to be
     // the last line of the privacy text at the foot of the page.
-    body: "Välj färger och stil. Skriv sedan ut på A4 eller A3, eller spara som PDF.",
+    body: "Välj stil och färger. Skriv sedan ut på A4 eller A3, spara som PDF eller dela med klassen.",
     aside: "Flera barn? Tryck på Börja om när det första är utskrivet och gör nästa.",
     // A picture of this page's own example with Äng pressed: the sheet and
     // nothing round it, 1196px wide (docs/schedulemaker.md says how). To be
@@ -161,12 +162,62 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
 // "förkortningar och koder", his wording: MA is the one, KRN the other. The
 // headings say "förkortningar" and stay on one line. The lead at the top goes
 // a step further and shows a pair instead of naming the thing at all.
-/** What step two does, as three lines: the code, an arrow, the name. */
-const RENAMED: [string, string][] = [
-  ["MA", "Matematik"],
-  ["KRN", "Karin"],
-  ["SL", "Slöjd"],
-];
+
+/**
+ * Step two as it looks while it is done (13 Dec 2026): a lesson as it was
+ * read, with the school's letters, beside the same lesson once the names are
+ * in — in maths' own colour and with its symbol, as the sheet draws it — and
+ * under them a choice of group, the other thing done in that step.
+ *
+ * It was three lines of "MA → Matematik" on a pale card, which the owner
+ * found dull beside a photograph and a finished sheet. Drawn rather than
+ * photographed, so it stays sharp and needs no new picture when the app
+ * changes; the colours come from the sample's own glossary, like the sheet
+ * at the top.
+ */
+function StepEdit() {
+  const tint = SAMPLE_GLOSSARY.colors?.MA ?? "#fde2c8";
+  const { ink } = inkOn(tint);
+  return (
+    <div
+      className="step-edit"
+      role="img"
+      aria-label="En lektion som lästes av som MA KRN blir Matematik med Karin. För slöjd väljer du ert barns grupp, textilslöjd eller träslöjd."
+    >
+      <div className="se-row">
+        <div className="se-card se-raw">
+          <span className="se-time">08:00 – 09:20</span>
+          <span className="se-subj">MA</span>
+          <span className="se-who">KRN</span>
+        </div>
+        <svg className="se-arrow" viewBox="0 0 24 24" aria-hidden focusable="false">
+          <path d="M4 12h15M13 6l6 6-6 6" />
+        </svg>
+        <div className="se-card" style={{ background: tint, color: ink, borderLeftColor: edgeOn(tint) }}>
+          <span className="se-time">08:00 – 09:20</span>
+          <span className="se-subj">
+            <SubjectIcon subject="Matematik" />
+            Matematik
+          </span>
+          <span className="se-who">Karin</span>
+        </div>
+      </div>
+      <div className="se-choice">
+        {/* The editor's own words for an open choice. */}
+        <span className="se-ask">Slöjd · välj det som gäller</span>
+        <span className="se-pills">
+          <span className="se-pill on">
+            <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            Textilslöjd
+          </span>
+          <span className="se-pill">Träslöjd</span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
  * A small picture in a step, which opens large when pressed.
@@ -1004,19 +1055,7 @@ export default function Landing({
                 {step.aside && <p className="step-aside">{step.aside}</p>}
               </div>
               <figure className="step-fig">
-                {step.shot ? (
-                  <StepShot shot={step.shot} />
-                ) : (
-                  <div className="step-renamed" role="img" aria-label={RENAMED.map(([a, b]) => `${a} blir ${b}`).join(", ")}>
-                    {RENAMED.map(([code, name]) => (
-                      <p key={code}>
-                        <span>{code}</span>
-                        <i aria-hidden>→</i>
-                        <b>{name}</b>
-                      </p>
-                    ))}
-                  </div>
-                )}
+                {step.shot ? <StepShot shot={step.shot} /> : <StepEdit />}
                 <figcaption>{step.caption}</figcaption>
               </figure>
             </li>
