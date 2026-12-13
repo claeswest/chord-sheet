@@ -2064,3 +2064,15 @@ it:
 - Free path forever, or does print-on-demand eventually subsidise a hosted
   version with saved schedules? The two answers pull the architecture in
   opposite directions and it is worth deciding early.
+
+**Dela straight from Mina scheman (13 Dec 2026).** Sharing a saved schedule
+took three presses: open it, go on to step three, press "Dela med klassen".
+Each row in Mina scheman now has "Dela" (with the share icon) between
+"Öppna" and "Kopiera". It opens the schedule as "Öppna" does, with `?dela=1`
+on the address; the editor takes that out of the address, goes to step three
+(if nothing is left to choose) and opens the same share dialog as before.
+A saved schedule opened with "Öppna" also has "Dela" beside "Skriv ut →" in
+step two; a new schedule still shares only from step three. On phones the
+row's four buttons are a size smaller so they stay on one line at 360 px and
+up; at 320 px "Ta bort" wraps to a line of its own. Checked on a laptop
+against the dev database at 1280, 390, 360 and 320 px.

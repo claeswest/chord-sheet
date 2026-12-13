@@ -583,6 +583,24 @@ export default function SchedulerApp({
     router.replace("/");
   }, [view, loaded, schedule, incoming, router]);
 
+  // Arriving from "Dela" in Mina scheman: step three, with the share dialog
+  // open. Step three only if nothing is left to choose — that is the rule for
+  // going there at all — but the dialog either way, since sharing is what was
+  // asked for. Taken out of the address once done, so a reload is an ordinary
+  // visit.
+  const shareAsked = useRef(false);
+  useEffect(() => {
+    if (view !== "editor" || !loaded || !schedule || shareAsked.current) return;
+    shareAsked.current = true;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("dela") !== "1") return;
+    q.delete("dela");
+    const rest = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+    if (unresolvedChoices(schedule) === 0) setMode("view");
+    setSharing(true);
+  }, [view, loaded, schedule]);
+
   // Arriving at the editor straight from a read: pick up the photograph.
   // Arriving at the start page from a link that could not be read: say so.
   useEffect(() => {
@@ -1270,8 +1288,21 @@ export default function SchedulerApp({
                   </p>
                   {/* The one way onwards, and it is refused while a choice is
                       open. Disabling it with a reason beside it beats letting
-                      someone print a sheet that offers five languages at once. */}
+                      someone print a sheet that offers five languages at once.
+                      A saved schedule can be shared from here too (13 Dec
+                      2026): it was finished the day it was saved, and is
+                      often opened only to be sent to someone. A new one is
+                      not, and sharing waits for step three, where it is
+                      done — see the note there. */}
                   <div className="actions-buttons">
+                    {savedMode && (
+                      <button className="with-icon" onClick={() => setSharing(true)} disabled={openChoices > 0}>
+                        <ShareIcon />
+                        <span>
+                          Dela<span className="wide"> med klassen</span>
+                        </span>
+                      </button>
+                    )}
                     <button
                       className="primary onward"
                       onClick={() => setMode("view")}

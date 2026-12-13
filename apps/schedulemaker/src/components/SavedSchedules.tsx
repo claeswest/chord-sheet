@@ -35,6 +35,13 @@
 // and colours (Tile, below). Two children's schedules are told apart by it
 // before either name is read — and it is the same paper that is on the fridge.
 //
+// Each row can be shared from here (13 Dec 2026, the owner's ask). It took
+// three presses — open the schedule, go on to step three, press "Dela med
+// klassen" — for something a saved schedule is often opened only to do.
+// "Dela" opens the schedule the way "Öppna" does, with `?dela=1` on the
+// address, and the editor answers that by going to step three with the share
+// dialog open. One dialog for sharing, wherever it is reached from.
+//
 // Under the list is the account: who is signed in, which plan, and the way to
 // delete it all. Those were three things in three places — the address in
 // the heading on a phone, the plan as a line at the very bottom, under the
@@ -44,6 +51,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SHEET_STORE, type StoredSheet } from "@/lib/sheetState";
 import { isPlusTheme } from "@/lib/themes";
+import { ShareIcon } from "./UiIcon";
 
 type Look = { theme: string; ink: boolean; colors: string[] };
 type Item = { id: string; title: string; detail: string | null; updatedAt: string; linked?: boolean; look?: Look };
@@ -123,11 +131,12 @@ export default function SavedSchedules({
     load();
   }, []);
 
-  async function open(id: string) {
+  /** `share`: open it with the share dialog up, for the row's "Dela". */
+  async function open(id: string, share = false) {
     // Whatever is in the editor is replaced without a word, a schedule that
     // was never saved too — see the note at the top.
     setBusy(id);
-    setOpening(id);
+    setOpening(share ? `share:${id}` : id);
     setError(null);
     try {
       const res = await fetch(`/api/schedules/${id}`);
@@ -135,7 +144,7 @@ export default function SavedSchedules({
       if (!res.ok) throw new Error(data.error ?? "");
       const stored: StoredSheet = { ...data.schedule.state, savedId: id };
       localStorage.setItem(SHEET_STORE, JSON.stringify(stored));
-      window.location.href = "/schema";
+      window.location.href = share ? "/schema?dela=1" : "/schema";
     } catch (e) {
       setError((e instanceof Error && e.message) || "Det gick inte att öppna schemat. Försök igen.");
       setBusy(null);
@@ -287,6 +296,15 @@ export default function SavedSchedules({
                     aria-label={`Öppna ${item.title}`}
                   >
                     {opening === item.id ? "Öppnar…" : "Öppna"}
+                  </button>
+                  <button
+                    className="with-icon"
+                    onClick={() => open(item.id, true)}
+                    disabled={busy !== null}
+                    aria-label={`Dela ${item.title}`}
+                  >
+                    <ShareIcon />
+                    {opening === `share:${item.id}` ? "Öppnar…" : "Dela"}
                   </button>
                   <button onClick={() => copy(item.id)} disabled={busy !== null}>
                     Kopiera

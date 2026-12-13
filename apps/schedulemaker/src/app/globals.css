@@ -1821,6 +1821,14 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   .saved-actions, .saved-item > .confirm { margin-top: 12px; }
   .saved-item .confirm { justify-content: flex-start; }
 }
+/* Four buttons since "Dela" came (13 Dec 2026), and on a phone one row for
+   them: a size down, and "Ta bort" close beside the others. */
+@media (max-width: 480px) {
+  .saved-actions { gap: 6px; }
+  .saved-actions > button { padding: 9px 12px; font-size: 13.5px; }
+  .saved-actions > button.with-icon { gap: 6px; }
+  .saved-actions > button.quiet { padding-left: 6px; padding-right: 6px; }
+}
 
 /* The account, under the list: three facts, each a label and what it says.
    A card like a row of the list, so the page is two things of one kind — the
