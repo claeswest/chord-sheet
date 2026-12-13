@@ -655,6 +655,24 @@ room under its last line on that page, so the pill never lies on top of it
 last line, nothing worse). Checked on a laptop at 390×780, 360×640, 820×1100
 and 1280×900; not on a real phone.
 
+**The style panel on the start page (13 Dec 2026).** The owner saw on his
+iPhone that the pictures under "Ingår i Plus" were of different sizes, found
+the line "Det du väljer följer med till ert eget schema" odd, and asked for a
+clearer heading. Measured, the pictures were wrong in two ways. The three
+sets had different numbers across — five, then six (four on a phone), then
+five — so the Plus ones were a size of their own on every screen. And between
+421 and 480 px, which is the large iPhones, the twelve Plus ones were four
+different sizes among themselves, because each button's one column took the
+width of its name. All seventeen are five across now, on every screen, and the
+button's column is exactly its width; twelve in fives ends on a row of two.
+The heading is "Välj stil till ert schema" (was "Hitta er stil"), the line
+under it "Tryck på en stil så visas den på exemplet ovanför. Du kan byta
+senare." The note for a Plus style being tried names the style and says it
+can be tried here; the four switches have a label, "Gäller alla stilar", which
+is why they are not among the pictures. Measured at 360, 390, 430, 820 and
+1280 px in Chrome: every picture the same size and no name cut. Not seen in
+Safari on a phone, which is where the fault was reported.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |

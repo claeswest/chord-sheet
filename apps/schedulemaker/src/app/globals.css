@@ -844,10 +844,13 @@ kbd {
   color: var(--brand); text-decoration: none;
 }
 .style-group a:hover { text-decoration: underline; }
-/* Five across for the free ones, which are five; six for the Plus ones, which
-   are twelve. Neither then ends on a row with one picture in it. */
+/* Five across, all of them, on every screen: then every picture is the same
+   size. The Plus ones were six across (four on a phone), so that twelve made
+   whole rows — and were a different size from the five above and the five
+   below them, which the owner saw on his phone as pictures that did not match
+   (13 Dec 2026). Twelve in fives ends on a row of two, which is the lesser
+   fault. */
 .style-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 2px; }
-.style-grid.is-plus { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .style-grid[hidden] { display: none; }
 /* "Visa fler stilar": what folds the Plus styles out. Drawn as a place where
    more can go, a dashed frame, and not as one more button to press on the
@@ -863,7 +866,10 @@ kbd {
 .style-more-sign { width: 11px; text-align: center; font-size: 17px; font-weight: 500; line-height: 1; margin-top: -2px; }
 .style-more-count { margin-left: auto; font-size: 12px; font-weight: 500; color: #6b6878; }
 .style-tile {
-  position: relative; display: grid; gap: 6px; padding: 5px 5px 7px; min-width: 0;
+  /* One column that is exactly the button's width. Left to size itself it
+     took the width of the name, and a long name ("Regnbåge") made its
+     picture wider than its neighbours' and a short one narrower. */
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 5px 5px 7px; min-width: 0;
   border: 0; border-radius: 11px; background: none; cursor: pointer;
   font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; color: #45454f; text-align: center;
 }
@@ -888,7 +894,7 @@ kbd {
      a set shape is never lower than its content, and then never narrower
      than that height allows — on a phone, five across, the pictures were
      wider than their buttons and lay over each other. */
-  min-width: 0; min-height: 0; overflow: hidden;
+  min-width: 0; min-height: 0; overflow: hidden; width: 100%;
 }
 .sp-title { justify-self: center; width: 46%; height: 3.5px; border-radius: 2px; background: var(--ink); margin-bottom: 4px; }
 .sp-days {
@@ -2318,6 +2324,8 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .style-panel { margin-top: 20px; padding: 22px; background: #fff; border: 1px solid #e3e0ec; border-radius: 16px; }
 /* The three switches, one under the other. */
 .style-panel .inkrow { display: grid; justify-content: start; gap: 12px; border-top: 1px solid #eeeaf3; padding-top: 16px; margin-top: 16px; }
+/* What the switches have in common, said over them. */
+.style-panel .inkrow .style-group { margin: 0 0 -2px; padding: 0; }
 /* Says what the chosen style is, so it stands with the styles: above the rule
    that separates them from the switches, not below everything. */
 .style-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #5b5865; }
@@ -2337,18 +2345,13 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 @media (max-width: 900px) and (orientation: portrait) and (min-height: 560px) {
   .hero-sheet .paper { position: sticky; top: 0; z-index: 2; padding: 8px 0 12px; margin: -8px 0 -12px; background: #f4f4f6; }
 }
-/* On a phone the five free ones stay in one row, with their names a size
-   down so that "Skymning" fits, and the twelve Plus ones are four across. */
-@media (max-width: 420px) {
-  .style-grid.is-plus { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* The five for work in one row, as the five free ones are: four across left
-     the fifth alone on a row of its own. Their padlocks are smaller to suit. */
-  .style-grid.is-work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .style-grid.is-work .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
-  .style-grid.is-work .style-lock { width: 16px; height: 16px; top: 0; right: 0; }
-  .style-grid.is-work .style-lock svg { width: 9px; height: 9px; }
-  .style-tile { font-size: 11.5px; padding: 4px 3px 6px; }
-  .style-grid:not(.is-plus) .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
+/* On a phone the names are a size down, so that "Skymning" and "Regnbåge"
+   fit under pictures five across, and the padlocks are smaller to suit. The
+   same for every style: they are one set of pictures in three rows. */
+@media (max-width: 480px) {
+  .style-tile { font-size: 10.5px; letter-spacing: -0.01em; padding: 3px 2px 5px; }
+  .style-lock { width: 16px; height: 16px; top: 0; right: 0; }
+  .style-lock svg { width: 9px; height: 9px; }
 }
 
 /* ── /admin ────────────────────────────────────────────────────────────────

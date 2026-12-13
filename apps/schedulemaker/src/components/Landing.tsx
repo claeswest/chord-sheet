@@ -694,8 +694,15 @@ export default function Landing({
           </div>
 
           <div className="style-panel">
-            <h2>Hitta er stil</h2>
-            <p className="style-intro">Prova på exemplet. Det du väljer följer med till ert eget schema.</p>
+            {/* Says what is chosen and for what. It was "Hitta er stil" over
+                "Prova på exemplet. Det du väljer följer med till ert eget
+                schema", and the owner found the second sentence odd (13 Dec
+                2026): it answered a question nobody had asked yet. That the
+                choice is for one's own schedule is in the heading now, and
+                the line under it says the two things one needs here — what a
+                press does, and that it is not a decision. */}
+            <h2>Välj stil till ert schema</h2>
+            <p className="style-intro">Tryck på en stil så visas den på exemplet ovanför. Du kan byta senare.</p>
             {/* Each style is a small picture of itself. The free ones are
                 here from the start; the Plus ones are behind "Visa fler
                 stilar", which the owner asked for the same day all seventeen
@@ -802,7 +809,8 @@ export default function Landing({
                 <>
                   {" "}
                   <span className="style-plus">
-                    Stilen ingår i Plus. Utan Plus får ert eget schema stilen {kept?.name ?? "Papper"}.
+                    {tried.name} ingår i Plus. Här kan du prova den, men utan Plus får ert schema
+                    stilen {kept?.name ?? "Papper"}.
                   </span>
                 </>
               )}
@@ -813,6 +821,8 @@ export default function Landing({
                 its own. What is drawn on the sheet first, and the one that is a
                 question about your printer rather than your taste last. */}
             <div className="inkrow">
+              {/* Why these four are not among the pictures. */}
+              <p className="style-group">Gäller alla stilar</p>
               <Check
                 label="Ämnessymboler"
                 hint="en liten bild vid varje ämne, för den som inte läser än"
