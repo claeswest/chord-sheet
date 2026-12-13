@@ -719,6 +719,21 @@ Checked by scrolling the page in steps of 60 px at 390×844, 360×640 and
 820×1100, with and without all styles shown: at no position is the pill
 over the panel; and at 1280×900 the closing button leads to the top.
 
+**The privacy block at the foot of the start page (13 Dec 2026).** The owner
+asked whether "Ert schema stannar hos er" was correct and whether it could be
+clearer and better set. Each sentence was read against the code again
+(`api/read`, `api/pdf`, `lib/share.ts`, the browser's storage) and each held.
+What was missing: that printing sends nothing, that there are no ads, no
+visitor statistics and no cookies for whoever is not signed in, and that a
+Plus page is the one case where a stored schedule is shown to others. It was
+a small heading over four grey paragraphs; it is a heading the size of the
+page's others, a line of why, and six points three across (two on a tablet,
+one on a phone), each a tick, a few words and a sentence or two, with the
+paragraph about accounts under them. Every point is a sentence of the privacy
+page and goes out of date when that page does. Found on the way: the privacy
+page's date still said 5 December though its text was changed on the 12th
+(the PDF from a Plus page); it says the 12th now.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |

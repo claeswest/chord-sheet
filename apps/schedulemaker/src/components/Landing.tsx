@@ -1092,33 +1092,81 @@ export default function Landing({
         </button>
       </section>
 
-      <footer className="landing-foot">
-        <h2>Ert schema stannar hos er</h2>
-        <p>
-          Du behöver inget konto. Bilden eller texten läses av med AI hos Google, och vi sparar
-          varken den eller schemat. Schemat ligger kvar här i webbläsaren, så använd samma
-          webbläsare om du vill fortsätta senare. Rensar du webbläsarens data försvinner det.
+      {/* What happens to a schedule, as six short points. It was four
+          paragraphs of grey text, each true and none of them easy to find
+          one's question in; the owner asked for it to be gone through (13 Dec
+          2026). Every point is a sentence of the privacy page, and goes out of
+          date when that page does: its list of what to look at again when the
+          code changes is the list for this block too. Two things are here
+          that were not: that printing sends nothing, and that there are no
+          ads, no visitor statistics and no cookies for whoever is not signed
+          in. */}
+      <footer className="landing-foot" aria-labelledby="keeps-heading">
+        <h2 id="keeps-heading">Ert schema stannar hos er</h2>
+        <p className="lead">
+          Ett skolschema säger var ett barn är varje timme. Därför är appen byggd så att vi har så
+          lite av det som möjligt.
         </p>
-        <p>
-          Delar du schemat med klassen ligger det i själva länken du skickar, inte hos oss.
-        </p>
-        {/* True only while PRINT_ON_SERVER is on in SchedulerApp.tsx. The picture
-            PDF is drawn in the browser and sends nothing. */}
-        <p>
-          Trycker du på Skapa PDF skickas schemat till vår server medan filen görs. Det sparas inte
-          där.
-        </p>
+        <dl className="keeps">
+          <div>
+            <dt>Inget konto behövs</dt>
+            <dd>
+              {accounts
+                ? "Du kan göra, skriva ut och dela schemat utan att logga in. Då sparar vi ingenting om er."
+                : "Det finns inget att logga in på, och vi sparar ingenting om er."}
+            </dd>
+          </div>
+          <div>
+            <dt>Bilden sparas inte</dt>
+            <dd>
+              Bilden eller texten skickas till Googles AI-tjänst, som läser av schemat. Vi sparar
+              varken den eller det avlästa schemat.
+            </dd>
+          </div>
+          <div>
+            <dt>Schemat ligger i din webbläsare</dt>
+            <dd>
+              Använd samma webbläsare om du vill fortsätta senare. Rensar du webbläsarens data
+              försvinner schemat.
+            </dd>
+          </div>
+          <div>
+            <dt>Delar du, ligger schemat i länken</dt>
+            <dd>Länken du skickar till klassen innehåller själva schemat. Det skickas aldrig till oss.</dd>
+          </div>
+          <div>
+            {/* True only while PRINT_ON_SERVER is on in SchedulerApp.tsx. The
+                picture PDF is drawn in the browser and sends nothing. */}
+            <dt>PDF:en sparas inte</dt>
+            <dd>
+              Trycker du på Skapa PDF skickas schemat till vår server medan filen görs, och sparas
+              inte där. Skriv ut sköter din egen webbläsare.
+            </dd>
+          </div>
+          <div>
+            <dt>Ingen reklam, ingen spårning</dt>
+            <dd>
+              {accounts
+                ? "Inga annonser, ingen besöksstatistik och inga kakor så länge du inte loggar in."
+                : "Inga annonser, ingen besöksstatistik och inga kakor."}
+            </dd>
+          </div>
+        </dl>
         {/* Said only where it is true. On a site without accounts nothing is
-            ever kept, and the paragraph above is the whole story. */}
+            ever kept, and the points above are the whole story. The last
+            sentence is the one case where a stored schedule is shown to
+            someone other than its owner. */}
         {accounts && (
-          <p>
-            Vill du hitta schemat igen nästa termin kan du skapa ett konto och spara det. Då lagras
-            det hos oss tills du tar bort det – och du kan ta bort hela kontot när du vill.
+          <p className="keeps-more">
+            <strong>Vill du hitta schemat igen nästa termin?</strong> Då kan du skapa ett konto och
+            spara det. Schemat lagras hos oss tills du tar bort det, och du kan ta bort hela kontot
+            när du vill. Ger du schemat en egen webbsida med Plus visas det sparade schemat för
+            alla som har länken.
           </p>
         )}
-        {/* The paragraphs above are the short version. This is the whole of it. */}
-        <p>
-          <a href="/integritet">Allt om hur vi hanterar era uppgifter</a>
+        {/* The points above are the short version. This is the whole of it. */}
+        <p className="keeps-all">
+          <a href="/integritet">Allt om hur vi hanterar era uppgifter →</a>
         </p>
       </footer>
 

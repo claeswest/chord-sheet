@@ -34,7 +34,7 @@ import { CONTACT } from "@/lib/site";
 // lawyer's document and does not try to sound like one; what it must be is
 // true and complete.
 
-const UPDATED = "5 december 2026";
+const UPDATED = "12 december 2026";
 
 export const metadata: Metadata = {
   title: "Integritet – Fixa schemat",
