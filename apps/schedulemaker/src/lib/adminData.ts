@@ -42,13 +42,15 @@ export type Overview = {
   plus: { paying: number; leaving: number; failing: number; given: number };
   /** Different people who pressed the button asking to be told about Plus. */
   interested: number;
+  /** Schedules read from a picture or a text, by anyone, signed in or not. */
+  reads: { total: number; last7: number };
 };
 
 export async function getOverview(): Promise<Overview> {
   const since = (days: number) => ({ gte: new Date(Date.now() - days * DAY) });
   const now = new Date();
 
-  const [users, last7, last30, withSchedule, schedules, schedules7, linked, paying, leaving, failing, asked, everyone] =
+  const [users, last7, last30, withSchedule, schedules, schedules7, linked, paying, leaving, failing, asked, everyone, reads, reads7] =
     await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { createdAt: since(7) } }),
@@ -67,6 +69,8 @@ export async function getOverview(): Promise<Overview> {
       prisma.activityLog.groupBy({ by: ["userId"], where: { type: "plus_interest" } }),
       // Only when there is a list to match against, and then only addresses.
       grantedEmails().length ? prisma.user.findMany({ select: { email: true } }) : Promise.resolve([]),
+      prisma.activityLog.count({ where: { type: "schedule_read" } }),
+      prisma.activityLog.count({ where: { type: "schedule_read", createdAt: since(7) } }),
     ]);
 
   return {
@@ -74,6 +78,7 @@ export async function getOverview(): Promise<Overview> {
     schedules: { total: schedules, last7: schedules7, linked },
     plus: { paying, leaving, failing, given: everyone.filter((u) => isGranted(u.email)).length },
     interested: asked.filter((r) => r.userId).length,
+    reads: { total: reads, last7: reads7 },
   };
 }
 

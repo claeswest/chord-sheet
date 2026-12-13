@@ -382,6 +382,8 @@ export default function Landing({
   onCaps,
   accounts = false,
   plus = false,
+  signedIn = false,
+  google = false,
 }: {
   busy: boolean;
   phase: null | "open" | "shrink" | "read";
@@ -402,6 +404,10 @@ export default function Landing({
   accounts?: boolean;
   /** Whether whoever is here is on Plus, and so may choose its styles. */
   plus?: boolean;
+  /** Whether whoever is here is signed in. Decides whether an account is offered. */
+  signedIn?: boolean;
+  /** Whether signing in is done with Google, so that the offer can say so. */
+  google?: boolean;
 }) {
   const [dragging, setDragging] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -1156,12 +1162,43 @@ export default function Landing({
             ever kept, and the points above are the whole story. The last
             sentence is the one case where a stored schedule is shown to
             someone other than its owner. */}
+        {/* An offer and not a remark since 13 Dec 2026: it said that one
+            "can create an account", in the middle of a paragraph, with no way
+            to do it but the word "Logga in" in the page's corner — and the
+            owner asked for it to be said straight out. Signed in, it is where
+            the saved ones are instead. */}
+        {accounts && (
+          <div className="keeps-account">
+            <div>
+              <h3>Vill du hitta schemat igen nästa termin?</h3>
+              {signedIn ? (
+                <p>
+                  Du är inloggad. Tryck på Spara när schemat är klart, så ligger det kvar i ditt
+                  konto tills du tar bort det.
+                </p>
+              ) : (
+                <p>
+                  Skapa ett gratis konto{google ? " genom att logga in med Google" : ""} och spara
+                  schemat där. Det lagras hos oss tills du tar bort det, och du kan ta bort hela
+                  kontot när du vill.
+                </p>
+              )}
+            </div>
+            {signedIn ? (
+              <Link href="/scheman" className="btn">
+                Mina scheman
+              </Link>
+            ) : (
+              <Link href="/login" className="btn primary">
+                {google ? "Skapa konto med Google" : "Skapa konto"}
+              </Link>
+            )}
+          </div>
+        )}
         {accounts && (
           <p className="keeps-more">
-            <strong>Vill du hitta schemat igen nästa termin?</strong> Då kan du skapa ett konto och
-            spara det. Schemat lagras hos oss tills du tar bort det, och du kan ta bort hela kontot
-            när du vill. Ger du schemat en egen webbsida med Plus visas det sparade schemat för
-            alla som har länken.
+            Ger du schemat en egen webbsida med Plus visas det sparade schemat för alla som har
+            länken.
           </p>
         )}
         {/* The points above are the short version. This is the whole of it. */}

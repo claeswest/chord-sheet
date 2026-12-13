@@ -734,6 +734,32 @@ page and goes out of date when that page does. Found on the way: the privacy
 page's date still said 5 December though its text was changed on the 12th
 (the PDF from a Plus page); it says the 12th now.
 
+**Schedules read are counted, and an account is offered plainly (13 Dec
+2026).** The owner's wife made a schedule without signing in and nothing in
+`/admin` showed that anyone had. Since this change `api/read` writes one row
+to the activity log for every schedule it reads, `schedule_read`, with no
+account: the time, `from: "picture" | "text"` and the number of lessons, and
+nothing about who or what is on it. `/admin` has a figure "Schedules read"
+(all, and the last 7 days) and the activity page lists the rows as "anyone".
+Counting starts with the deploy; nothing before it can be recovered. A
+schedule opened from a shared link is not a read and is not counted. The
+privacy page says this in "Kort sagt", section 2 and section 6, and its date
+is 13 December. Still no measurement of visitors: no row says who came, from
+where or to which page.
+
+The offer of an account at the foot of the start page is a card of its own
+now, "Vill du hitta schemat igen nästa termin?", with a button "Skapa konto
+med Google" (just "Skapa konto" where Google is not set up) that leads to the
+login page; signed in, it says to press Spara and links to Mina scheman. The
+login page is headed "Logga in eller skapa konto" and says the account is
+free and is made the first time one signs in — there is no separate sign-up.
+Checked on a laptop against the dev database: the card signed out and signed
+in at 1280 and 390 px, the login page's words, and `/admin` and
+`/admin/activity` with three read rows written straight into the dev database
+(not by asking Google to read anything) and removed afterwards. Not checked:
+a real read writing its row, which happens the first time someone reads a
+schedule after the deploy.
+
 | Address | What it is |
 | --- | --- |
 | `/` | The start page: what this is, and where a timetable is uploaded. Always. |

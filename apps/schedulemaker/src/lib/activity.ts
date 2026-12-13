@@ -1,4 +1,5 @@
-// Activity log — one row per notable thing an account does.
+// Activity log — one row per notable thing an account does, and one, without
+// an account, each time a schedule is read (app/api/read).
 //
 // A near-copy of the other two apps'. It is also the first counting this app
 // has ever had: until accounts, nothing recorded whether anyone used it.

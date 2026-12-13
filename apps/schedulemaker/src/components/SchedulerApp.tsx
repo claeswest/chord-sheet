@@ -143,8 +143,11 @@ const SAMPLE_LOOK: SampleLook = {
 export default function SchedulerApp({
   view,
   accounts: accountsFromPage = false,
+  google = false,
 }: {
   view: "start" | "editor";
+  /** Whether signing in is done with Google here. Only for what the start page says. */
+  google?: boolean;
   /**
    * Whether the site has accounts, as the page knew when it was made. Used
    * only until /api/me has answered, and only for what the start page draws.
@@ -1076,6 +1079,8 @@ export default function SchedulerApp({
           onCaps={(on) => setSample((s) => ({ ...s, caps: on }))}
           accounts={account ? account.enabled : accountsFromPage}
           plus={account?.plan === "plus"}
+          signedIn={Boolean(account?.email)}
+          google={google}
         />
       )}
 

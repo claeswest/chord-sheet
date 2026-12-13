@@ -36,7 +36,10 @@ export default async function LoginPage({
     <>
       <SiteHeader current="login" />
       <main className="auth-page">
-      <h1>Logga in</h1>
+      {/* Both, because it is both: there is no separate way to sign up, and
+          "Logga in" alone told a newcomer that this page was for somebody
+          who already had an account. */}
+      <h1>Logga in eller skapa konto</h1>
       {next === "plus" ? (
         // Sent here by the Plus page's buy button. The usual lead says an
         // account is not needed, which is the wrong thing to read on the way
@@ -47,8 +50,9 @@ export default async function LoginPage({
         </p>
       ) : (
         <p className="auth-lead">
-          Med ett konto kan du spara dina scheman och hitta dem igen nästa termin. Du behöver inget
-          konto för att göra och skriva ut ett schema.
+          Med ett konto kan du spara dina scheman och hitta dem igen nästa termin. Kontot är gratis
+          och skapas första gången du loggar in. Du behöver inget konto för att göra och skriva ut
+          ett schema.
         </p>
       )}
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SchedulerApp from "@/components/SchedulerApp";
-import { accountsEnabled } from "@/lib/auth";
+import { accountsEnabled, googleEnabled } from "@/lib/auth";
 
 // Title and description are the site's own, from the layout. This says only
 // which address is the start page's: the same page is also what answers on
@@ -16,5 +16,5 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 // but that answer comes a moment later, and until 6 Dec 2026 the page first
 // showed the free styles and then grew by a row when it came.
 export default function StartPage() {
-  return <SchedulerApp view="start" accounts={accountsEnabled} />;
+  return <SchedulerApp view="start" accounts={accountsEnabled} google={googleEnabled} />;
 }

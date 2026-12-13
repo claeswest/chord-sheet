@@ -58,6 +58,7 @@ export function billingLabel(u: {
 export const EVENT_LABELS: Record<string, string> = {
   account_created: "Signed up",
   login: "Signed in",
+  schedule_read: "Read a schedule",
   schedule_saved: "Saved a schedule",
   schedule_copied: "Copied a schedule",
   schedule_deleted: "Deleted a schedule",
@@ -78,6 +79,10 @@ export function eventDetail(type: string, meta: unknown): string {
   if (type === "schedule_saved") {
     const lessons = typeof m.lessons === "number" ? `${m.lessons} lessons` : "";
     return [m.new === true ? "new" : m.new === false ? "again" : "", lessons].filter(Boolean).join(" · ");
+  }
+  if (type === "schedule_read") {
+    const lessons = typeof m.lessons === "number" ? `${m.lessons} lessons` : "";
+    return [m.from === "text" ? "from text" : m.from === "picture" ? "from a picture" : "", lessons].filter(Boolean).join(" · ");
   }
   if (type.startsWith("sub_")) {
     return [m.event, m.status, m.reason].filter((v) => typeof v === "string" && v).join(" · ");

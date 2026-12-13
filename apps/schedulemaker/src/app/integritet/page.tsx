@@ -19,7 +19,9 @@ import { CONTACT } from "@/lib/site";
 //   lib/auth.ts) — the list of what an account holds is spelled out below
 // - log anything new, or put more than counts in the activity log
 //   (lib/activity.ts and every logActivity call) — "plus_interest" is one, and
-//   it is the row that is kept so someone can be written to
+//   it is the row that is kept so someone can be written to; "schedule_read"
+//   is another, the one row written without an account, and section 2 says
+//   exactly what is in it
 // - change what is kept about a payment or what Stripe is sent
 //   (lib/subscription.ts, app/api/stripe/*) — sections 5, 6 and 7 describe it
 // - load a script for every visitor: there is none today, and section 6 says so
@@ -34,7 +36,7 @@ import { CONTACT } from "@/lib/site";
 // lawyer's document and does not try to sound like one; what it must be is
 // true and complete.
 
-const UPDATED = "12 december 2026";
+const UPDATED = "13 december 2026";
 
 export const metadata: Metadata = {
   title: "Integritet – Fixa schemat",
@@ -60,7 +62,10 @@ export default function PrivacyPage() {
       <section>
         <h2>Kort sagt</h2>
         <ul>
-          <li>Du behöver inget konto. Utan konto sparar vi ingenting om er.</li>
+          <li>
+            Du behöver inget konto. Utan konto sparar vi ingenting om er. Det enda vi noterar är
+            att ett schema lästes av, inte vems.
+          </li>
           <li>
             Schemat ligger i din egen webbläsare. Det skickas till oss bara när du ber om något som
             kräver det: att läsa av en bild, eller att skapa en PDF.
@@ -98,6 +103,11 @@ export default function PrivacyPage() {
           Det ligger på din enhet och ingen annanstans. Rensar du webbläsarens data försvinner det.
           Originalbilden visas bredvid schemat medan du redigerar, men den sparas inte ens i
           webbläsaren.
+        </p>
+        <p>
+          Vi räknar hur många scheman som läses av. För varje avläsning sparas en rad med
+          tidpunkten, om det var en bild eller en text, och hur många lektioner schemat hade.
+          Raden säger ingenting om vem du är och innehåller ingenting av det som står på schemat.
         </p>
         <p>
           För att ingen ska kunna överbelasta tjänsten räknar servern hur många avläsningar och
@@ -207,6 +217,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Vi har ingen besöksstatistik, inga annonser och inga spårningsskript från andra företag.
+          Det enda vi räknar utan konto är hur många scheman som läses av, som det står i punkt 2.
         </p>
       </section>
 

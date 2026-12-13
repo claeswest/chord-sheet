@@ -3,9 +3,10 @@ import { requireAdmin } from "@/lib/admin";
 import { activityTotals, recentActivity } from "@/lib/adminData";
 import { eventDetail, eventLabel, when } from "@/lib/adminFormat";
 
-// What the log already knows. Nothing new is recorded to build this page —
-// every row here was written by a feature doing its job, and each holds
-// numbers and labels, never what is on a schedule (lib/activity.ts).
+// What the log already knows. Every row here was written by a feature doing
+// its job, and each holds numbers and labels, never what is on a schedule
+// (lib/activity.ts). One kind of row has no account behind it and never had:
+// "Read a schedule", which is written for everyone.
 
 export default async function AdminActivity({
   searchParams,
@@ -54,7 +55,7 @@ export default async function AdminActivity({
                   {r.email}
                 </Link>
               ) : (
-                <span className="admin-aside">account removed</span>
+                <span className="admin-aside">{r.type === "schedule_read" ? "anyone" : "account removed"}</span>
               )}
             </li>
           );

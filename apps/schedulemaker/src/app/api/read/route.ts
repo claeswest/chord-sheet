@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { GEMINI_TEXT_MODEL, geminiUrl, geminiFetch } from "@clavos/core/ai";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { READ_PROMPT, ReadError, parseSchedule } from "@/lib/readSchedule";
+import { logActivity } from "@/lib/activity";
 
 // POST /api/read — a photograph of a timetable in, a structured one out.
 //
-// Nothing is stored. There is no database in this app and no account: the
+// Nothing of it is stored (one row that says a read happened is; see the end
+// of this file). There is no database in this app and no account: the
 // schedule goes back to the browser and lives there until it is printed. That
 // is not a temporary shortcut. A photographed school timetable carries a
 // child's name, class and school, and the least risky place for that is a
@@ -178,7 +180,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    return NextResponse.json({ schedule: parseSchedule(raw, match ? "photo" : "text") });
+    const schedule = parseSchedule(raw, match ? "photo" : "text");
+    // That a schedule was read, and nothing else: when, whether it came as a
+    // picture or as text, and how many lessons it had. No account, no address
+    // and nothing of what is on it — the sentence at the top of this file
+    // still holds for the schedule itself. The owner asked for the count (13
+    // Dec 2026): most schedules are made by someone who never signs in, and
+    // until now nothing said whether anybody had made one. The privacy page
+    // says that it is counted, in section 2.
+    const lessons = schedule.weeks.reduce((n, w) => n + w.days.reduce((m, d) => m + d.lessons.length, 0), 0);
+    await logActivity("schedule_read", null, { from: match ? "picture" : "text", lessons });
+    return NextResponse.json({ schedule });
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof ReadError ? e.message : "Vi hittade inget schema här. Se till att dagar, tider och ämnen syns tydligt." },

@@ -8,11 +8,13 @@ import { plusPrice, priceInWords } from "@/lib/stripe";
 // change anything — an admin panel that can edit accounts is a much larger
 // thing to get right, and nothing here needs it yet.
 //
-// And it counts accounts, not use. Most schedules are made by someone who
-// never signs in, and nothing records those: the privacy page promises no
-// measurement of visitors, and the activity log has a row only when an
-// account does something. The line under the figures says so, because a page
-// of numbers that leaves out most of what happens should not look complete.
+// And it counts accounts, with one exception. Most schedules are made by
+// someone who never signs in, and until 13 Dec 2026 nothing recorded those:
+// the owner's wife made one and he could not see that anyone had. Since then
+// each read writes one row — when, picture or text, how many lessons — with
+// no account and no address, and "Schedules read" counts those rows. Still no
+// measurement of visitors: who came, from where and to which page is recorded
+// nowhere. The line under the figures says which numbers are which.
 
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
@@ -103,6 +105,11 @@ export default async function AdminOverview() {
         <Stat label="Live links" value={o.schedules.linked} />
         <Stat label="New this month" value={o.users.last30} />
         <Stat
+          label="Schedules read"
+          value={o.reads.total}
+          hint={`${o.reads.last7} in the last 7 days · anyone`}
+        />
+        <Stat
           label="Plus, given"
           value={o.plus.given}
           hint={o.plus.leaving + o.plus.failing > 0 ? `${o.plus.leaving} leaving · ${o.plus.failing} failing` : "through PLUS_EMAILS"}
@@ -110,8 +117,10 @@ export default async function AdminOverview() {
       </section>
 
       <p className="admin-note">
-        These are accounts. Schedules made without signing in are not counted anywhere: the site
-        measures no visitors, and says so on its privacy page.
+        These are accounts, except Schedules read: every schedule read from a picture or a text
+        since 13 Dec 2026, whether or not its maker was signed in. A read is a row with the time,
+        picture or text, and the number of lessons, and nothing about who. Visitors are still not
+        measured. A schedule opened from a shared link is not a read and is counted nowhere.
       </p>
 
       <h2>Needs attention</h2>
