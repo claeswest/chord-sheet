@@ -21,7 +21,7 @@ async function writeAndSaveSong(page: Page) {
 
 test("the start page's button opens the demo song in the editor", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Build a chart free" }).first().click();
+  await page.getByRole("link", { name: "Try it free" }).first().click();
 
   await expect(page).toHaveURL(/\/editor\/new\?start=demo/);
   await expect(page.getByRole("textbox", { name: "Song title" })).toHaveValue("Demo Song");

@@ -11,7 +11,7 @@ import ExamplesSection from "@/components/ui/ExamplesSection";
 import Image from "next/image";
 import { EXAMPLE_SONGS } from "@/data/exampleSongs";
 import { auth } from "@/lib/auth";
-import { PLANS, allowanceLabel, yearlySavingPercent, yearlyPerMonth, type Feature, type Plan } from "@/lib/plans";
+import { PLANS, allowanceLabel, getSongLimit, yearlySavingPercent, yearlyPerMonth, type Feature, type Plan } from "@/lib/plans";
 import { LANDING_FONTS } from "@/components/landing/fonts";
 import { BTN_INK, BTN_LINE, BTN_PAPER, CHART_LEADING, Chorded, Eyebrow, H2, Wordmark } from "@/components/landing/kit";
 
@@ -75,9 +75,17 @@ export default async function HomePage() {
   // (some buttons opened the empty song library); every "start" button now
   // says this and goes here. The exceptions promise something specific:
   // the photo section opens the import dialog, the paid plans open checkout.
+  //
+  // "Try it free", as on the keyword pages and the pricing page. It was "Build
+  // a chart free" here, except in the phone's header, where that did not fit
+  // and the button said "Try it free" beside a bigger one that said the other.
+  // It is also the truer of the two: the button opens a finished demo song.
   const start = session
     ? { href: "/editor/new", label: "Create a chord chart" }
-    : { href: "/editor/new?start=demo", label: "Build a chart free" };
+    : { href: "/editor/new?start=demo", label: "Try it free" };
+  // What "free" means, in the plan's own number (plans.ts) rather than a vague word.
+  const freeSongs = getSongLimit("free");
+  const freeOffer = freeSongs ? `${freeSongs} songs free` : "Free to start";
 
   return (
     <div className={`${LANDING_FONTS} flex flex-col min-h-full bg-paper text-ink`}>
@@ -97,10 +105,8 @@ export default async function HomePage() {
             ) : (
               <>
                 <Link href="/login" className="hover:text-ink transition-colors whitespace-nowrap py-2">Sign in</Link>
-                {/* The full label does not fit beside the wordmark on a phone. */}
                 <CtaLink from="home-header" href={start.href} className={`${BTN_INK} px-4 py-2 text-sm`}>
-                  <span className="sm:hidden">Try it free</span>
-                  <span className="hidden sm:inline">{start.label}</span> <span aria-hidden>→</span>
+                  {start.label} <span aria-hidden>→</span>
                 </CtaLink>
               </>
             )}
@@ -112,7 +118,7 @@ export default async function HomePage() {
 
         {/* ── Hero — the sentence on the left, the product on the right ────── */}
         <section className="border-b border-rule">
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 lg:pt-20 pb-12 sm:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-10 lg:gap-16 items-center">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-16 lg:pt-14 pb-12 sm:pb-20 grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-10 lg:gap-16 items-center">
             <div>
               <Eyebrow className="hero-reveal hero-reveal-1 mb-6 sm:mb-8">
                 For every musician, from sofa to stage
@@ -120,14 +126,14 @@ export default async function HomePage() {
 
               {/* Set like a line on a chart: the chords are the page's ornament.
                   The tall leading is the room they sit in. */}
-              <h1 className={`hero-reveal hero-reveal-2 font-display font-medium text-[2.6rem] sm:text-6xl lg:text-[4.25rem] ${CHART_LEADING} tracking-[-0.02em] text-ink mb-5 sm:mb-6`}>
+              <h1 className={`hero-reveal hero-reveal-2 font-display font-medium text-[2.6rem] sm:text-6xl lg:text-[4.25rem] ${CHART_LEADING} tracking-[-0.02em] text-ink mb-5 sm:mb-6 lg:mb-3`}>
                 <Chorded chord="G">Turn</Chorded> any <Chorded chord="D">song</Chorded> into a{" "}
                 <Chorded chord="Em"><em>stunning</em></Chorded>{" "}
                 <span className="whitespace-nowrap">chord <Chorded chord="C">chart</Chorded></span>
               </h1>
 
               <p className="hero-reveal hero-reveal-3 text-lg sm:text-xl text-stone-600 max-w-md mb-8 leading-relaxed text-balance">
-                Every chord in the right place. Then press play and perform it{" "}
+                Find a song, snap a photo or paste your chords. Then press play and perform it{" "}
                 <span className="whitespace-nowrap">hands-free.</span>
               </p>
 
@@ -148,15 +154,15 @@ export default async function HomePage() {
 
               {/* Trust microcopy — answers "what's the catch?" at the moment of decision */}
               <p className="hero-reveal hero-reveal-4 text-sm text-stone-500">
-                Free to start · No credit card · No account needed
+                {freeOffer} · No credit card · No account needed
               </p>
             </div>
 
             {/* The product, doing the thing it is for: a real chart, scrolling. */}
             <figure className="hero-reveal hero-reveal-5 w-full max-w-md mx-auto lg:max-w-none">
               <HeroDemo />
-              <figcaption className="mt-3 font-mono text-[11px] leading-relaxed text-stone-500">
-                Play mode, as it looks when you play: the sheet scrolls and your hands stay on the instrument
+              <figcaption className="mt-3 font-mono text-[11px] leading-relaxed text-stone-600">
+                Play mode: the sheet scrolls and your hands stay on the instrument
               </figcaption>
             </figure>
           </div>
@@ -173,8 +179,7 @@ export default async function HomePage() {
                 <h2 className={`${H2} text-balance`}>From a song to the stage in three steps</h2>
               </div>
               <p className="text-lg text-stone-600 leading-relaxed lg:pb-1.5">
-                Nothing to install, and no account to make first. Bring a song and you are three
-                steps from playing it.
+                Nothing to install, and no account to make first.
               </p>
             </div>
             <ol className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-9">
@@ -448,7 +453,7 @@ export default async function HomePage() {
 
       {!session && <StickyMobileCta />}
       {/* Guests get the sticky CTA on phones — lift the button clear of it */}
-      <ScrollToTop raised={!session} tone="ink" />
+      <ScrollToTop raised={!session} tone="ink" late />
     </div>
   );
 }

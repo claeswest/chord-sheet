@@ -56,3 +56,40 @@ test("an example song can be played and offers to make your own", async ({ page 
   await expect(page.getByRole("button", { name: /^PDF/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Share/ })).toHaveCount(0);
 });
+
+test("the scrolling sheet on the start page can be paused and started again", async ({ page }) => {
+  await page.goto("/");
+  const sheet = page.locator(".hero-scroll");
+  await expect(sheet).toHaveCSS("animation-play-state", "running");
+
+  // It looks like a player, so its button has to work like one.
+  await page.getByRole("button", { name: "Pause the demo" }).click();
+  await expect(sheet).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("button", { name: "Play the demo" }).click();
+  await expect(sheet).toHaveCSS("animation-play-state", "running");
+});
+
+test("someone who has asked for less motion starts the scrolling sheet themselves", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const sheet = page.locator(".hero-scroll");
+  await expect(sheet).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("button", { name: "Play the demo" }).click();
+  await expect(sheet).toHaveCSS("animation-play-state", "running");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the back-to-top button waits until there is somewhere to go back from", async ({ page }) => {
+    await page.goto("/");
+    const toTop = page.getByRole("button", { name: "Scroll to top" });
+
+    // A little way down it used to appear at once, on top of the text.
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
+    await expect(toTop).toHaveCSS("opacity", "0");
+
+    await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 3, behavior: "instant" }));
+    await expect(toTop).toHaveCSS("opacity", "1");
+  });
+});

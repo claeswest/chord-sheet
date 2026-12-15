@@ -261,7 +261,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </footer>
 
-      <ScrollToTop tone="ink" />
+      <ScrollToTop tone="ink" late />
     </div>
   );
 }

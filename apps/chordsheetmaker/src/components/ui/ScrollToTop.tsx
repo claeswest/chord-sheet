@@ -5,8 +5,10 @@ import { useEffect, useState, useCallback } from "react";
 /**
  * `raised` lifts the button on phones so it clears a sticky bottom CTA.
  * `tone` is the surface it sits on: the app's indigo, or the landing page's ink.
+ * `late` is for a long page that is read, not worked in: the button waits
+ * until two screens have gone by. At the first scroll it only sat on the text.
  */
-export default function ScrollToTop({ raised = false, tone = "indigo" }: { raised?: boolean; tone?: "indigo" | "ink" }) {
+export default function ScrollToTop({ raised = false, tone = "indigo", late = false }: { raised?: boolean; tone?: "indigo" | "ink"; late?: boolean }) {
   const [visible, setVisible] = useState(false);
 
   const scrollToTop = useCallback(() => {
@@ -15,11 +17,11 @@ export default function ScrollToTop({ raised = false, tone = "indigo" }: { raise
   }, []);
 
   useEffect(() => {
-    const check = () => setVisible(window.scrollY > 120);
+    const check = () => setVisible(window.scrollY > (late ? window.innerHeight * 2 : 120));
     check();
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
-  }, []);
+  }, [late]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,14 +39,14 @@ export default function ScrollToTop({ raised = false, tone = "indigo" }: { raise
       onClick={scrollToTop}
       aria-label="Scroll to top"
       title="Back to top (T)"
-      className={`fixed ${raised ? "bottom-20 sm:bottom-5" : "bottom-5"} right-5 z-50 flex items-center justify-center w-11 h-11 ${
-        tone === "ink" ? "rounded-lg ring-1 ring-white/15" : "rounded-full shadow-lg backdrop-blur-sm hover:shadow-xl hover:scale-110"
+      className={`fixed ${raised ? "bottom-20 sm:bottom-5" : "bottom-5"} right-5 z-50 flex items-center justify-center ${
+        tone === "ink" ? "w-10 h-10 rounded-lg ring-1 ring-white/15 backdrop-blur-sm" : "w-11 h-11 rounded-full shadow-lg backdrop-blur-sm hover:shadow-xl hover:scale-110"
       } transition-all duration-300 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
       }`}
       style={
         tone === "ink"
-          ? { background: "#1c1917", color: "#faf6ee", boxShadow: "0 10px 24px -10px rgba(28,25,23,0.6)" }
+          ? { background: "rgba(28,25,23,0.8)", color: "#faf6ee", boxShadow: "0 10px 24px -10px rgba(28,25,23,0.6)" }
           : { background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)", color: "#fff", boxShadow: "0 4px 20px rgba(99,102,241,0.4)" }
       }
     >

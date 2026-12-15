@@ -38,7 +38,7 @@ export default function StickyMobileCta() {
         className="flex items-center gap-2 bg-ink text-paper text-sm font-semibold px-6 py-3 rounded-lg whitespace-nowrap ring-1 ring-white/15"
         style={{ boxShadow: "0 14px 30px -10px rgba(28,25,23,0.6)" }}
       >
-        Build a chart free <span aria-hidden>→</span>
+        Try it free <span aria-hidden>→</span>
       </CtaLink>
     </div>
   );

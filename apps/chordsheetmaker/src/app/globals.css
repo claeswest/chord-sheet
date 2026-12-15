@@ -77,12 +77,12 @@
   from { transform: translateY(0); }
   to   { transform: translateY(-50%); }
 }
-.hero-scroll { will-change: transform; }
+/* It starts by itself, except for someone who has asked for less motion: for
+   them it waits for the demo's play button (HeroDemo sets the play state). */
+.hero-scroll { will-change: transform; animation: hero-sheet-scroll 84s linear infinite; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-scroll    { animation: hero-sheet-scroll 84s linear infinite; }
-}
 @media (prefers-reduced-motion: reduce) {
+  .hero-scroll { animation-play-state: paused; }
   .hero-reveal { animation: none; }
 }
 
