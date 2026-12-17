@@ -107,7 +107,8 @@ export default async function PosterPage({
           <h2>Villkor för affischer</h2>
           <ul>
             <li>
-              <strong>Säljare.</strong> HB Clavos, som driver Fixa schemat. Kontakt:{" "}
+              <strong>Säljare.</strong> HB Clavos (org.nr 969717-0646), Safjällsgatan 31, 431 39
+              Mölndal, som driver Fixa schemat. Kontakt:{" "}
               <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
             </li>
             <li>
