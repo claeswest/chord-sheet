@@ -69,6 +69,12 @@ export const EVENT_LABELS: Record<string, string> = {
   sub_started: "Subscribed",
   sub_changed: "Subscription changed",
   sub_ended: "Subscription ended",
+  poster_checkout: "Went to pay for a poster",
+  poster_paid: "Paid for a poster",
+  poster_sent: "Poster sent to Gelato",
+  poster_shipped: "Poster shipped",
+  poster_failed: "Poster order failed",
+  poster_canceled: "Poster order canceled",
 };
 
 export const eventLabel = (type: string) => EVENT_LABELS[type] ?? type;
@@ -83,6 +89,9 @@ export function eventDetail(type: string, meta: unknown): string {
   if (type === "schedule_read") {
     const lessons = typeof m.lessons === "number" ? `${m.lessons} lessons` : "";
     return [m.from === "text" ? "from text" : m.from === "picture" ? "from a picture" : "", lessons].filter(Boolean).join(" · ");
+  }
+  if (type.startsWith("poster_")) {
+    return [typeof m.size === "string" ? m.size.toUpperCase() : "", typeof m.amount === "string" ? m.amount : ""].filter(Boolean).join(" · ");
   }
   if (type.startsWith("sub_")) {
     return [m.event, m.status, m.reason].filter((v) => typeof v === "string" && v).join(" · ");

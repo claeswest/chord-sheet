@@ -409,3 +409,75 @@ export async function recentActivity(
   });
   return rows.map(({ user, ...r }) => ({ ...r, email: user?.email ?? null }));
 }
+
+// ── Posters ──────────────────────────────────────────────────────────────────
+//
+// The poster orders (lib/posterOrders.ts), newest first, with what each one is
+// doing. Null when the table is not there yet: it is created by hand in each
+// database (prisma db push), and the admin page must not break before it is.
+
+export type PosterRow = {
+  id: string;
+  size: string;
+  paper: string;
+  amount: number;
+  status: string;
+  trackingUrl: string | null;
+  error: string | null;
+  createdAt: Date;
+  paidAt: Date | null;
+  sentAt: Date | null;
+};
+
+export type Posters = {
+  /** Paid for, whatever happened next. */
+  paid: number;
+  paid7: number;
+  /** Paid, and not taken by Gelato a quarter of an hour later: needs a look. */
+  stuck: PosterRow[];
+  recent: PosterRow[];
+};
+
+const POSTER_FIELDS = {
+  id: true,
+  size: true,
+  paper: true,
+  amount: true,
+  status: true,
+  trackingUrl: true,
+  error: true,
+  createdAt: true,
+  paidAt: true,
+  sentAt: true,
+} as const;
+
+export async function getPosters(): Promise<Posters | null> {
+  const since = (days: number) => ({ gte: new Date(Date.now() - days * DAY) });
+  try {
+    const [paid, paid7, stuck, recent] = await Promise.all([
+      prisma.posterOrder.count({ where: { paidAt: { not: null } } }),
+      prisma.posterOrder.count({ where: { paidAt: since(7) } }),
+      prisma.posterOrder.findMany({
+        where: {
+          OR: [
+            { status: { in: ["paid", "sending"] }, paidAt: { lt: new Date(Date.now() - 15 * 60_000) } },
+            { status: { in: ["failed", "returned", "on_hold"] } },
+          ],
+        },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+        select: POSTER_FIELDS,
+      }),
+      prisma.posterOrder.findMany({
+        where: { status: { not: "unpaid" } },
+        orderBy: { createdAt: "desc" },
+        take: 15,
+        select: POSTER_FIELDS,
+      }),
+    ]);
+    return { paid, paid7, stuck, recent };
+  } catch (e) {
+    console.error(`[admin] posters: ${e instanceof Error ? e.message : String(e)}`);
+    return null;
+  }
+}

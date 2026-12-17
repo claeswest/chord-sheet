@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { getAttention, getOverview, recentUsers, type Person } from "@/lib/adminData";
+import { getAttention, getOverview, getPosters, recentUsers, type Person, type PosterRow } from "@/lib/adminData";
+import { kronor, postersEnabled } from "@/lib/posters";
 import { ago, billingLabel, day } from "@/lib/adminFormat";
 import { plusPrice, priceInWords } from "@/lib/stripe";
 
@@ -27,6 +28,30 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 }
 
 /** One of the attention lists. Draws nothing when the list is empty. */
+function PosterRows({ rows }: { rows: PosterRow[] }) {
+  return (
+    <ul className="admin-rows admin-rows-wide">
+      {rows.map((p) => (
+        <li key={p.id}>
+          <span>
+            {p.paper.replace("-", " ").toUpperCase()} · {kronor(p.amount)} · <strong>{p.status}</strong>
+            {p.trackingUrl && (
+              <>
+                {" "}
+                · <a href={p.trackingUrl}>tracking</a>
+              </>
+            )}
+          </span>
+          <span className="admin-aside">
+            {p.error ? p.error.slice(0, 120) + " · " : ""}
+            {ago(p.paidAt ?? p.createdAt)} · {p.id.slice(-8)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Group({
   title,
   why,
@@ -59,11 +84,12 @@ function Group({
 export default async function AdminOverview() {
   await requireAdmin();
 
-  const [o, users, attention, price] = await Promise.all([
+  const [o, users, attention, price, posters] = await Promise.all([
     getOverview(),
     recentUsers(10),
     getAttention(),
     plusPrice(),
+    getPosters(),
   ]);
 
   const nothingToDo =
@@ -152,6 +178,34 @@ export default async function AdminOverview() {
             people={attention.neverStarted.map((p) => ({ ...p, detail: `joined ${ago(p.joined)}` }))}
           />
         </div>
+      )}
+
+      <h2>Posters</h2>
+      {!posters ? (
+        <p className="admin-empty">
+          The poster table is not in this database yet (npx prisma db push).
+        </p>
+      ) : (
+        <>
+          <p className="admin-note">
+            {posters.paid} paid · {posters.paid7} in the last 7 days ·{" "}
+            {postersEnabled() ? "on sale" : "not on sale: a setting or a product at Gelato is missing"}
+          </p>
+          {posters.stuck.length > 0 && (
+            <>
+              <p className="admin-note">
+                <strong>Needs a look:</strong> paid and not taken by Gelato after 15 minutes, or
+                failed. The Stripe webhook keeps trying for three days; the error is Gelato&apos;s answer.
+              </p>
+              <PosterRows rows={posters.stuck} />
+            </>
+          )}
+          {posters.recent.length === 0 ? (
+            <p className="admin-empty">No poster has been paid for yet.</p>
+          ) : (
+            <PosterRows rows={posters.recent} />
+          )}
+        </>
       )}
 
       <h2>

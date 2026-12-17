@@ -33,6 +33,8 @@ import {
   ShareIcon,
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
+import PosterPanel from "@/components/PosterPanel";
+import { kronor, type PosterOffer } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -146,8 +148,15 @@ export default function SchedulerApp({
   view,
   accounts: accountsFromPage = false,
   google = false,
+  posters = null,
 }: {
   view: "start" | "editor";
+  /**
+   * The posters for sale, as the server knew when the page was made
+   * (lib/posters.ts, `posterOffer`). Null where none are: then step three
+   * offers none.
+   */
+  posters?: PosterOffer | null;
   /** Whether signing in is done with Google here. Only for what the start page says. */
   google?: boolean;
   /**
@@ -220,6 +229,7 @@ export default function SchedulerApp({
   const pendingSlotStart = useRef<string | null>(null);
   /** The dialog that makes a link for the class. See lib/share.ts. */
   const [sharing, setSharing] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   /** A PDF is being drawn. It takes a second or two, and a second press would start another. */
   const [makingPdf, setMakingPdf] = useState(false);
   // A schedule that arrived in a link while this browser already holds one.
@@ -1374,6 +1384,19 @@ export default function SchedulerApp({
                       Skriv ut
                     </button>
                   </div>
+                  {/* The poster (17 Dec 2026): a line under the three, not a
+                      fourth button among them. Printing at home is what most
+                      people came for; this is for whoever wants it on good
+                      paper, and on a phone the bar has no room for four. */}
+                  {posters && posters.length > 0 && (
+                    <p className="poster-offer">
+                      <button type="button" className="linklike" onClick={() => setOrdering(true)}>
+                        Beställ som affisch
+                      </button>{" "}
+                      – tryckt och hemskickad,{" "}
+                      <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span>
+                    </p>
+                  )}
                 </>
               )}
             </div>
@@ -1495,6 +1518,15 @@ export default function SchedulerApp({
               onSave={saveLesson}
               onDelete={deleteLesson}
               onClose={() => setOpenLesson(null)}
+            />
+          )}
+
+          {ordering && posters && schedule && (
+            <PosterPanel
+              offer={posters}
+              state={{ schedule, glossary, theme, paper, ink, icons, illustration, caps, details }}
+              plusStyleLost={isPlusTheme(theme) && account?.plan !== "plus"}
+              onClose={() => setOrdering(false)}
             />
           )}
 

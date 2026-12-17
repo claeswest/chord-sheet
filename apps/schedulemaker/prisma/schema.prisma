@@ -154,3 +154,48 @@ model SharedLink {
 
   schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
 }
+
+/// A poster ordered: the schedule printed by Gelato and sent home, paid for
+/// through Stripe Checkout. See src/lib/posters.ts and src/lib/posterOrders.ts.
+///
+/// A table of its own, with no relation to User, so that it can be created
+/// whenever without touching the shared models, and so that ordering needs no
+/// account. `userId` is noted when someone signed in orders, nothing more.
+///
+/// `state` is the schedule as it is printed, kept only until Gelato has sent
+/// the poster (then set to null) and at most KEEP_DAYS. The address is never
+/// stored here: it is read from Stripe at the moment the order is placed.
+/// `token` is the print file's address, 192 random bits.
+model PosterOrder {
+  id     String  @id @default(cuid())
+  token  String  @unique
+  userId String?
+
+  /// a4 | a3
+  size   String
+  /// The sheet's paper as printed: a3-portrait, a4-landscape …
+  paper  String
+  /// What the buyer paid, in öre.
+  amount Int
+
+  /// unpaid → paid → sending → sent, then Gelato's own statuses
+  /// (in_production, printed, shipped, in_transit, delivered), or failed /
+  /// canceled / returned.
+  status String @default("unpaid")
+
+  state Json?
+
+  stripeSessionId String? @unique
+  gelatoOrderId   String? @unique
+  trackingUrl     String?
+  /// What last went wrong, for the admin page. Never the schedule or address.
+  error           String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  paidAt    DateTime?
+  sentAt    DateTime?
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}

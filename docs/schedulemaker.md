@@ -2142,3 +2142,55 @@ colours. The count by "Visa fler stilar" (20 now) and the Plus page's
 list follow the theme list on their own. Checked locally on the start
 page's example, in colour and in ink-saving, and on `/print`, where each
 face was loaded.
+
+**Posters: the schedule printed and sent home (17 Dec 2026).** The owner
+asked whether placemats, posters and T-shirts with the schedule could be
+sold, and chose posters in A4 and A3 first. Step three has a line under its
+buttons, "Beställ som affisch – tryckt och hemskickad, från 189 kr", that
+opens a dialog with the two sizes (the sheet's orientation is kept) and goes
+to a one-off Stripe Checkout with a Swedish delivery address. A paid order is
+placed at **Gelato** (gelato.com, Orders API v4), which fetches the print file
+from `/api/poster/file/<token>`.
+
+- `src/lib/posters.ts` is the single source of truth: sizes, prices (öre, VAT
+  and delivery in them), Gelato's product UIDs, and `postersEnabled()`.
+  Nothing is offered until the Stripe key and webhook secret,
+  `GELATO_API_KEY`, `GELATO_WEBHOOK_SECRET`, the database and every product
+  UID are there. `scripts/gelato-posters.mjs [quote]` lists the poster UIDs
+  and what one costs delivered to Sweden.
+- `src/lib/posterOrders.ts`: `start()` stores the schedule with the order and
+  opens the checkout; `fulfil()` reads the address from Stripe and places the
+  order. It is called by the Stripe webhook (`checkout.session.completed`,
+  which has to be added to the endpoint in Stripe) and by `/affisch?klart=`,
+  whichever comes first; the row's status is the lock, moved with update()
+  and a status in `where` because the Neon HTTP driver cannot run the
+  transaction updateMany needs. A Gelato failure leaves it `paid` and the
+  webhook answers 500, so Stripe retries for three days.
+- The print file (`src/lib/posterFile.ts`) is a JPEG at 300 dpi with Gelato's
+  4 mm bleed painted in the sheet's paper colour, made by the same server
+  browser as the PDF (now `src/lib/printBrowser.ts`, shared). A picture
+  rather than the PDF because Gelato wants PDF/X and recommends sRGB images
+  for posters. A4 is 3603 × 2575 px and about 650 kB.
+- Product: Gelato's matt 200 g paper (`200-gsm-uncoated`), printed in Sweden;
+  Gelato promises 10–20 days, so the dialog and terms say "cirka 2–3 veckor".
+  Prices 189 kr (A4) and 239 kr (A3), set by the owner on 17 Dec 2026.
+- `/api/gelato/webhook` checks Gelato's HMAC signature, records the status
+  and tracking link, and deletes the stored schedule once the poster has
+  shipped. Unpaid orders lose theirs after a day, all after 30 days. The
+  address is never stored here. `/admin` lists the orders; `/affisch` has the
+  terms (no right of withdrawal for goods made to the buyer's specification,
+  reprint or refund if it arrives damaged); the privacy page has a section 6
+  for it.
+- A Plus style prints in the default style for someone not on Plus, as the
+  PDF does, and the dialog says so.
+- `GELATO_ORDER_TYPE=draft` makes every order a draft at Gelato, for one
+  real try in production without printing. `GELATO_API_BASE` points orders at
+  a stand-in on a laptop.
+
+Checked locally end to end against stand-ins for Stripe and Gelato and the
+dev database: offer and dialog at 1280 and 390, checkout request (mode,
+amount, SE only, tax, metadata), the thank-you page before and after paying,
+one Gelato order with the right product, address and file, no second order
+on reload or webhook, an unsigned Gelato webhook refused, the file gone after
+"shipped", and a dark style's bleed. Not tried: real Stripe, real Gelato, or
+whether Gelato accepts the file.

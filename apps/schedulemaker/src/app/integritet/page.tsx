@@ -23,9 +23,11 @@ import { CONTACT } from "@/lib/site";
 //   is another, the one row written without an account, and section 2 says
 //   exactly what is in it
 // - change what is kept about a payment or what Stripe is sent
-//   (lib/subscription.ts, app/api/stripe/*) — sections 5, 6 and 7 describe it
-// - load a script for every visitor: there is none today, and section 6 says so
-// - move the database or the hosting: section 7 says both are in Frankfurt,
+//   (lib/subscription.ts, app/api/stripe/*) — sections 5, 7 and 8 describe it
+// - change what a poster order sends, keeps or deletes (lib/posterOrders.ts,
+//   lib/gelato.ts, app/api/poster/*, app/api/gelato/webhook) — section 6
+// - load a script for every visitor: there is none today, and section 7 says so
+// - move the database or the hosting: section 8 says both are in Frankfurt,
 //   which for the server is the one line in apps/schedulemaker/vercel.json
 // - turn PRINT_ON_SERVER off in components/SchedulerApp.tsx: section 3 is only true while it is on
 //
@@ -36,7 +38,7 @@ import { CONTACT } from "@/lib/site";
 // lawyer's document and does not try to sound like one; what it must be is
 // true and complete.
 
-const UPDATED = "13 december 2026";
+const UPDATED = "17 december 2026";
 
 export const metadata: Metadata = {
   title: "Integritet – Fixa schemat",
@@ -63,16 +65,20 @@ export default function PrivacyPage() {
         <h2>Kort sagt</h2>
         <ul>
           <li>
-            Du behöver inget konto. Utan konto sparar vi ingenting om er. Det enda vi noterar är
-            att ett schema lästes av, inte vems.
+            Du behöver inget konto. Utan konto sparar vi ingenting om er, utom medan en affisch ni
+            beställt trycks. Det enda vi annars noterar är att ett schema lästes av, inte vems.
           </li>
           <li>
             Schemat ligger i din egen webbläsare. Det skickas till oss bara när du ber om något som
-            kräver det: att läsa av en bild, eller att skapa en PDF.
+            kräver det: att läsa av en bild, skapa en PDF eller beställa en affisch.
           </li>
           <li>
             Skapar du ett konto och trycker på Spara lagras schemat hos oss tills du tar bort det.
             Du kan ta bort hela kontot själv, när du vill.
+          </li>
+          <li>
+            Beställer du en affisch får tryckeriet Gelato schemat, ditt namn och din adress. Schemat
+            tar vi bort när affischen har skickats.
           </li>
           <li>Vi har ingen reklam och ingen besöksmätning, och säljer inga uppgifter.</li>
         </ul>
@@ -205,15 +211,37 @@ export default function PrivacyPage() {
         </p>
       </section>
 
+      <section id="affisch">
+        <h2>6. Om du beställer en affisch</h2>
+        <p>
+          När du beställer en affisch sparar vi schemat så som det ska tryckas, tillsammans med
+          beställningen: storlek, pris och hur det går med den. Är du inloggad noterar vi också
+          vilket konto som beställde.
+        </p>
+        <p>
+          Du betalar på Stripes sida och skriver där in namn, adress och e-postadress. När
+          betalningen är klar hämtar vi dem från Stripe och skickar dem till Gelato, som trycker
+          affischen och skickar den till dig. Gelato får samtidigt en länk där de hämtar en bild av
+          schemat att trycka. Adressen sparar vi inte själva.
+        </p>
+        <p>
+          Schemat tar vi bort när affischen har skickats, och senast efter 30 dagar. Betalar du
+          aldrig tas det bort efter ett dygn. Kvar blir att en affisch beställdes, i vilken storlek
+          och till vilket pris – utan schemat och utan adressen. Kvittot finns hos Stripe så länge
+          bokföringslagen kräver, sju år.
+        </p>
+      </section>
+
       <section>
-        <h2>6. Kakor och mätning</h2>
+        <h2>7. Kakor och mätning</h2>
         <p>
           Utan konto sätter vi inga kakor alls. Loggar du in sätts en kaka som håller dig inloggad,
           och ett par kortlivade kakor under själva inloggningen. De behövs för att inloggningen
           ska fungera och används inte till något annat.
         </p>
         <p>
-          Köper du Plus betalar du på Stripes egen sida, och Stripe sätter sina egna kakor där.
+          Köper du Plus eller en affisch betalar du på Stripes egen sida, och Stripe sätter sina
+          egna kakor där.
         </p>
         <p>
           Vi har ingen besöksstatistik, inga annonser och inga spårningsskript från andra företag.
@@ -222,7 +250,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>7. Vilka som hjälper oss</h2>
+        <h2>8. Vilka som hjälper oss</h2>
         <p>De här företagen behandlar uppgifter åt oss, var och en för en sak:</p>
         <ul>
           <li>
@@ -230,8 +258,8 @@ export default function PrivacyPage() {
             alla webbhotell ser de internetadressen för varje anrop.
           </li>
           <li>
-            <strong>Neon</strong> driver databasen där konton, sparade scheman och räkningen
-            ligger. Databasen finns i Frankfurt.
+            <strong>Neon</strong> driver databasen där konton, sparade scheman,
+            affischbeställningar och räkningen ligger. Databasen finns i Frankfurt.
           </li>
           <li>
             <strong>Google</strong> läser av bilder och text med Gemini, och loggar in dig om du
@@ -241,17 +269,23 @@ export default function PrivacyPage() {
             <strong>Stripe</strong> tar emot betalningen om du köper Plus. Stripe får din
             e-postadress från oss, och kortuppgifterna och landet du bor i från dig. Av det får vi
             veta att du har betalat, inte med vilket kort. Den som inte köper Plus har ingenting
-            hos Stripe.
+            hos Stripe. Beställer du en affisch får Stripe namn, adress och e-postadress av dig.
+          </li>
+          <li>
+            <strong>Gelato</strong>, ett norskt företag, trycker och skickar affischer. Gelato får
+            schemat som bild, och namn, adress och e-postadress för att kunna skicka affischen.
+            Gelato låter ett av sina tryckerier trycka den, så nära dig som möjligt.
           </li>
         </ul>
         <p>
           Servern och databasen står alltså i Frankfurt. Var Google läser av en bild styr vi inte
-          över, och alla fyra är amerikanska företag, så uppgifter kan ändå behandlas utanför EU.
+          över, och Vercel, Neon, Google och Stripe är amerikanska företag, så uppgifter kan ändå
+          behandlas utanför EU.
         </p>
       </section>
 
       <section>
-        <h2>8. Dina rättigheter</h2>
+        <h2>9. Dina rättigheter</h2>
         <p>
           Du kan be oss om en kopia av det vi har sparat om dig, be oss rätta det eller ta bort
           det. Mejla <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Det mesta kan du göra själv under
@@ -264,7 +298,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>9. Om något ändras</h2>
+        <h2>10. Om något ändras</h2>
         <p>
           När det vi sparar eller vilka som hjälper oss ändras, ändrar vi den här sidan och datumet
           överst.

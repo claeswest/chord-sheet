@@ -1,10 +1,10 @@
-import { existsSync } from "node:fs";
 import { NextRequest, NextResponse } from "next/server";
 import type { Browser } from "puppeteer-core";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { cleanState, type SheetState } from "@/lib/sheetState";
 import { currentAccount, withinPlan } from "@/lib/auth";
 import { sheetBehind } from "@/lib/linkDb";
+import { closeBrowser, launch, openSheet, ownOrigin } from "@/lib/printBrowser";
 
 // POST /api/pdf — a finished schedule in, a printed PDF out.
 //
@@ -32,69 +32,9 @@ const BUDGET_MS = 45_000;
 /** A whole upper-secondary week with its glossary is about 15 kB. */
 const MAX_BODY_CHARS = 300_000;
 
-/** Where an installed browser is, for running this on a laptop. */
-const LOCAL_BROWSERS = [
-  process.env.CHROME_PATH,
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-];
-
-// Wide enough for the widest sheet (A3 landscape, 1587 px) to lay out without
-// the window having a say. The sheet is sized in millimetres either way.
-const VIEWPORT = { width: 1700, height: 1300, deviceScaleFactor: 1 };
-
-async function launch(): Promise<Browser> {
-  const { default: puppeteer } = await import("puppeteer-core");
-
-  // On Vercel (which runs on Lambda) there is no browser installed, so one
-  // comes along in the package: @sparticuz/chromium, unpacked to /tmp when
-  // first asked for. Anywhere else, the browser that is already there.
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    const { default: chromium } = await import("@sparticuz/chromium");
-    // No WebGL: a timetable has none, and it is one thing less to start.
-    chromium.setGraphicsMode = false;
-    return puppeteer.launch({
-      args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
-      executablePath: await chromium.executablePath(),
-      headless: "shell",
-      defaultViewport: VIEWPORT,
-    });
-  }
-
-  const local = LOCAL_BROWSERS.find((p) => p && existsSync(p));
-  if (!local) throw new Error("no browser found; set CHROME_PATH to a Chrome or Edge executable");
-  return puppeteer.launch({ executablePath: local, headless: true, defaultViewport: VIEWPORT });
-}
-
-/**
- * The address of this app, as the request reached it — and only if it is one
- * of ours.
- *
- * The server's browser is sent to `<origin>/print`. Taking the origin from
- * the request is what makes that the same deployment the person is using; the
- * check is what stops a request with an invented Host from sending our
- * browser, with somebody's schedule in it, anywhere else.
- */
-function ownOrigin(req: NextRequest): string | null {
-  const url = new URL(req.url);
-  const host = url.host;
-  const ours = [
-    process.env.VERCEL_PROJECT_PRODUCTION_URL,
-    process.env.VERCEL_URL,
-    process.env.VERCEL_BRANCH_URL,
-    "fixaschemat.se",
-    "www.fixaschemat.se",
-  ].filter(Boolean);
-  if (ours.includes(host)) return `https://${host}`;
-  if (!process.env.VERCEL && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return `http://${host}`;
-  return null;
-}
+// The browser itself — starting it, which address it may open, and opening
+// /print with a schedule in it — is in lib/printBrowser.ts, shared with the
+// poster's print file since 17 Dec 2026.
 
 function fail(status: number, error: string) {
   return NextResponse.json({ error }, { status });
@@ -156,7 +96,7 @@ export async function POST(req: NextRequest) {
     state = withinPlan(checked, (await currentAccount())?.plan ?? "free");
   }
 
-  const origin = ownOrigin(req);
+  const origin = ownOrigin(req.url);
   if (!origin) return fail(400, "Okänd adress.");
 
   let browser: Browser | null = null;
@@ -165,29 +105,7 @@ export async function POST(req: NextRequest) {
   let step = "starting the browser";
   try {
     browser = await launch();
-    const page = await browser.newPage();
-
-    // The page needs this app's own files and nothing else. A schedule is
-    // text and cannot ask for anything — this is for the day that stops
-    // being true without anyone noticing.
-    await page.setRequestInterception(true);
-    page.on("request", (r) => {
-      const u = r.url();
-      if (u.startsWith(`${origin}/`) || u.startsWith("data:") || u.startsWith("blob:")) r.continue();
-      else r.abort();
-    });
-
-    // Handed over before any of the page's own code runs. See /print.
-    await page.evaluateOnNewDocument((s) => {
-      (window as unknown as { __SHEET_STATE__: unknown }).__SHEET_STATE__ = s;
-    }, state);
-
-    step = "opening the print page";
-    const res = await page.goto(`${origin}/print`, { waitUntil: "domcontentloaded", timeout: left() });
-    if (!res || !res.ok()) throw new Error(`the print page answered ${res?.status() ?? "nothing"}`);
-
-    step = "waiting for the sheet to lay itself out";
-    await page.waitForFunction(() => document.documentElement.dataset.ready === "1", { timeout: left() });
+    const page = await openSheet(browser, origin, state, left, (what) => (step = what));
 
     step = "printing";
     const pdf = await page.pdf({
@@ -216,8 +134,6 @@ export async function POST(req: NextRequest) {
   } finally {
     // Always, and not awaited past the answer's needs: a browser left running
     // is a schedule left in memory.
-    if (browser) {
-      await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3_000))]).catch(() => {});
-    }
+    await closeBrowser(browser);
   }
 }

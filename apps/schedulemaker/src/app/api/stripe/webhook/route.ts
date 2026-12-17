@@ -3,9 +3,10 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
 import { applySubscription } from "@/lib/subscription";
+import { fulfil } from "@/lib/posterOrders";
 
 // POST /api/stripe/webhook — Stripe telling this app that a subscription
-// started, changed or ended.
+// started, changed or ended, or (since 17 Dec 2026) that a poster was paid for.
 //
 // This is how Plus is taken away again when someone stops paying, and for a
 // buyer who closed the tab on the way back from paying it is also how Plus is
@@ -52,6 +53,20 @@ export async function POST(req: NextRequest) {
         select: { id: true },
       });
       if (user) await applySubscription(user.id, sub.id);
+      break;
+    }
+    // A poster, paid. What the order is and whether it is paid is asked of
+    // Stripe again in fulfil(), as for subscriptions; the event only says
+    // which checkout. A poster Gelato would not take answers with an error,
+    // so that Stripe sends the event again and the order is tried again.
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.mode !== "payment" || !session.metadata?.posterOrderId) break;
+      const done = await fulfil(session.id);
+      if (!done.ok && done.reason === "failed") {
+        return NextResponse.json({ error: "Could not place the order yet" }, { status: 500 });
+      }
       break;
     }
   }
