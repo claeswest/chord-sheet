@@ -67,7 +67,7 @@ test("A5 notebook has 32 pages and safe cover margins in both orientations", asy
   }
 });
 
-test("textile art preserves the full canvas and preserves contrast behind the grid", () => {
+test("textile art keeps a rectangular backing beside the title and between sections", () => {
   const width = 115;
   const pixels = new Uint8ClampedArray(width * 100 * 4).fill(255);
   const at = (x, y) => 4 * (width * y + x);
@@ -75,8 +75,12 @@ test("textile art preserves the full canvas and preserves contrast behind the gr
   pixels[at(10, 30)] = 0;
   pixels[at(90, 30)] = 0;
   clearTextileBackground(pixels, width, 100);
-  assert.equal(pixels[at(10, 10) + 3], 0);
-  assert.equal(pixels[at(50, 20) + 3], 0);
+  for (let y = 0; y < 100; y++) {
+    for (let x = 0; x < width; x++) {
+      const inside = x >= 9 && x <= 91 && y >= 9 && y <= 31;
+      assert.equal(pixels[at(x, y) + 3], inside ? 255 : 0);
+    }
+  }
   assert.equal(pixels[at(50, 30) + 3], 255);
   assert.equal(pixels[at(50, 10) + 3], 255);
   assert.equal(pixels[at(90, 30)], 0);

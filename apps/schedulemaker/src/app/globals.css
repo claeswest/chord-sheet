@@ -2834,6 +2834,8 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .sheet[data-textile] .sheet-credit { bottom: 3mm; }
 
 .dialog.gelato-review { max-width: 620px; }
+.gelato-loading { display: flex; align-items: center; }
+.gelato-loading .spinner { width: 20px; height: 20px; border-color: #e5dcff; border-top-color: var(--brand); }
 .gelato-review h2:focus { outline: none; }
 .gelato-image { display: block; text-align: center; font-size: 14px; }
 .gelato-image img { display: block; width: 100%; height: min(42dvh, 440px); object-fit: contain; background: #f5f4f8; border-radius: 12px; margin-bottom: 6px; cursor: zoom-in; }

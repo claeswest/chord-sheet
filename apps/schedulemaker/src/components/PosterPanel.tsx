@@ -114,7 +114,12 @@ function GelatoReview({ id, description, total, onBack, onClose }: {
         onClick={e => e.stopPropagation()}>
         <h2 id="review-title" ref={heading} tabIndex={-1} className="panel-title">Granska trycket från Gelato</h2>
         <p>{description} · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
-        {!loaded && !error && <p role="status">Gelato skapar din förhandsbild. Det kan ta någon minut…</p>}
+        {!loaded && !error && (
+          <p className="gelato-loading" role="status">
+            <span className="spinner" aria-hidden />
+            Gelato skapar din förhandsbild. Det kan ta någon minut…
+          </p>
+        )}
         {proof && (
           <a className="gelato-image" href={proof.image} target="_blank" rel="noreferrer">
             <Image unoptimized src={proof.image} width={600} height={440}
