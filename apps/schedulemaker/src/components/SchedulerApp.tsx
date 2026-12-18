@@ -195,6 +195,8 @@ export default function SchedulerApp({
    * the page promises (read(), below). It does not touch one that exists.
    */
   const [sample, setSample] = useState<SampleLook>(SAMPLE_LOOK);
+  // Keep the preview separate from the last free style until upload.
+  const [previewTheme, setPreviewTheme] = useState<string | null>(null);
   /**
    * The colours as they were before each "Slumpa färger", newest last, so
    * "Ångra" can step back through them — to the one before that was nicer, or
@@ -249,7 +251,7 @@ export default function SchedulerApp({
   // ── Accounts ──────────────────────────────────────────────────────────
   // Optional, and invisible on a site that has none: until /api/me says there
   // are accounts here, nothing below draws anything.
-  const [account, setAccount] = useState<Account | null>(null);
+  const [account, setAccount] = useState<(Account & { posters?: boolean }) | null>(null);
   /** Which saved schedule the one on screen is. See StoredSheet.savedId. */
   const [savedId, setSavedId] = useState<string | undefined>(undefined);
   /** The sheet as it was when it was last saved, to know whether it has changed since. */
@@ -280,6 +282,7 @@ export default function SchedulerApp({
           live &&
           setAccount({
             enabled: Boolean(d.enabled),
+            posters: d.posters === true,
             email: d.user?.email ?? null,
             plan: d.user?.plan,
             admin: d.user?.admin === true,
@@ -710,12 +713,12 @@ export default function SchedulerApp({
         // before it. The state is set as well as storage: the effect that
         // keeps storage up to date runs after this, and would otherwise write
         // the old schedule's style over the new one's.
-        // Never a Plus style on an account without Plus. The start page does
-        // not hand one up (it keeps a style that is only being tried to
-        // itself), so this is the second lock on the same door, and the
-        // third is withinPlan() on the server.
-        const mayWear = !isPlusTheme(sample.theme) || account?.plan === "plus";
-        const look = { ...sample, theme: mayWear ? sample.theme : DEFAULTS.theme, paper: DEFAULTS.paper };
+        // A poster includes the preview style. Normal PDF and print restrictions
+        // still apply in the editor, just as when trying the style there.
+        const themeForUpload = account?.posters || account?.plan === "plus"
+          ? previewTheme ?? sample.theme
+          : isPlusTheme(sample.theme) ? DEFAULTS.theme : sample.theme;
+        const look = { ...sample, theme: themeForUpload, paper: DEFAULTS.paper };
         setTheme(look.theme);
         setPaper(look.paper);
         setInk(look.ink);
@@ -873,6 +876,7 @@ export default function SchedulerApp({
     setCaps(DEFAULTS.caps);
     setDetails(DEFAULTS.details);
     setSample(SAMPLE_LOOK);
+    setPreviewTheme(null);
     setMode("edit");
     setOpenLesson(null);
     setError(null);
@@ -1148,6 +1152,9 @@ export default function SchedulerApp({
           onPhoto={(file) => void pickPhoto(file)}
           onText={(t) => void read({ text: t })}
           theme={sample.theme}
+          postersAvailable={account?.posters === true}
+          trying={previewTheme}
+          setTrying={setPreviewTheme}
           onTheme={(id) => setSample((s) => ({ ...s, theme: id }))}
           ink={sample.ink}
           onInk={(on) => setSample((s) => ({ ...s, ink: on }))}

@@ -12,8 +12,7 @@
 // answer 503, which is how this can be deployed before the account at Gelato
 // exists.
 //
-// Printing a Plus style on a poster follows the plan, as the PDF does: on
-// Gratis it prints in the default style. plans.ts decides that, not this file.
+// A paid poster includes all styles. PDF export still follows the user plan.
 
 export type PosterSize = "a4" | "a3";
 

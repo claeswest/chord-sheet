@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { accountsEnabled, currentAccount, currentUserId, signOut } from "@/lib/auth";
+import { postersEnabled } from "@/lib/posters";
 import { prisma } from "@/lib/prisma";
 import { closeCustomer } from "@/lib/subscription";
 import { isAdminEmail } from "@/lib/admin";
@@ -14,8 +15,9 @@ const fresh = { headers: { "Cache-Control": "no-store" } };
 
 export async function GET() {
   if (!accountsEnabled) return NextResponse.json({ enabled: false, user: null }, fresh);
+  const posters = postersEnabled();
   const account = await currentAccount();
-  if (!account) return NextResponse.json({ enabled: true, user: null }, fresh);
+  if (!account) return NextResponse.json({ enabled: true, posters, user: null }, fresh);
   // The plan is sent so the page can draw the right doors open. It is not
   // what opens them: every route that depends on a plan asks again itself.
   //
@@ -24,6 +26,7 @@ export async function GET() {
   return NextResponse.json(
     {
       enabled: true,
+      posters,
       user: {
         email: account.email,
         plan: account.plan,

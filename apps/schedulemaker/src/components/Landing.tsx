@@ -141,7 +141,7 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
     // The tip about several children ends the job it belongs to. It used to be
     // the last line of the privacy text at the foot of the page.
     body: "Välj stil och färger. Skriv sedan ut på A4 eller A3, spara som PDF eller dela med klassen.",
-    aside: "Flera barn? Tryck på Börja om när det första är utskrivet och gör nästa.",
+    aside: "Flera barn? Välj Börja om när du har skrivit ut det första schemat.",
     // A picture of this page's own example with Äng pressed: the sheet and
     // nothing round it, 1196px wide (docs/schedulemaker.md says how). To be
     // taken again if the sample week or the style changes.
@@ -291,7 +291,7 @@ const BENEFITS: [string, string][] = [
   // applies every other week carries the label — which is what the sheet a
   // school prints on one grid does anyway.
   ["Bara det som gäller ditt barn", "Fem språk i samma ruta? Välj det ditt barn läser, så försvinner resten. En lektion som bara är varannan vecka får det utskrivet i rutan."],
-  ["Ert alldeles egna schema", "Välj stil, sätt barnets namn överst och lägg till små symboler som hjälper den som inte läser än."],
+  ["Ert alldeles eget schema", "Välj stil, sätt barnets namn överst och lägg till små symboler som hjälper den som inte läser än."],
 ];
 
 // What a school's printout does, and what this app does instead — shown against
@@ -435,6 +435,9 @@ export default function Landing({
   onDetails,
   accounts = false,
   plus = false,
+  postersAvailable,
+  trying,
+  setTrying,
   signedIn = false,
   google = false,
 }: {
@@ -460,6 +463,9 @@ export default function Landing({
   accounts?: boolean;
   /** Whether whoever is here is on Plus, and so may choose its styles. */
   plus?: boolean;
+  postersAvailable: boolean;
+  trying: string | null;
+  setTrying: (id: string | null) => void;
   /** Whether whoever is here is signed in. Decides whether an account is offered. */
   signedIn?: boolean;
   /** Whether signing in is done with Google, so that the offer can say so. */
@@ -486,16 +492,6 @@ export default function Landing({
     () => window.matchMedia("(hover: none) and (pointer: coarse)").matches,
     () => false,
   );
-  /**
-   * A Plus style being tried on the example by someone who is not on Plus.
-   *
-   * It is kept here and not handed up with `onTheme`: what is handed up is
-   * what the visitor's own schedule will wear, and that cannot be a style
-   * their plan does not have. So the example can be dressed in anything —
-   * seeing it is the point of showing it — while `theme` stays the last style
-   * that was theirs to choose.
-   */
-  const [trying, setTrying] = useState<string | null>(null);
   /** Whether the Plus styles are folded out. They start folded in — see the panel. */
   const [more, setMore] = useState(false);
   const locked = (t: Theme) => Boolean(t.plus) && !plus;
@@ -507,7 +503,7 @@ export default function Landing({
       onTheme(trying);
       setTrying(null);
     }
-  }, [plus, trying, onTheme]);
+  }, [plus, trying, onTheme, setTrying]);
   /** What the visitor's own schedule will wear, and what the example wears now. */
   const kept = THEMES.find((t) => t.id === theme);
   const shown = tried ? tried.id : theme;
@@ -697,7 +693,7 @@ export default function Landing({
                       {/* The keys are in the middle of the sentence and held
                           together. At the end, "Ctrl +" stood last on one line
                           and a lone "V" with a full stop began the next. */}
-                      Du kan också dra hit en bild eller en PDF, eller trycka{" "}
+                      Dra hit en bild eller PDF. Tryck{" "}
                       <span className="keys">
                         <kbd>Ctrl</kbd> + <kbd>V</kbd>
                       </span>{" "}
@@ -706,7 +702,7 @@ export default function Landing({
                     {/* With what the line over the button says with a mouse:
                         that line is not shown where this one is. */}
                     <span className="on-touch">
-                      Fota schemat direkt eller välj en bild du redan har. Lite snett går bra.
+                      Ta ett foto eller välj en bild. Lite snett går bra.
                     </span>
                   </>
                 )}
@@ -728,13 +724,13 @@ export default function Landing({
                     e.target.value = "";
                   }}
                 />
-                Har du schemat som PDF? Välj filen →
+                Välj en PDF →
               </label>
             )}
 
             {!typing ? (
               <button className="linky" onClick={() => setTyping(true)}>
-                Har du schemat som text? Klistra in det här →
+                Klistra in schemat som text →
               </button>
             ) : (
               <div className="typein">
@@ -862,7 +858,7 @@ export default function Landing({
                 the line under it says the two things one needs here — what a
                 press does, and that it is not a decision. */}
             <h2>Välj stil till ert schema</h2>
-            <p className="style-intro">Tryck på en stil så visas den på exemplet ovanför. Du kan byta senare.</p>
+            <p className="style-intro">Prova en stil på exemplet. Du kan byta senare.</p>
             {/* Each style is a small picture of itself. The free ones are
                 here from the start; the Plus ones are behind "Visa fler
                 stilar", which the owner asked for the same day all seventeen
@@ -894,10 +890,8 @@ export default function Landing({
                     aria-expanded={more}
                     aria-controls="plus-styles work-styles"
                     onClick={() => {
-                      // Folded in, a style that was only being tried is put
-                      // back: the example should not wear something that is
-                      // no longer among the pictures.
-                      if (more) setTrying(null);
+                      // A poster preview stays selected even with the gallery closed.
+                      if (more && !postersAvailable) setTrying(null);
                       setMore(!more);
                     }}
                   >
@@ -960,9 +954,7 @@ export default function Landing({
                 it and with its name in front. It used to be the last line of the
                 panel, under the three switches, where "Rent och luftigt med blå
                 detaljer" read as a remark about nothing in particular.
-                For a Plus style that is only being tried it also says the one
-                thing that would otherwise be found out after the upload: the
-                schedule itself will not come in it. */}
+                Explain what follows the upload. */}
             <p className="style-note" aria-live="polite">
               <strong>{chosen?.name ?? "Papper"}{ink ? ", bläcksnålt" : ""}:</strong>{" "}
               {ink ? "svart på vitt utan färgade rutor. Stilens typsnitt är kvar." : chosen?.note}
@@ -970,8 +962,16 @@ export default function Landing({
                 <>
                   {" "}
                   <span className="style-plus">
-                    {tried.name} ingår i Plus. Här kan du prova den, men utan Plus får ert schema
-                    stilen {kept?.name ?? "Papper"}.
+                    {postersAvailable ? (
+                      <>
+                        {tried.name} följer med när du laddar upp schemat. På en beställd poster ingår
+                        alla stilar. För att skriva ut själv eller spara som PDF i den här stilen behöver du Plus.
+                      </>
+                    ) : (
+                      <>
+                        Du provar {tried.name}. Utan Plus får ditt schema stilen {kept?.name ?? "Papper"} när du laddar upp det.
+                      </>
+                    )}
                   </span>
                 </>
               )}
