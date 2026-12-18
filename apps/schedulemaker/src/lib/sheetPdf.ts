@@ -70,13 +70,7 @@ function unpinDrawings(root: HTMLElement) {
   }
 }
 
-/**
- * Draws the sheet and returns it as a one-page PDF of the given paper size.
- *
- * Needs the finished sheet on the page (step three). Throws if it is not
- * there or the drawing fails; the caller says so in words.
- */
-export async function sheetPdf(paper: { wMm: number; hMm: number }): Promise<Blob> {
+export async function sheetCanvas(paper: { wMm: number; hMm: number }, pixelBudget?: number) {
   const live = document.querySelector<HTMLElement>(".sheet-theme");
   if (!live) throw new Error("no sheet on the page");
 
@@ -116,50 +110,58 @@ export async function sheetPdf(paper: { wMm: number; hMm: number }): Promise<Blo
     const box = sheet.getBoundingClientRect();
     const paperColor = getComputedStyle(sheet).backgroundColor;
 
-    const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-      import("html2canvas"),
-      import("jspdf"),
-    ]);
+    const { default: html2canvas } = await import("html2canvas");
 
     const pixels = window.matchMedia("(pointer: coarse)").matches ? PIXELS_TOUCH : PIXELS;
     const canvas = await html2canvas(sheet, {
-      scale: Math.sqrt(pixels / (box.width * box.height)),
+      scale: Math.sqrt((pixelBudget ?? pixels) / (box.width * box.height)),
       backgroundColor: paperColor,
       logging: false,
       useCORS: true,
     });
 
-    const pdf = new jsPDF({
-      unit: "mm",
-      format: [paper.wMm, paper.hMm],
-      orientation: paper.wMm > paper.hMm ? "landscape" : "portrait",
-      compress: true,
-    });
-
-    // Fitted and centred rather than stretched. The sums above make the
-    // picture the paper's shape, but they are sums about a browser's text
-    // layout, and a sheet a few pixels taller than expected should come out
-    // with a sliver of margin — not with every letter slightly squashed.
-    const scale = Math.min(paper.wMm / canvas.width, paper.hMm / canvas.height);
-    const w = canvas.width * scale;
-    const h = canvas.height * scale;
-    pdf.setFillColor(paperColor);
-    pdf.rect(0, 0, paper.wMm, paper.hMm, "F");
-    pdf.addImage(
-      canvas.toDataURL("image/jpeg", JPEG_QUALITY),
-      "JPEG",
-      (paper.wMm - w) / 2,
-      (paper.hMm - h) / 2,
-      w,
-      h,
-      undefined,
-      "FAST",
-    );
-
-    return pdf.output("blob");
+    return { canvas, paperColor };
   } finally {
     holder.remove();
   }
+}
+
+/**
+ * Draws the sheet and returns it as a one-page PDF of the given paper size.
+ *
+ * Needs the finished sheet on the page (step three). Throws if it is not
+ * there or the drawing fails; the caller says so in words.
+ */
+export async function sheetPdf(paper: { wMm: number; hMm: number }): Promise<Blob> {
+  const [{ canvas, paperColor }, { default: jsPDF }] = await Promise.all([sheetCanvas(paper), import("jspdf")]);
+  const pdf = new jsPDF({
+    unit: "mm",
+    format: [paper.wMm, paper.hMm],
+    orientation: paper.wMm > paper.hMm ? "landscape" : "portrait",
+    compress: true,
+  });
+
+  // Fitted and centred rather than stretched. The sums above make the
+  // picture the paper's shape, but they are sums about a browser's text
+  // layout, and a sheet a few pixels taller than expected should come out
+  // with a sliver of margin — not with every letter slightly squashed.
+  const scale = Math.min(paper.wMm / canvas.width, paper.hMm / canvas.height);
+  const w = canvas.width * scale;
+  const h = canvas.height * scale;
+  pdf.setFillColor(paperColor);
+  pdf.rect(0, 0, paper.wMm, paper.hMm, "F");
+  pdf.addImage(
+    canvas.toDataURL("image/jpeg", JPEG_QUALITY),
+    "JPEG",
+    (paper.wMm - w) / 2,
+    (paper.hMm - h) / 2,
+    w,
+    h,
+    undefined,
+    "FAST",
+  );
+
+  return pdf.output("blob");
 }
 
 /** A file name from what the sheet is called: "Annas schema" → "annas-schema.pdf". */

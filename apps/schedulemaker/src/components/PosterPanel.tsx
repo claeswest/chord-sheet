@@ -1,9 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
 import { kronor, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
+
+function ProductPicture({ kind, color, preview, landscape }: {
+  kind: Kind;
+  color: Color;
+  preview: string;
+  landscape: boolean;
+}) {
+  return (
+    <span aria-hidden className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
+      {kind !== "poster" && (
+        <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
+          className="product-base" data-color={kind === "notebook" ? "white" : color} />
+      )}
+      <span className="product-art" style={{ backgroundImage: `url("${preview || "/exempel-ang.webp"}")` }} />
+    </span>
+  );
+}
 
 export default function PosterPanel({
   offer,
@@ -18,6 +37,15 @@ export default function PosterPanel({
   onClose: () => void;
 }) {
   const landscape = !state.paper.endsWith("portrait");
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    let active = true;
+    const paper = landscape ? { wMm: 297, hMm: 210 } : { wMm: 210, hMm: 297 };
+    sheetCanvas(paper, 180_000).then(({ canvas }) => {
+      if (active) setPreview(canvas.toDataURL("image/jpeg", 0.9));
+    }).catch(() => { /* Keep the example if this browser cannot capture the sheet. */ });
+    return () => { active = false; };
+  }, [landscape]);
   const [size, setSize] = useState("a3");
   const [kind, setKind] = useState<Kind>("poster");
   const [bagColor, setBagColor] = useState<Color>("natural");
@@ -79,10 +107,17 @@ export default function PosterPanel({
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
               onClick={() => { setKind(id); setError(null); }}>
-              {kinds[id]}
+              <ProductPicture kind={id} color={id === "bag" ? bagColor : color} preview={preview} landscape={landscape} />
+              <span>{kinds[id]}</span>
             </button>
           ))}
         </div>
+        <div className="product-config">
+          <figure>
+            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} />
+            <figcaption>{preview ? "Ungefärlig förhandsvisning" : "Exempel med ett annat schema"}</figcaption>
+          </figure>
+          <div>
         {kind === "notebook" ? (
           <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
         ) : kind !== "poster" ? (
@@ -133,6 +168,8 @@ export default function PosterPanel({
             </div>
           </>
         )}
+          </div>
+        </div>
         <div className="print-count">
           <label>Antal
             <select value={quantity} disabled={busy} onChange={e => setQuantity(Number(e.target.value))}>
