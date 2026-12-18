@@ -2194,3 +2194,15 @@ one Gelato order with the right product, address and file, no second order
 on reload or webhook, an unsigned Gelato webhook refused, the file gone after
 "shipped", and a dark style's bleed. Not tried: real Stripe, real Gelato, or
 whether Gelato accepts the file.
+
+**Plus styles can be tried, and a poster includes them (18 Dec 2026).** A
+Plus style pressed by someone not on Plus used to open a dialog about Plus
+and leave the schedule as it was. The owner's point: someone who only wants
+a poster should not be sent to read about a subscription. Now the style is
+put on the schedule, and a note under the toolbar says what keeps it:
+ordering it as a poster, where every style is included, or Plus. "Skriv ut"
+and "Skapa PDF" in such a style ask first — order the poster, print or make
+the PDF in Papper, or read about Plus — and the browser's own print (Ctrl+P)
+prints Papper and puts the tried style back afterwards. The PDF's real door
+is still `withinPlan()` on the server; `/api/poster/checkout` no longer
+calls it. The rule is written in `lib/plans.ts` with `plusStyles`.

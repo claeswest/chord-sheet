@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { cleanState } from "@/lib/sheetState";
-import { currentAccount, withinPlan } from "@/lib/auth";
+import { currentAccount } from "@/lib/auth";
 import { isPosterSize, postersEnabled } from "@/lib/posters";
 import { start } from "@/lib/posterOrders";
 
@@ -42,7 +42,9 @@ export async function POST(req: NextRequest) {
   if (!checked) return fail(400, "Det där gick inte att läsa som ett schema.");
 
   const account = await currentAccount();
-  const state = withinPlan(checked, account?.plan ?? "free");
+  // Every style, Plus or not: the poster is paid for, and the style with it
+  // (lib/plans.ts). Printing and the PDF still go by the plan.
+  const state = checked;
   const base = process.env.AUTH_URL ?? req.nextUrl.origin;
 
   try {

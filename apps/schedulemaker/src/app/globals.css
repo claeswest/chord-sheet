@@ -2466,6 +2466,13 @@ button.stepper-item:focus-visible { outline: 2px solid var(--brand); outline-off
 .fit-note svg { flex: 0 0 auto; margin-top: 1.5px; color: #4a5fd0; }
 .fit-note strong { color: #1a1a1a; font-weight: 650; }
 .fit-note .linky { margin-top: 0; }
+/* The same note for a Plus style being tried: its colour instead of the mark. */
+.try-note .plus-dot { flex: 0 0 auto; margin-top: 5px; }
+.try-note a { color: inherit; font-weight: 600; }
+.try-note .linky { font: inherit; font-weight: 600; margin: 0; padding: 0; vertical-align: baseline; }
+/* The question when such a style is printed: poster, the default style, Plus. */
+.ask-buttons { flex-wrap: wrap; align-items: center; gap: 10px; }
+.ask-buttons .ask-plus { margin-left: auto; font-size: 14px; }
 
 /* A phone. The step's main action used to sit at the top of a page whose
    point is further down: in step two the schedule began almost a full screen

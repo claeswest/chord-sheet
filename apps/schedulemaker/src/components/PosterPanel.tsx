@@ -19,13 +19,13 @@ import type { SheetState } from "@/lib/sheetState";
 export default function PosterPanel({
   offer,
   state,
-  plusStyleLost,
+  triedStyle,
   onClose,
 }: {
   offer: PosterOffer;
   state: SheetState;
-  /** A Plus style chosen by someone not on Plus: it prints in the default style. */
-  plusStyleLost: boolean;
+  /** A Plus style someone not on Plus is trying. It is included on a poster, and the dialog says so. */
+  triedStyle: string | null;
   onClose: () => void;
 }) {
   const landscape = !state.paper.endsWith("portrait");
@@ -100,9 +100,9 @@ export default function PosterPanel({
           veckor. Du anger adressen och betalar med kort på nästa sida. Affischen trycks efter ditt schema, så ångerrätt gäller inte – men blir något
           fel trycker vi en ny. <Link href="/affisch#villkor">Villkor</Link>
         </p>
-        {plusStyleLost && (
+        {triedStyle && (
           <p className="hint" style={{ margin: "8px 0 0" }}>
-            Stilen du valt ingår i Plus, så affischen trycks i standardstilen.
+            Stilen {triedStyle} ingår när du beställer en affisch.
           </p>
         )}
         {error && (

@@ -22,7 +22,13 @@ export const PLANS: Record<
     features: {
       /** How many schedules an account may keep. A guard, not a paywall — see below. */
       scheduleLimit: number;
-      /** The styles marked `plus` in lib/themes.ts. */
+      /**
+       * The styles marked `plus` in lib/themes.ts, when printing and in the
+       * PDF. Anyone may try them on screen, and a poster is printed in any of
+       * them whatever the plan: the poster is paid for, and the style with it
+       * (18 Dec 2026, so that someone who only wants a poster need not
+       * subscribe to have it in Rymd).
+       */
       plusStyles: boolean;
       /** Turning on a link that always shows the latest saved version. See lib/linkDb.ts. */
       liveLink: boolean;

@@ -10,6 +10,7 @@
 // to look after it is not to have it.
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { compressImage } from "@clavos/core/image";
@@ -52,7 +53,7 @@ import {
 import { ShareError, sharedIn, unpackSchedule } from "@/lib/share";
 import { pdfName, saveFile, sheetPdf } from "@/lib/sheetPdf";
 import { PAPERS, SHEET_STORE, paperOf, type SheetState, type StoredSheet } from "@/lib/sheetState";
-import { THEMES, isPlusTheme, type Theme } from "@/lib/themes";
+import { THEMES, isPlusTheme } from "@/lib/themes";
 import { unresolvedChoices, type Lesson, type Schedule } from "@/types/schedule";
 
 const STORE = SHEET_STORE;
@@ -260,8 +261,15 @@ export default function SchedulerApp({
    */
   const [openedSaved, setOpenedSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  /** The Plus style someone on Gratis has just pressed, while the note about it is open. */
-  const [plusStyle, setPlusStyle] = useState<Theme | null>(null);
+  /**
+   * Someone on Gratis pressed "Skriv ut" or "Skapa PDF" while trying a Plus
+   * style: which of the two, while the question about it is open.
+   */
+  const [plusAsk, setPlusAsk] = useState<"print" | "pdf" | null>(null);
+  /** The style to go back to after the browser's own print, when it was a Plus style being tried. */
+  const restoreAfterPrint = useRef<string | null>(null);
+  /** What the print listeners need to know, kept current without re-adding them. */
+  const printGuard = useRef({ trying: false, theme: DEFAULTS.theme as string });
 
   useEffect(() => {
     let live = true;
@@ -449,6 +457,41 @@ export default function SchedulerApp({
   }
 
   /**
+   * The Plus style someone not on Plus is trying, or null. They may look at it
+   * all they like; what it takes to print it is plusAsk.
+   */
+  const trying = isPlusTheme(theme) && account?.plan !== "plus" ? (THEMES.find((t) => t.id === theme) ?? null) : null;
+  const defaultName = THEMES.find((t) => t.id === DEFAULTS.theme)?.name ?? "standardstilen";
+
+  useEffect(() => {
+    printGuard.current = { trying: trying !== null, theme };
+  });
+
+  // Ctrl+P, or the browser's own menu, does not pass the buttons. While a Plus
+  // style is being tried the browser prints the default style instead, and
+  // the tried one comes back afterwards. Added once; printGuard says what is
+  // on screen at the moment it is asked.
+  useEffect(() => {
+    const before = () => {
+      if (!printGuard.current.trying) return;
+      restoreAfterPrint.current = printGuard.current.theme;
+      flushSync(() => setTheme(DEFAULTS.theme));
+    };
+    const after = () => {
+      if (restoreAfterPrint.current === null) return;
+      const back = restoreAfterPrint.current;
+      restoreAfterPrint.current = null;
+      setTheme(back);
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, []);
+
+  /**
    * The finished sheet as a file, straight to the downloads.
    *
    * Printed for real: the schedule goes to /api/pdf, where a browser on the
@@ -460,7 +503,7 @@ export default function SchedulerApp({
    * connection, a browser that would not start, too many in a row. A PDF that
    * is slightly less sharp beats a button that sometimes does nothing.
    */
-  async function makePdf() {
+  async function makePdf(themeNow: string = theme) {
     if (!schedule || makingPdf) return;
     const size = paperOf(paper);
     setMakingPdf(true);
@@ -469,7 +512,7 @@ export default function SchedulerApp({
       let blob: Blob | null = null;
       if (PRINT_ON_SERVER) {
         try {
-          const state: SheetState = { schedule, glossary, theme, paper, ink, icons, illustration, caps, details };
+          const state: SheetState = { schedule, glossary, theme: themeNow, paper, ink, icons, illustration, caps, details };
           const res = await fetch("/api/pdf", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1215,8 +1258,15 @@ export default function SchedulerApp({
                     {/* The Plus styles are in the row with a lock on them, for
                         anyone not on Plus: a style nobody can see is a style
                         nobody can want. Not on a site without accounts, where
-                        there is no Plus to be on. The lock here is a sign on the
-                        door; the door itself is withinPlan() on the server. */}
+                        there is no Plus to be on.
+                        Since 18 Dec 2026 the lock does not stop anyone trying
+                        one: pressed, it dresses the schedule, and the note
+                        under the toolbar says what keeps it — a poster, where
+                        every style is included, or Plus. Printing and the PDF
+                        are where it stops (plusAsk below), and the PDF's real
+                        door is withinPlan() on the server. The owner's point:
+                        someone who only wants a poster should not be sent to
+                        read about a subscription. */}
                     {THEMES.filter((t) => !t.plus || account?.enabled).map((t) => {
                       const locked = Boolean(t.plus) && account?.plan !== "plus";
                       return (
@@ -1227,7 +1277,7 @@ export default function SchedulerApp({
                           aria-label={locked ? `${t.name} – ingår i Plus` : t.name}
                           title={locked ? `${t.name} – ingår i Plus` : t.name}
                           aria-pressed={theme === t.id}
-                          onClick={() => (locked ? setPlusStyle(t) : setTheme(t.id))}
+                          onClick={() => setTheme(t.id)}
                         >
                           {locked && <LockIcon />}
                         </button>
@@ -1369,7 +1419,11 @@ export default function SchedulerApp({
                         Dela<span className="wide"> schemat</span>
                       </span>
                     </button>
-                    <button className="with-icon" onClick={makePdf} disabled={makingPdf}>
+                    <button
+                      className="with-icon"
+                      onClick={() => (trying ? setPlusAsk("pdf") : makePdf())}
+                      disabled={makingPdf}
+                    >
                       <PdfIcon />
                       {makingPdf ? (
                         "Skapar…"
@@ -1379,7 +1433,10 @@ export default function SchedulerApp({
                         </span>
                       )}
                     </button>
-                    <button className="primary onward with-icon" onClick={() => window.print()}>
+                    <button
+                      className="primary onward with-icon"
+                      onClick={() => (trying ? setPlusAsk("print") : window.print())}
+                    >
                       <PrintIcon />
                       Skriv ut
                     </button>
@@ -1401,6 +1458,28 @@ export default function SchedulerApp({
               )}
             </div>
           </div>
+
+          {!editing && trying && (
+            // A Plus style being tried. Not a dialog in the way: a note, with
+            // the two ways to keep the style, the poster first — someone who
+            // came for a poster need not care what Plus is.
+            <p className="fit-note try-note no-print">
+              <span className="plus-dot" style={{ background: trying.dot }} aria-hidden />
+              <span>
+                <strong>{trying.name}</strong> ingår i Plus, men du kan prova den här.{" "}
+                {posters && posters.length > 0 && (
+                  <>
+                    Beställer du schemat{" "}
+                    <button className="linky" onClick={() => setOrdering(true)}>
+                      som affisch
+                    </button>{" "}
+                    ingår stilen.{" "}
+                  </>
+                )}
+                Att skriva ut och göra PDF i {trying.name} ingår i <Link href="/plus">Plus</Link>.
+              </span>
+            </p>
+          )}
 
           {!editing && fit < 0.995 && (
             // A note with a mark in front of it, not a grey sentence adrift
@@ -1525,7 +1604,7 @@ export default function SchedulerApp({
             <PosterPanel
               offer={posters}
               state={{ schedule, glossary, theme, paper, ink, icons, illustration, caps, details }}
-              plusStyleLost={isPlusTheme(theme) && account?.plan !== "plus"}
+              triedStyle={trying?.name ?? null}
               onClose={() => setOrdering(false)}
             />
           )}
@@ -1550,34 +1629,57 @@ export default function SchedulerApp({
             />
           )}
 
-          {plusStyle && (
-            // What a locked style says when pressed. Short, and honest about
-            // the one thing that would otherwise disappoint: Plus cannot be
-            // bought yet. The page it leads to says the rest.
-            <div className="overlay no-print" onClick={() => setPlusStyle(null)}>
+          {plusAsk && trying && (
+            // Printing or a PDF in a Plus style that is only being tried. The
+            // poster first, because it includes the style; then the same
+            // thing in the default style; Plus last, for whoever prints often.
+            <div className="overlay no-print" onClick={() => setPlusAsk(null)}>
               <div
                 className="dialog share"
                 role="dialog"
                 aria-modal="true"
-                aria-labelledby="plus-style-title"
+                aria-labelledby="plus-ask-title"
                 onClick={(e) => e.stopPropagation()}
               >
-                <p className="panel-title" id="plus-style-title">
-                  <span className="plus-dot" style={{ background: plusStyle.dot }} aria-hidden />
-                  {plusStyle.name} ingår i Plus
+                <p className="panel-title" id="plus-ask-title">
+                  <span className="plus-dot" style={{ background: trying.dot }} aria-hidden />
+                  {plusAsk === "pdf" ? "PDF" : "Utskrift"} i {trying.name} ingår i Plus
                 </p>
                 <p className="share-lead">
-                  {plusStyle.note} Plus är för dig som gör scheman åt andra. På sidan om Plus
-                  står vad som ingår och vad det kostar. Ditt schema ligger kvar här under
-                  tiden.
+                  {posters && posters.length > 0
+                    ? `Vill du ha schemat i ${trying.name} på väggen kan du beställa det som affisch – då ingår stilen. `
+                    : ""}
+                  {plusAsk === "pdf" ? "Du kan också göra PDF:en" : "Du kan också skriva ut"} i{" "}
+                  {defaultName}, eller läsa om Plus.
                 </p>
-                <div className="controls" style={{ marginTop: 16, marginBottom: 0 }}>
-                  <Link href="/plus" className="btn primary">
-                    Läs om Plus →
-                  </Link>
-                  <button onClick={() => setPlusStyle(null)} style={{ marginLeft: "auto" }}>
-                    Stäng
+                <div className="controls ask-buttons" style={{ marginTop: 16, marginBottom: 0 }}>
+                  {posters && posters.length > 0 && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        setPlusAsk(null);
+                        setOrdering(true);
+                      }}
+                    >
+                      Beställ som affisch
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      const ask = plusAsk;
+                      flushSync(() => {
+                        setPlusAsk(null);
+                        setTheme(DEFAULTS.theme);
+                      });
+                      if (ask === "pdf") makePdf(DEFAULTS.theme);
+                      else window.print();
+                    }}
+                  >
+                    {plusAsk === "pdf" ? "PDF" : "Skriv ut"} i {defaultName}
                   </button>
+                  <Link href="/plus" className="ask-plus">
+                    Läs om Plus
+                  </Link>
                 </div>
               </div>
             </div>
