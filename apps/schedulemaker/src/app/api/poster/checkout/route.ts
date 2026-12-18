@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { cleanState } from "@/lib/sheetState";
 import { currentAccount } from "@/lib/auth";
-import { selection, postersEnabled } from "@/lib/posters";
+import { priceCart, postersEnabled } from "@/lib/posters";
 import { beginPreview, discardPreview, forgetOld, review, start } from "@/lib/posterOrders";
 
 export const maxDuration = 60;
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     if (action === "preview") {
-      const item = selection(body.size, body.quantity);
+      const item = priceCart(body.items ?? [{ size: body.size, quantity: body.quantity }]);
       const state = cleanState(body.state);
       if (!item || !state) return fail(400, "Kontrollera schemat, produkten och antalet.");
       if (body.total !== item.total) return fail(409, "Priset har ändrats. Ladda om sidan och kontrollera priset.");
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     }
     if (action === "poll") {
       const result = await review(id);
-      if (result) return NextResponse.json({ image: result.image, approval: result.approval },
+      if (result) return NextResponse.json({ images: result.images, image: result.images[0], approval: result.approval },
         { headers: { "Cache-Control": "no-store" } });
     }
     if (action === "approve" && body.approved === true && typeof body.approval === "string") {

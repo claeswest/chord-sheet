@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountsEnabled } from "@/lib/auth";
 import { CONTACT } from "@/lib/site";
-import { POSTERS, POSTER_SIZES, kronor, readSelection, selection, postersEnabled } from "@/lib/posters";
+import { POSTERS, POSTER_SIZES, kronor, readCart, selection, postersEnabled } from "@/lib/posters";
 import { fulfil } from "@/lib/posterOrders";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -37,7 +37,7 @@ export default async function PosterPage({
         const done = await fulfil(klart);
         // Paid is paid, whether Gelato has the order yet or not: the webhook
         // keeps trying, and the buyer has nothing left to do.
-        if (done.ok) to = `/affisch?tack=${done.size}`;
+        if (done.ok) to = `/affisch?tack=${encodeURIComponent(done.size)}`;
         else if (done.reason === "failed") to = "/affisch?tack=1";
       } catch (e) {
         console.error(`[poster] thank-you page: ${e instanceof Error ? e.message : String(e)}`);
@@ -46,7 +46,7 @@ export default async function PosterPage({
     redirect(to);
   }
 
-  const bought = tack ? readSelection(tack) : null;
+  const bought = tack ? readCart(tack) : null;
 
   return (
     <>
@@ -56,7 +56,7 @@ export default async function PosterPage({
           <section className="poster-thanks">
             <h1>Tack för din beställning!</h1>
             <p className="lead">
-              {bought && <strong>{bought.quantity} × {bought.product.label}. </strong>}
+              {bought && <strong>{bought.items.map(i => i.quantity + " × " + i.product.label).join(", ")}. </strong>}
               Din beställning
               trycks nu och skickas till adressen du angav. Den kommer fram inom cirka 2–3 veckor. Kvittot har mejlats till dig.
             </p>
@@ -85,7 +85,7 @@ export default async function PosterPage({
             <h1>Beställ ditt schema i tryck</h1>
             <p className="lead">
               Gör schemat färdigt här på sidan och välj sedan <strong>Beställ tryck</strong> i sista
-              steget. Välj produkt och förhandsgranska trycket hos Gelato. När du har godkänt bilden går du vidare till betalning.
+              steget. Lägg en eller flera produkter i varukorgen. När du har godkänt förhandsbilderna från Gelato går du vidare till betalning.
             </p>
             <ul className="poster-sizes">
               {POSTER_SIZES.map((s) => (

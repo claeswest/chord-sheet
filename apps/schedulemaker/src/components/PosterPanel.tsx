@@ -6,7 +6,7 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { kronor, type CartLine, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
 
 type Preview = Partial<Record<Kind, string>>;
@@ -33,7 +33,7 @@ function ProductPicture({ kind, color, preview, landscape }: {
   );
 }
 
-type Proof = { id: string; image: string; approval: string };
+type Proof = { id: string; images: string[]; approval: string };
 
 async function printRequest(payload: object) {
   const response = await fetch("/api/poster/checkout", {
@@ -47,15 +47,17 @@ async function printRequest(payload: object) {
   return result as Partial<Proof> & { url?: string };
 }
 
-function GelatoReview({ id, description, total, onBack, onClose }: {
+function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
   id: string;
-  description: string;
+  descriptions: string[];
+  landscape: boolean;
   total: number;
   onBack: () => void;
   onClose: () => void;
 }) {
   const [proof, setProof] = useState<Proof | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [seen, setSeen] = useState<Set<number>>(() => new Set());
+  const loaded = seen.size === descriptions.length;
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -73,9 +75,9 @@ function GelatoReview({ id, description, total, onBack, onClose }: {
     async function poll() {
       if (!active) return;
       try {
-        const { image, approval } = await printRequest({ action: "poll", id });
+        const { images, approval } = await printRequest({ action: "poll", id });
         if (!active) return;
-        if (image && approval) setProof({ id, image, approval });
+        if (approval && images?.length === descriptions.length && images.every(Boolean)) setProof({ id, images, approval });
         else if (Date.now() < until) timer = setTimeout(poll, 3500);
         else setError("Bilden dröjer. Gå tillbaka och försök igen om en stund.");
       } catch (e) {
@@ -84,7 +86,7 @@ function GelatoReview({ id, description, total, onBack, onClose }: {
     }
     timer = setTimeout(poll, 2500);
     return () => { active = false; clearTimeout(timer); clearTimeout(expires); };
-  }, [id]);
+  }, [id, descriptions.length]);
 
   function leave(close: boolean) {
     if (busy) return;
@@ -113,28 +115,35 @@ function GelatoReview({ id, description, total, onBack, onClose }: {
       <div className="dialog poster gelato-review" role="dialog" aria-modal="true" aria-labelledby="review-title"
         onClick={e => e.stopPropagation()}>
         <h2 id="review-title" ref={heading} tabIndex={-1} className="panel-title">Granska trycket från Gelato</h2>
-        <p>{description} · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
+        <p>{landscape ? "Liggande" : "Stående"} schema · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
         {!loaded && !error && (
           <p className="gelato-loading" role="status">
             <span className="spinner" aria-hidden />
-            Gelato skapar din förhandsbild. Det kan ta någon minut…
+            Gelato skapar {descriptions.length === 1 ? "din förhandsbild" : "dina förhandsbilder"}. Det kan ta någon minut…
           </p>
         )}
         {proof && (
-          <a className="gelato-image" href={proof.image} target="_blank" rel="noreferrer">
-            <Image unoptimized src={proof.image} width={600} height={440}
-              alt={`Gelatos förhandsbild av ${description}`} referrerPolicy="no-referrer"
-              onLoad={() => setLoaded(true)}
-              onError={() => setError("Bilden kunde inte visas. Gå tillbaka och försök igen.")} />
-            {loaded && "Öppna större bild i ny flik ↗"}
-          </a>
+          <div className={descriptions.length > 1 ? "cart-proofs" : ""}>
+            {proof.images.map((image, index) => (
+              <div key={index}>
+                <p><strong>{descriptions[index]}</strong></p>
+                <a className="gelato-image" href={image} target="_blank" rel="noreferrer">
+                  <Image unoptimized loading="eager" src={image} width={600} height={440}
+                    alt={`Gelatos förhandsbild av ${descriptions[index]}`} referrerPolicy="no-referrer"
+                    onLoad={() => setSeen(previous => new Set(previous).add(index))}
+                    onError={() => setError("Bilden kunde inte visas. Gå tillbaka och försök igen.")} />
+                  {seen.has(index) && "Öppna större bild i ny flik ↗"}
+                </a>
+              </div>
+            ))}
+          </div>
         )}
         {loaded && !error && (
           <>
             <p className="hint">Kontrollera innehåll, riktning och placering. Färger och placering kan variera något i tryck.</p>
             <label className="accept-print">
               <input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)} />
-              Jag har granskat bilden och godkänner trycket.
+              {descriptions.length === 1 ? "Jag har granskat bilden och godkänner trycket." : "Jag har granskat alla bilder och godkänner samtliga tryck."}
             </label>
           </>
         )}
@@ -153,11 +162,15 @@ function GelatoReview({ id, description, total, onBack, onClose }: {
 
 export default function PosterPanel({
   offer,
+  cart,
+  setCart,
   state,
   triedStyle,
   onClose,
 }: {
   offer: PosterOffer;
+  cart: CartLine[];
+  setCart: (lines: CartLine[]) => void;
   state: SheetState;
   /** A Plus style someone not on Plus is trying. It is included on a poster, and the dialog says so. */
   triedStyle: string | null;
@@ -221,7 +234,31 @@ export default function PosterPanel({
     return o.cut === cut && o.color === color && o.name === garment;
   }) ?? options[0];
   const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
-  const total = quantity * chosen.price;
+  const [showCart, setShowCart] = useState(cart.length > 0);
+  const dialog = useRef<HTMLDivElement>(null);
+  const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const total = cart.reduce((sum, line) => sum + offer.find(o => o.size === line.size)!.price * line.quantity, 0);
+  const existing = cart.find(line => line.size === chosen.size)?.quantity ?? 0;
+
+  function switchView(show: boolean) {
+    setError(null);
+    setShowCart(show);
+    dialog.current?.scrollTo(0, 0);
+  }
+
+  function update(size: string, quantity: number) {
+    setError(null);
+    setCart(cart.map(line => line.size === size ? { size, quantity } : line).filter(line => line.quantity > 0));
+  }
+
+  function addToCart() {
+    if (existing + quantity > MAX_QUANTITY) return;
+    if (existing) update(chosen.size, existing + quantity);
+    else setCart([...cart, { size: chosen.size, quantity }]);
+    setQuantity(1);
+    switchView(true);
+  }
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
@@ -237,7 +274,7 @@ export default function PosterPanel({
     setBusy(true);
     setError(null);
     try {
-      const { id } = await printRequest({ action: "preview", state, size: chosen.size, quantity, total });
+      const { id } = await printRequest({ action: "preview", state, items: cart, total });
       if (!id) throw new Error("Gelato kunde inte skapa bilden.");
       setDraft(id);
     } catch (e) {
@@ -249,7 +286,8 @@ export default function PosterPanel({
 
   if (draft) return (
     <GelatoReview id={draft} total={total} onClose={onClose} onBack={() => setDraft(null)}
-      description={quantity + " × " + chosen.label + " · " + (landscape ? "liggande schema" : "stående schema")} />
+      descriptions={cart.map(line => line.quantity + " × " + offer.find(o => o.size === line.size)!.label)}
+      landscape={landscape} />
   );
 
   return (
@@ -265,15 +303,67 @@ export default function PosterPanel({
         </div>
       )}
       <div
+        ref={dialog}
         className="dialog poster"
         role="dialog"
         aria-modal="true"
         aria-labelledby="poster-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="panel-title" id="poster-title">
-          Beställ ditt schema
-        </p>
+        <div className="cart-heading">
+          <p className="panel-title" id="poster-title">{showCart ? "Din varukorg" : "Beställ ditt schema"}</p>
+          {!showCart && count > 0 && (
+            <button type="button" onClick={() => switchView(true)}>Varukorg ({count})</button>
+          )}
+        </div>
+        {showCart ? (
+          <>
+            {cart.length > 0 ? (
+              <>
+                <p className="hint">Alla produkter trycks med ditt nuvarande schema i {landscape ? "liggande" : "stående"} format.</p>
+                <ul className="print-cart">
+                  {cart.map(({ size, quantity }) => {
+                    const product = offer.find(o => o.size === size)!;
+                    return (
+                      <li key={size}>
+                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} />
+                        <div>
+                          <strong>{product.label}</strong>
+                          <div className="hint">{kronor(product.price)} per styck</div>
+                          <button type="button" className="linklike" disabled={busy}
+                            aria-label={"Ta bort " + product.label} onClick={() => update(size, 0)}>Ta bort</button>
+                        </div>
+                        <select aria-label={"Antal " + product.label} value={quantity} disabled={busy}
+                          onChange={e => update(size, Number(e.target.value))}>
+                          {Array.from({ length: MAX_QUANTITY }, (_, i) => <option key={i}>{i + 1}</option>)}
+                        </select>
+                        <strong>{kronor(quantity * product.price)}</strong>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="cart-heading" aria-live="polite">
+                  <strong>Totalt ({count} st)</strong><strong>{kronor(total)}</strong>
+                </div>
+                <p className="hint">Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
+                  Produkterna kan komma i olika paket. När du förhandsgranskar skickas schemat till Gelato.
+                  Du godkänner trycken innan du betalar. Vi trycker efter ditt schema, så ångerrätt gäller inte.
+                  Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
+                </p>
+              </>
+            ) : <p>Varukorgen är tom.</p>}
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="controls cart-actions">
+              <button type="button" disabled={busy} onClick={() => switchView(false)}>Fortsätt handla</button>
+              {cart.length > 0 && <button className="primary" onClick={order} disabled={busy}>
+                {busy ? "Skapar utkast…" : count === 1 ? "Förhandsgranska trycket" : "Förhandsgranska trycken"}
+              </button>}
+              <button disabled={busy} onClick={onClose}>Stäng</button>
+            </div>
+          </>
+        ) : (
+          <>
+
         <div className="print-types" role="group" aria-label="Produkt">
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
@@ -347,32 +437,18 @@ export default function PosterPanel({
               {Array.from({ length: MAX_QUANTITY }, (_, i) => <option key={i}>{i + 1}</option>)}
             </select>
           </label>
-          <strong aria-live="polite">{quantity} × {kronor(chosen.price)} = {kronor(total)}</strong>
+          <strong aria-live="polite">{quantity} × {kronor(chosen.price)} = {kronor(quantity * chosen.price)}</strong>
         </div>
-        <p className="hint" style={{ margin: "12px 0 0" }}>
-          Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
-          När du förhandsgranskar skickas schemat till Gelato. Du godkänner bilden innan du går till betalning hos Stripe. Vi trycker efter ditt schema,
-          så ångerrätt gäller inte. Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
-        </p>
-        {triedStyle && (
-          <p className="hint" style={{ margin: "8px 0 0" }}>
-            Stilen {triedStyle} ingår i beställningen.
-          </p>
-        )}
-        {error && (
-          <p className="error" role="alert" style={{ margin: "10px 0 0" }}>
-            {error}
-          </p>
-        )}
-
-        <div className="controls" style={{ marginTop: 16, marginBottom: 0 }}>
-          <button className="primary" onClick={order} disabled={busy}>
-            {busy ? "Skapar utkast…" : "Förhandsgranska trycket"}
+        <p className="hint">Moms och frakt inom Sverige ingår. {triedStyle && `Stilen ${triedStyle} ingår i beställningen.`}</p>
+        {existing > 0 && <p className="hint" role="status">{existing} st av denna variant i varukorgen. Högst {MAX_QUANTITY} st per variant.</p>}
+        <div className="controls cart-actions">
+          <button type="button" className="primary" onClick={addToCart} disabled={existing + quantity > MAX_QUANTITY}>
+            Lägg i varukorgen
           </button>
-          <button onClick={onClose} disabled={busy} style={{ marginLeft: "auto" }}>
-            Avbryt
-          </button>
+          <button onClick={onClose}>Stäng</button>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

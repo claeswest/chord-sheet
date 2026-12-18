@@ -7,7 +7,7 @@ import * as products from "../src/lib/posters.ts";
 import * as gelato from "../src/lib/gelato.ts";
 
 // Run the actual order flow with in-memory storage and no network or credentials.
-function fixture(t) {
+function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
   const calls = [];
   let wrongAddress = false;
   let row, draft, session;
@@ -36,7 +36,7 @@ function fixture(t) {
     if (opts.method === "POST") {
       assert.equal(data.orderType, "draft");
       draft = { ...data, id: "draft-id" };
-      draft.items[0].files[0].id = "original";
+      draft.items.forEach((line, i) => { line.files[0].id = "original-" + i; });
     } else {
       assert.ok(url.includes("/orders/draft-id"));
     }
@@ -66,14 +66,16 @@ function fixture(t) {
   const api = {};
   const require = createRequire(import.meta.url);
   new Function("exports", "require", js.outputText)(api, key => mocks[key] ?? require(key));
-  const item = products.selection("hoodie-kids-black-xs", 2);
+  const item = products.priceCart(lines);
   return {
     api, calls,
     wrongAddress: () => { wrongAddress = true; },
     expire: () => { row.createdAt = new Date(0); },
     reprice: () => { row.amount += 100; },
     begin: () => api.beginPreview({ paper: "a3-landscape" }, item, null),
-    show: () => { draft.items[0].previews = [{ type: "preview_default", url: "https://example.test/art" }]; },
+    draft: () => draft,
+    checkout: () => session,
+    show: (i = 0) => { draft.items[i].previews = [{ type: "preview_default", url: "https://example.test/art" + i }]; },
     change: () => { draft.items[0].files[0].id = "changed"; },
     pay: () => Object.assign(session, {
       payment_status: "paid", amount_total: item.total, currency: "sek",
@@ -148,4 +150,57 @@ test("unconfirmed delivery address never reaches production", async t => {
   t.mock.method(console, "error", () => {});
   assert.equal((await f.api.fulfil("session")).reason, "failed");
   assert.ok(!f.calls.includes("PATCH"));
+});
+
+test("one checkout covers shirt, tote and poster with their own approved files", async t => {
+  const lines = [
+    { size: "shirt-unisex-white-m", quantity: 1 },
+    { size: "bag-natural", quantity: 2 },
+    { size: "a3", quantity: 1 },
+  ];
+  const f = fixture(t, lines);
+  const id = await f.begin();
+  const draft = f.draft();
+  const tokens = draft.items.map(i => i.files[0].url.split("/").pop());
+  assert.equal(new Set(tokens).size, 3);
+  assert.deepEqual(draft.items.map(i => i.quantity), [1,2,1]);
+  const files = await Promise.all(tokens.map(token => f.api.printable(token)));
+  assert.deepEqual(files.map(file => file.kind), ["shirt", "bag", "poster"]);
+  assert.equal(files[2].state.paper, "a3-landscape");
+  assert.equal(await f.api.printable(tokens[0] + ".3"), null);
+  f.show(0);
+  f.show(1);
+  assert.equal((await f.api.review(id)).approval, null);
+  f.show(2);
+  draft.items.reverse();
+  const proof = await f.api.review(id);
+  assert.deepEqual(proof.images.map(url => url.at(-1)), ["0","1","2"]);
+  await f.api.start(id, proof.approval);
+  const checkout = f.checkout().line_items;
+  assert.deepEqual(checkout.map(i => i.quantity), [1,2,1]);
+  assert.equal(checkout.reduce((sum,i) => sum + i.quantity * i.price_data.unit_amount, 0), 119600);
+  f.pay();
+  assert.equal((await f.api.fulfil("session")).status, "sent");
+  assert.deepEqual(f.calls.filter(c => c !== "GET"), ["POST", "stripe", "PUT", "PATCH"]);
+});
+
+test("cart validation rejects duplicate, invalid and empty lines and reads old orders", () => {
+  const line = { size: "a4", quantity: 1 };
+  for (const lines of [[], [line, line], [null], [line, { size: "fake", quantity: 1 }], [{size:"a4"}]]) {
+    assert.equal(products.priceCart(lines), null);
+  }
+  assert.equal(products.readCart("a3:2").total, 47800);
+  assert.equal(products.readCart("a3,bag-natural:2").total, 89700);
+});
+
+test("replacing just the second file invalidates the whole cart", async t => {
+  const f = fixture(t, [{ size: "bag-natural", quantity: 1 }, { size: "a4", quantity: 1 }]);
+  const id = await f.begin();
+  f.show(0);
+  f.show(1);
+  const proof = await f.api.review(id);
+  assert.ok(proof.approval);
+  f.draft().items[1].files[0].id = "replacement";
+  assert.equal(await f.api.start(id, proof.approval), null);
+  assert.ok(!f.calls.includes("stripe"));
 });

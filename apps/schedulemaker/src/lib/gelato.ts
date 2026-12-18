@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 // Gelato, the print partner for posters. Two things are done here: placing an
 // order (Orders API v4) and checking that a webhook came from Gelato.
@@ -36,14 +36,18 @@ export type GelatoAddress = {
   phone?: string;
 };
 
-export async function placeOrder(order: {
-  draft?: boolean;
-  reference: string;
+type PrintLine = {
   productUid: string;
   quantity: number;
   fit: boolean;
   pageCount?: number;
   fileUrl: string;
+};
+
+export async function placeOrder(order: {
+  draft?: boolean;
+  reference: string;
+  lines: PrintLine[];
   address: GelatoAddress;
 }): Promise<{ id: string; status: string }> {
   const key = process.env.GELATO_API_KEY;
@@ -58,15 +62,13 @@ export async function placeOrder(order: {
       // there, this site, and the order's own reference is what ties it back.
       customerReferenceId: "fixaschemat",
       currency: "SEK",
-      items: [
-        {
-          itemReferenceId: `${order.reference}-1`,
-          productUid: order.productUid,
-          files: [{ type: "default", url: order.fileUrl, ...(order.fit ? { fitMethod: "meet" } : {}) }],
-          quantity: order.quantity,
-          pageCount: order.pageCount,
-        },
-      ],
+      items: order.lines.map((line, i) => ({
+        itemReferenceId: `${order.reference}-${i + 1}`,
+        productUid: line.productUid,
+        files: [{ type: "default", url: line.fileUrl, ...(line.fit ? { fitMethod: "meet" } : {}) }],
+        quantity: line.quantity,
+        pageCount: line.pageCount,
+      })),
       shippingAddress: order.address,
       metadata: [{ key: "app", value: "schedulemaker" }],
     }),
@@ -86,6 +88,7 @@ type GelatoOrder = {
   orderReferenceId: string;
   fulfillmentStatus: string;
   items: {
+    itemReferenceId: string;
     productUid: string;
     quantity: number;
     files: { id: string; fitMethod?: string }[];
@@ -114,23 +117,31 @@ export function deleteDraft(id: string) {
 
 export type ExpectedPrint = {
   reference: string;
-  productUid: string;
-  quantity: number;
-  fit: boolean;
+  lines: Omit<PrintLine, "fileUrl">[];
 };
 
 export async function inspectPrint(id: string, expected: ExpectedPrint) {
   const order = await request<GelatoOrder>(id);
-  const item = order.items?.[0];
-  const file = item?.files?.[0];
-  if (order.id !== id || order.orderReferenceId !== expected.reference || order.items.length !== 1 ||
-      item.productUid !== expected.productUid || item.quantity !== expected.quantity ||
-      item.files.length !== 1 || !file || (expected.fit && file.fitMethod !== "meet") || item.refusalReason) {
-    throw new Error("Unexpected Gelato print");
+  if (order.id !== id || order.orderReferenceId !== expected.reference || order.items.length !== expected.lines.length) {
+    throw new Error("Unexpected Gelato order");
   }
-  const image = item.previews?.find(p => p.type === "preview_default")?.url;
-  if (image && new URL(image).protocol !== "https:") throw new Error("Invalid preview URL");
-  return { type: order.orderType, image, fileId: file.id };
+  // Gelato can return items in a different order. Match by our reference.
+  const proofs = expected.lines.map((line, index) => {
+    const item = order.items.find(i => i.itemReferenceId === expected.reference + "-" + (index + 1));
+    const file = item?.files?.[0];
+    if (!item || item.productUid !== line.productUid || item.quantity !== line.quantity ||
+        item.files.length !== 1 || !file || (line.fit && file.fitMethod !== "meet") || item.refusalReason) {
+      throw new Error("Unexpected Gelato print");
+    }
+    const image = item.previews?.find(p => p.type === "preview_default")?.url;
+    if (image && new URL(image).protocol !== "https:") throw new Error("Invalid preview URL");
+    return { image, fileId: file.id };
+  });
+  const ids = proofs.map(p => p.fileId);
+  // One fixed-length fingerprint in Stripe, while keeping legacy approvals valid.
+  const fileId = !ids.every(Boolean) ? "" : ids.length === 1 ? ids[0] :
+    createHash("sha256").update(JSON.stringify(ids)).digest("hex");
+  return { type: order.orderType, images: proofs.map(p => p.image), fileId };
 }
 
 // Update only the address. Omitting items in PATCH keeps the approved print file.

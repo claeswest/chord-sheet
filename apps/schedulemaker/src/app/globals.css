@@ -2843,3 +2843,23 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .dialog .accept-print input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
 .gelato-review .controls { margin: 18px 0 0; gap: 8px; flex-wrap: wrap; }
 .gelato-review button:disabled { opacity: .5; cursor: default; }
+
+.cart-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cart-heading .panel-title { margin: 0; }
+.print-cart { list-style: none; margin: 14px 0; padding: 0; }
+.print-cart li { display: grid; align-items: center; grid-template-columns: 80px 1fr auto auto; gap: 14px; padding: 12px 0; border-top: 1px solid #e1deee; }
+.print-cart li:last-child { border-bottom: 1px solid #e1deee; }
+.print-cart li > strong { text-align: right; min-width: 76px; }
+.print-cart .product-picture { background: #f5f4f8; border-radius: 10px; }
+.print-cart .linklike { font-size: 13px; }
+.cart-proofs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cart-proofs > div { display: flex; flex-direction: column; justify-content: space-between; }
+.cart-proofs img { height: 230px; }
+.dialog .cart-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.cart-actions button:last-child { margin-left: auto; }
+@media (max-width: 540px) {
+  .print-cart li { grid-template-columns: 54px 1fr auto; gap: 6px 10px; font-size: 14px; }
+  .print-cart li > strong { grid-column: 2 / -1; }
+  .cart-proofs { grid-template-columns: 1fr; }
+  .cart-actions .primary { order: -1; width: 100%; }
+}

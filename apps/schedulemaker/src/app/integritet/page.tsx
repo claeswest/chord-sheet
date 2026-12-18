@@ -214,7 +214,7 @@ export default function PrivacyPage() {
         <h2>6. Om du förhandsgranskar eller beställer ett tryck</h2>
         <p>
           När du väljer Förhandsgranska trycket sparar vi schemat och ger Gelato en tillfällig länk
-          till tryckfilen. Gelato skapar ett utkast med en bild som du får granska. Ingen betalning
+          till varje tryckfil. Gelato skapar ett utkast med en bild per produkt som du får granska. Ingen betalning
           eller tryckning sker då. Vi sparar även uppgifter om
           beställningen: produkt, färg, antal, storlek, pris och hur det går med den. Är du inloggad noterar vi också
           vilket konto som beställde.

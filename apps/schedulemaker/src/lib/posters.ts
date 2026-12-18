@@ -184,6 +184,36 @@ export function readSelection(key: string) {
   return item?.key === key ? item : null;
 }
 
+export type CartLine = { size: string; quantity: number };
+export type PrintItem = NonNullable<ReturnType<typeof selection>>;
+
+// Store a comma-separated list of the existing variant keys. A previous
+// single-product order is already a valid one-line cart.
+export function priceCart(lines: unknown) {
+  if (!Array.isArray(lines) || !lines.length || lines.length > products.size) return null;
+  const items: PrintItem[] = [];
+  const seen = new Set<string>();
+  for (const line of lines) {
+    const item = selection(line?.size, line?.quantity);
+    if (!item || line.quantity === undefined || seen.has(item.product.size)) return null;
+    seen.add(item.product.size);
+    items.push(item);
+  }
+  return {
+    items,
+    key: items.map(i => i.key).join(","),
+    total: items.reduce((sum, i) => sum + i.total, 0),
+  };
+}
+
+export function readCart(key: string) {
+  const lines = key.split(",").map(part => {
+    const item = readSelection(part);
+    return item && { size: item.product.size, quantity: item.quantity };
+  });
+  return priceCart(lines);
+}
+
 export type PosterOffer = Omit<Product, "productUid">[];
 
 export function posterOffer(): PosterOffer | null {

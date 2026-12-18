@@ -171,7 +171,7 @@ model PosterOrder {
   token  String  @unique
   userId String?
 
-  /// Product variant with optional :quantity suffix
+  /// Comma-separated variants with optional :quantity suffixes
   size   String
   /// The sheet's paper as printed: a3-portrait, a4-landscape …
   paper  String

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { getAttention, getOverview, getPosters, recentUsers, type Person, type PosterRow } from "@/lib/adminData";
-import { readSelection, kronor, postersEnabled } from "@/lib/posters";
+import { readCart, kronor, postersEnabled } from "@/lib/posters";
 import { ago, billingLabel, day } from "@/lib/adminFormat";
 import { plusPrice, priceInWords } from "@/lib/stripe";
 
@@ -29,9 +29,9 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 
 /** One of the attention lists. Draws nothing when the list is empty. */
 function orderLabel(size: string, paper: string) {
-  const item = readSelection(size);
+  const item = readCart(size);
   if (!item) return size;
-  return item.quantity + " × " + (item.product.kind !== "poster" ? item.product.label : paper.replace("-", " ").toUpperCase());
+  return item.items.map(i => i.quantity + " × " + i.product.label).join(", ") + " · " + (paper.endsWith("portrait") ? "portrait" : "landscape");
 }
 
 function PosterRows({ rows }: { rows: PosterRow[] }) {

@@ -30,8 +30,8 @@ test("Gelato gets the selected quantity and fits textiles to the print area", as
   const mock = t.mock.method(globalThis, "fetch", async () => Response.json({ id: "fake" }));
   for (const size of ["shirt-unisex-navy-3xl", "hoodie-kids-black-xs", "bag-natural", "notebook-a5", "a4"]) {
     const { product, quantity } = selection(size, 4);
-    await placeOrder({ reference: "test", productUid: product.productUid.landscape,
-      fileUrl: "https://example.com/test", address: {}, quantity, fit: !!product.color, pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined });
+    await placeOrder({ reference: "test", lines: [{ productUid: product.productUid.landscape,
+      fileUrl: "https://example.com/test", quantity, fit: !!product.color, pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined }], address: {} });
     const [item] = JSON.parse(mock.mock.calls.at(-1).arguments[1].body).items;
     assert.equal(item.quantity, 4);
     assert.equal(item.files[0].fitMethod, product.color ? "meet" : undefined);

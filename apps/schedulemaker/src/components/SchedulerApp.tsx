@@ -35,7 +35,7 @@ import {
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import PosterPanel from "@/components/PosterPanel";
-import { kronor, type PosterOffer } from "@/lib/posters";
+import { kronor, type PosterOffer, type CartLine } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -232,6 +232,8 @@ export default function SchedulerApp({
   const pendingSlotStart = useRef<string | null>(null);
   /** The dialog that makes a link for the class. See lib/share.ts. */
   const [sharing, setSharing] = useState(false);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const cartLabel = cart.length ? `Varukorg (${cart.reduce((sum, line) => sum + line.quantity, 0)})` : "Beställ tryck";
   const [ordering, setOrdering] = useState(false);
   /** A PDF is being drawn. It takes a second or two, and a second press would start another. */
   const [makingPdf, setMakingPdf] = useState(false);
@@ -571,6 +573,7 @@ export default function SchedulerApp({
 
   /** Make a schedule from a link the one this browser holds. */
   function adopt(got: { schedule: Schedule; glossary: Glossary }) {
+    setCart([]);
     setSchedule(got.schedule);
     setGlossary(got.glossary);
     setColorsBefore([]);
@@ -697,6 +700,7 @@ export default function SchedulerApp({
         setError(data.error ?? "Något gick snett. Försök igen.");
         return;
       }
+      setCart([]);
       setSchedule(data.schedule);
       setFromLink(false);
       // A fresh read is a new schedule, not a new version of a saved one.
@@ -864,6 +868,7 @@ export default function SchedulerApp({
    * unmounted while a schedule is open.
    */
   function startOver() {
+    setCart([]);
     setSchedule(null);
     setSource(null);
     setGlossary(EMPTY_GLOSSARY);
@@ -1455,7 +1460,7 @@ export default function SchedulerApp({
                   {posters && posters.length > 0 && (
                     <p className="poster-offer">
                       <button type="button" className="linklike" onClick={() => setOrdering(true)}>
-                        Beställ tryck
+                        {cartLabel}
                       </button>{" "}
                       – med frakt,{" "}
                       <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span>
@@ -1610,6 +1615,8 @@ export default function SchedulerApp({
           {ordering && posters && schedule && (
             <PosterPanel
               offer={posters}
+              cart={cart}
+              setCart={setCart}
               state={{ schedule, glossary, theme, paper, ink, icons, illustration, caps, details }}
               triedStyle={trying?.name ?? null}
               onClose={() => setOrdering(false)}
@@ -1668,7 +1675,7 @@ export default function SchedulerApp({
                         setOrdering(true);
                       }}
                     >
-                      Beställ tryck
+                      {cartLabel}
                     </button>
                   )}
                   <button
