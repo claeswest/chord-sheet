@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trimTextile } from "@/lib/textile";
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
@@ -10,16 +11,21 @@ import type { SheetState } from "@/lib/sheetState";
 function ProductPicture({ kind, color, preview, landscape }: {
   kind: Kind;
   color: Color;
-  preview: string;
+  preview: { paper: string; textile: string } | null;
   landscape: boolean;
 }) {
+  const art = kind === "poster" || kind === "notebook" ? preview?.paper : preview?.textile;
   return (
     <span aria-hidden className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
       {kind !== "poster" && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base" data-color={kind === "notebook" ? "white" : color} />
       )}
-      <span className="product-art" style={{ backgroundImage: `url("${preview || "/exempel-ang.webp"}")` }} />
+      <span className="product-art" style={{ backgroundImage: `url("${art || "/exempel-ang.webp"}")` }} />
+      {kind === "hoodie" && (
+        <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
+          className="product-base hoodie-cords" data-color={color} />
+      )}
     </span>
   );
 }
@@ -37,12 +43,24 @@ export default function PosterPanel({
   onClose: () => void;
 }) {
   const landscape = !state.paper.endsWith("portrait");
-  const [preview, setPreview] = useState("");
+  const [preview, setPreview] = useState<{ paper: string; textile: string } | null>(null);
   useEffect(() => {
     let active = true;
     const paper = landscape ? { wMm: 297, hMm: 210 } : { wMm: 210, hMm: 297 };
-    sheetCanvas(paper, 180_000).then(({ canvas }) => {
-      if (active) setPreview(canvas.toDataURL("image/jpeg", 0.9));
+    sheetCanvas(paper, 180_000).then(({ canvas, paperColor }) => {
+      if (!active) return;
+      const paper = canvas.toDataURL("image/jpeg", 0.9);
+      let textile = paper;
+      const ctx = canvas.getContext("2d");
+      if (ctx && paperColor === "rgb(255, 255, 255)") {
+        const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const bounds = trimTextile(image.data, canvas.width, canvas.height);
+        canvas.width = bounds.width;
+        canvas.height = bounds.height;
+        ctx.putImageData(image, -bounds.left, -bounds.top);
+        textile = canvas.toDataURL("image/png");
+      }
+      setPreview({ paper, textile });
     }).catch(() => { /* Keep the example if this browser cannot capture the sheet. */ });
     return () => { active = false; };
   }, [landscape]);

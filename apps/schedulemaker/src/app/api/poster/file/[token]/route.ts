@@ -33,12 +33,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   if (!origin) return new NextResponse("Unknown host", { status: 400 });
 
   try {
-    const jpeg = await posterImage(print.state, origin, print.kind !== "poster");
+    const { bytes, mime } = await posterImage(print.state, origin, print.kind);
     const book = print.kind === "notebook";
-    const file = book ? notebookPdf(jpeg, NOTEBOOK_PAGES) : jpeg;
+    const file = book ? notebookPdf(bytes, NOTEBOOK_PAGES) : bytes;
     return new NextResponse(new Uint8Array(file), {
       headers: {
-        "Content-Type": book ? "application/pdf" : "image/jpeg",
+        "Content-Type": book ? "application/pdf" : mime,
         "Content-Length": String(file.byteLength),
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",

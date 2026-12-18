@@ -1,3 +1,6 @@
+import sharp from "sharp";
+import { trimTextile } from "@/lib/textile";
+import type { Kind } from "@/lib/posters";
 import type { Browser } from "puppeteer-core";
 import { paperOf, type SheetState } from "@/lib/sheetState";
 import { BLEED_MM, POSTER_DPI } from "@/lib/posters";
@@ -25,11 +28,11 @@ const SCALE = POSTER_DPI / 96;
 const BUDGET_MS = 50_000;
 const JPEG_QUALITY = 92;
 
-export async function posterImage(state: SheetState, origin: string, withoutBleed = false): Promise<Buffer> {
+export async function posterImage(state: SheetState, origin: string, kind: Kind): Promise<{ bytes: Buffer; mime: string }> {
   const paper = paperOf(state.paper);
   const wMm = parseInt(paper.w, 10);
   const hMm = parseInt(paper.h, 10);
-  const bleed = withoutBleed ? 0 : BLEED_MM;
+  const bleed = kind === "poster" ? BLEED_MM : 0;
   const pad = bleed * PX_PER_MM;
   // The page's own box: the sheet plus the bleed, and room to spare.
   const viewport = {
@@ -65,14 +68,14 @@ export async function posterImage(state: SheetState, origin: string, withoutBlee
         app.style.margin = "0";
       }
       const r = sheet.getBoundingClientRect();
-      return { x: r.left + window.scrollX, y: r.top + window.scrollY };
+      return { paperColour, x: r.left + window.scrollX, y: r.top + window.scrollY };
     }, pad);
     if (!at) throw new Error("the print page has no sheet");
 
     step = "taking the picture";
+    const trim = kind !== "poster" && kind !== "notebook" && at.paperColour === "rgb(255, 255, 255)";
     const shot = await page.screenshot({
-      type: "jpeg",
-      quality: JPEG_QUALITY,
+      ...(trim ? { type: "png" } : { type: "jpeg", quality: JPEG_QUALITY }),
       captureBeyondViewport: true,
       // Exactly the trim size plus the bleed, whatever the sheet's own box
       // measures: a sheet that runs a hair long must not change the format.
@@ -82,9 +85,13 @@ export async function posterImage(state: SheetState, origin: string, withoutBlee
         width: (wMm + 2 * bleed) * PX_PER_MM,
         height: (hMm + 2 * bleed) * PX_PER_MM,
       },
-      timeout: left(),
-    } as Parameters<typeof page.screenshot>[0]);
-    return Buffer.from(shot);
+    });
+    if (!trim) return { bytes: Buffer.from(shot), mime: "image/jpeg" };
+    step = "preparing transparent textile artwork";
+    const { data, info } = await sharp(shot).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const bounds = trimTextile(data, info.width, info.height);
+    const bytes = await sharp(data, { raw: info }).extract(bounds).png().toBuffer();
+    return { bytes, mime: "image/png" };
   } catch (e) {
     throw new Error(`poster file failed while ${step}: ${e instanceof Error ? e.message : String(e)}`);
   } finally {

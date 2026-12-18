@@ -2800,8 +2800,19 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 }
 .tall .product-art { width: 62%; aspect-ratio: 210 / 297; }
 .poster > .product-art { box-shadow: 0 2px 6px #28213638; }
+.product-picture:is(.shirt,.hoodie,.bag) .product-art { background-color: transparent; }
 .shirt .product-art { top: 40%; width: 33%; }
 .hoodie .product-art { top: 40%; width: 31%; }
+/* Trace the drawstrings in the top-right quadrant of tryck.png over the print. */
+.hoodie-cords {
+  clip-path: polygon(
+    72% 10%, 77.8% 10%, 77.8% 20.8%, 77.55% 20.9%, 77.55% 22.25%,
+    76.95% 22.25%, 76.95% 20.9%, 76.7% 20.8%, 76.7% 11%,
+    73.35% 11%, 73.35% 20.8%, 73.1% 20.9%, 73.1% 22.25%,
+    72.5% 22.25%, 72.5% 20.9%, 72.25% 20.8%
+  );
+  filter: drop-shadow(0 1px 1px #0004);
+}
 .bag .product-art { top: 65%; width: 46%; }
 .tall:is(.shirt,.hoodie) .product-art { width: 23%; }
 .bag.tall .product-art { width: 31%; }
