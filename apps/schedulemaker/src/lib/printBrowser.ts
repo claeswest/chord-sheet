@@ -1,3 +1,4 @@
+import type { Textile } from "@/lib/textile";
 import { existsSync } from "node:fs";
 import type { Browser, Page } from "puppeteer-core";
 import type { SheetState } from "@/lib/sheetState";
@@ -80,7 +81,7 @@ export async function openSheet(
   state: SheetState,
   timeout: () => number,
   step: (what: string) => void,
-  opts: { media?: "print" | "screen"; viewport?: { width: number; height: number; deviceScaleFactor: number } } = {},
+  opts: { textile?: Textile; media?: "print" | "screen"; viewport?: { width: number; height: number; deviceScaleFactor: number } } = {},
 ): Promise<Page> {
   const page = await browser.newPage();
   if (opts.viewport) await page.setViewport(opts.viewport);
@@ -97,9 +98,10 @@ export async function openSheet(
   });
 
   // Handed over before any of the page's own code runs. See /print.
-  await page.evaluateOnNewDocument((s) => {
+  await page.evaluateOnNewDocument((s, textile) => {
+    (window as unknown as { __TEXTILE__?: string }).__TEXTILE__ = textile;
     (window as unknown as { __SHEET_STATE__: unknown }).__SHEET_STATE__ = s;
-  }, state);
+  }, state, opts.textile);
 
   step("opening the print page");
   const res = await page.goto(`${origin}/print`, { waitUntil: "domcontentloaded", timeout: timeout() });

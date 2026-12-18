@@ -237,6 +237,7 @@ function placeDay(
 function usePageFill(
   ref: React.RefObject<HTMLDivElement | null>,
   minutes: number,
+  textile: boolean,
 ): { pxPerMin: number; colWidth: number } {
   const [pxPerMin, setPxPerMin] = useState(PX_PER_MIN);
   // The narrowest day column, for GROW_COL_PX. Zero until it has been read.
@@ -268,7 +269,7 @@ function usePageFill(
 
     const fixed = natural - axis - screenOnly;
     const wanted = (page * 0.99 - fixed) / minutes;
-    const next = Math.min(MAX_PX_PER_MIN, Math.max(PX_PER_MIN, wanted));
+    const next = textile ? Math.max(PX_PER_MIN, wanted) : Math.min(MAX_PX_PER_MIN, Math.max(PX_PER_MIN, wanted));
     if (Math.abs(next - pxPerMin) > 0.002) setPxPerMin(next);
 
     let narrowest = 0;
@@ -642,6 +643,7 @@ function LessonCard({
 }
 
 export default function ScheduleSheet({
+  textile = false,
   schedule,
   glossary,
   editable = false,
@@ -656,6 +658,7 @@ export default function ScheduleSheet({
   onPickOption,
   onReopenChoice,
 }: {
+  textile?: boolean;
   schedule: Schedule;
   glossary: Glossary;
   editable?: boolean;
@@ -693,12 +696,12 @@ export default function ScheduleSheet({
     const s = weekSpan(w, editable);
     return n + (s ? s.to - s.from : 0);
   }, 0);
-  const { pxPerMin, colWidth } = usePageFill(sheetRef, minutes);
+  const { pxPerMin, colWidth } = usePageFill(sheetRef, minutes, textile);
   // See GROW_MAX. Two decimals, so the same sheet always writes the same
   // number; 1 until the column has been measured.
   const grow =
     Math.round(
-      Math.max(1, Math.min(GROW_MAX, pxPerMin / PX_PER_MIN, colWidth ? colWidth / GROW_COL_PX : 1)) * 100,
+      Math.max(1, Math.min(textile ? 1.65 : GROW_MAX, pxPerMin / PX_PER_MIN, colWidth ? colWidth / (textile ? 115 : GROW_COL_PX) : 1)) * 100,
     ) / 100;
 
   const patch = (next: Partial<Schedule>) => onChange?.({ ...schedule, ...next });
@@ -792,7 +795,7 @@ export default function ScheduleSheet({
   }
 
   return (
-    <div className={caps ? "sheet caps" : "sheet"} ref={sheetRef} data-grow={grow > 1 ? grow : undefined}>
+    <div className={caps ? "sheet caps" : "sheet"} ref={sheetRef} data-textile={textile || undefined} data-grow={grow > 1 ? grow : undefined}>
       <div className="sheet-head">
         {/* undefined is a schedule read before this line existed and gets the
             default; "" is someone who deleted it on purpose and gets nothing. */}

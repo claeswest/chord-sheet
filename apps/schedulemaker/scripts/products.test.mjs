@@ -1,4 +1,4 @@
-import { trimTextile } from "../src/lib/textile.ts";
+import { clearTextileBackground, isTextile, textileLayout } from "../src/lib/textile.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { notebookPdf } from "../src/lib/notebook.ts";
@@ -67,14 +67,14 @@ test("A5 notebook has 32 pages and safe cover margins in both orientations", asy
   }
 });
 
-test("textile art trims margins and preserves contrast behind the grid", () => {
+test("textile art preserves the full canvas and preserves contrast behind the grid", () => {
   const width = 115;
   const pixels = new Uint8ClampedArray(width * 100 * 4).fill(255);
   const at = (x, y) => 4 * (width * y + x);
   pixels[at(50, 10)] = 0;
   pixels[at(10, 30)] = 0;
   pixels[at(90, 30)] = 0;
-  assert.deepEqual(trimTextile(pixels, width, 100), { left: 9, top: 9, width: 83, height: 23 });
+  clearTextileBackground(pixels, width, 100);
   assert.equal(pixels[at(10, 10) + 3], 0);
   assert.equal(pixels[at(50, 20) + 3], 0);
   assert.equal(pixels[at(50, 30) + 3], 255);
@@ -85,6 +85,19 @@ test("textile art trims margins and preserves contrast behind the grid", () => {
 test("tinted paper and artwork extending to the edges stay intact", () => {
   const pixels = Buffer.alloc(40 * 60 * 4, 254);
   const original = Buffer.from(pixels);
-  assert.deepEqual(trimTextile(pixels, 40, 60), { left: 0, top: 0, width: 40, height: 60 });
+  clearTextileBackground(pixels, 40, 60);
   assert.deepEqual(pixels, original);
+});
+
+test("every textile respects the selected orientation for A3 and A4", () => {
+  for (const kind of ["poster", "notebook"]) assert.equal(isTextile(kind), false);
+  for (const kind of ["shirt", "hoodie", "bag"]) {
+    assert.ok(isTextile(kind));
+    for (const size of ["a3", "a4"]) {
+      const portrait = textileLayout(kind, size + "-portrait");
+      const landscape = textileLayout(kind, size + "-landscape");
+      assert.ok(portrait.hMm > portrait.wMm);
+      assert.ok(landscape.wMm > landscape.hMm);
+    }
+  }
 });

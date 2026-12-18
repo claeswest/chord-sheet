@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { trimTextile } from "@/lib/textile";
+import { useEffect, useState, useRef } from "react";
+import ScheduleSheet from "@/components/ScheduleSheet";
+import { clearTextileBackground, textileLayout, type Textile } from "@/lib/textile";
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
 import { kronor, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
 
+type Preview = Partial<Record<Kind, string>>;
+
 function ProductPicture({ kind, color, preview, landscape }: {
   kind: Kind;
   color: Color;
-  preview: { paper: string; textile: string } | null;
+  preview: Preview;
   landscape: boolean;
 }) {
-  const art = kind === "poster" || kind === "notebook" ? preview?.paper : preview?.textile;
+  const art = preview[kind];
   return (
     <span aria-hidden className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
       {kind !== "poster" && (
@@ -43,27 +46,46 @@ export default function PosterPanel({
   onClose: () => void;
 }) {
   const landscape = !state.paper.endsWith("portrait");
-  const [preview, setPreview] = useState<{ paper: string; textile: string } | null>(null);
+  const [preview, setPreview] = useState<Preview>({});
+  const [pending, setPending] = useState<Textile | null>("shirt");
+  const layout = pending && textileLayout(pending, state.paper);
+  const source = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     let active = true;
     const paper = landscape ? { wMm: 297, hMm: 210 } : { wMm: 210, hMm: 297 };
-    sheetCanvas(paper, 180_000).then(({ canvas, paperColor }) => {
+    sheetCanvas(paper, 180_000).then(({ canvas }) => {
       if (!active) return;
-      const paper = canvas.toDataURL("image/jpeg", 0.9);
-      let textile = paper;
+      const image = canvas.toDataURL("image/jpeg", 0.9);
+      setPreview(p => ({ ...p, poster: image, notebook: image }));
+    }).catch(() => { /* Keep the example on capture failure. */ });
+    return () => { active = false; };
+  }, [landscape]);
+
+  // Render each layout once, one at a time to limit memory on phones.
+  useEffect(() => {
+    if (!pending) return;
+    let active = true;
+    async function capture(id: Textile) {
+      await document.fonts.ready;
+      for (let i = 0; i < 6 && active; i++) await new Promise(requestAnimationFrame);
+      if (!active || !source.current) return;
+      const { canvas, paperColor } = await sheetCanvas(textileLayout(id, state.paper), 180_000, source.current);
+      if (!active) return;
       const ctx = canvas.getContext("2d");
       if (ctx && paperColor === "rgb(255, 255, 255)") {
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const bounds = trimTextile(image.data, canvas.width, canvas.height);
-        canvas.width = bounds.width;
-        canvas.height = bounds.height;
-        ctx.putImageData(image, -bounds.left, -bounds.top);
-        textile = canvas.toDataURL("image/png");
+        clearTextileBackground(image.data, canvas.width, canvas.height);
+        ctx.putImageData(image, 0, 0);
       }
-      setPreview({ paper, textile });
-    }).catch(() => { /* Keep the example if this browser cannot capture the sheet. */ });
+      const url = canvas.toDataURL("image/png");
+      setPreview(p => ({ ...p, [id]: url }));
+    }
+    capture(pending).catch(() => { /* Keep the example on capture failure. */ }).finally(() => {
+      if (active) setPending(pending === "shirt" ? "hoodie" : pending === "hoodie" ? "bag" : null);
+    });
     return () => { active = false; };
-  }, [landscape]);
+  }, [pending, state.paper]);
   const [size, setSize] = useState("a3");
   const [kind, setKind] = useState<Kind>("poster");
   const [bagColor, setBagColor] = useState<Color>("natural");
@@ -111,6 +133,16 @@ export default function PosterPanel({
 
   return (
     <div className="overlay no-print" onClick={() => !busy && onClose()}>
+      {pending && layout && (
+        <div className="pdf-capture" aria-hidden inert>
+          <div key={pending} ref={source} className="sheet-theme textile-source"
+            style={{ width: layout.wMm + "mm", minHeight: layout.hMm + "mm" }}
+            data-theme={state.theme || undefined} data-ink={state.ink ? "save" : undefined}>
+            <ScheduleSheet textile schedule={state.schedule} glossary={state.glossary} icons={state.icons}
+              theme={state.theme} illustration={state.illustration} caps={state.caps} details={state.details} />
+          </div>
+        </div>
+      )}
       <div
         className="dialog poster"
         role="dialog"
@@ -133,14 +165,14 @@ export default function PosterPanel({
         <div className="product-config">
           <figure>
             <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} />
-            <figcaption>{preview ? "Ungefärlig förhandsvisning" : "Exempel med ett annat schema"}</figcaption>
+            <figcaption>{preview[kind] ? "Ungefärlig förhandsvisning" : "Exempel med ett annat schema"}</figcaption>
           </figure>
           <div>
         {kind === "notebook" ? (
           <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
         ) : kind !== "poster" ? (
           <>
-            <p className="share-lead">Hela schemat trycks på framsidan. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>
+            <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på framsidan. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>
             {chosen.cut && (<>
             <div className="shirt-fields">
               <label>Modell

@@ -1,11 +1,26 @@
+// Virtual layout dimensions, not garment measurements. Gelato's "meet"
+// scales the whole design uniformly into the available front print area.
+const textileLayouts = {
+  shirt: { landscape: { wMm: 264, hMm: 228 }, portrait: { wMm: 250, hMm: 320 } },
+  hoodie: { landscape: { wMm: 264, hMm: 220 }, portrait: { wMm: 250, hMm: 288 } },
+  bag: { landscape: { wMm: 270, hMm: 236 }, portrait: { wMm: 250, hMm: 294 } },
+} as const;
+
+export type Textile = keyof typeof textileLayouts;
+export function textileLayout(kind: Textile, paper: string) {
+  return textileLayouts[kind][paper.endsWith("portrait") ? "portrait" : "landscape"];
+}
+
+export function isTextile(kind: string): kind is Textile {
+  return Object.hasOwn(textileLayouts, kind);
+}
+
 // Only clear blank paper outside the content. Keep a white backing behind
 // each horizontal band (heading, timetable, notes, credit) for dark fabrics.
 // The browser and the print route both supply uncompressed RGBA pixels.
-export function trimTextile(data: Uint8Array | Uint8ClampedArray, width: number, height: number) {
+export function clearTextileBackground(data: Uint8Array | Uint8ClampedArray, width: number, height: number) {
   const pad = Math.max(1, Math.round(Math.min(width, height) / 115));
   const bands: { left: number; right: number; top: number; bottom: number }[] = [];
-  let left = width;
-  let right = 0;
   for (let y = 0; y < height; y++) {
     let start = width;
     let end = 0;
@@ -27,10 +42,8 @@ export function trimTextile(data: Uint8Array | Uint8ClampedArray, width: number,
     } else {
       bands.push({ left: start, right: end, top, bottom });
     }
-    left = Math.min(left, start);
-    right = Math.max(right, end);
   }
-  if (!bands.length) return { left: 0, top: 0, width, height };
+  if (!bands.length) return;
   let offset = 0;
   for (const band of bands) {
     for (let y = band.top; y < band.bottom; y++) {
@@ -39,5 +52,4 @@ export function trimTextile(data: Uint8Array | Uint8ClampedArray, width: number,
     }
   }
   data.fill(0, offset);
-  return { left, top: bands[0].top, width: right - left, height: bands[bands.length - 1].bottom - bands[0].top };
 }

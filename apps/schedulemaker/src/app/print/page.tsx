@@ -19,6 +19,7 @@
 // Opened by hand, with no schedule, it shows nothing.
 
 import { useEffect, useState } from "react";
+import { textileLayout, type Textile } from "@/lib/textile";
 import PrintFit from "@/components/PrintFit";
 import ScheduleSheet from "@/components/ScheduleSheet";
 import { cleanState, paperOf, type SheetState } from "@/lib/sheetState";
@@ -26,6 +27,7 @@ import { cleanState, paperOf, type SheetState } from "@/lib/sheetState";
 declare global {
   interface Window {
     __SHEET_STATE__?: unknown;
+    __TEXTILE__?: Textile;
   }
 }
 
@@ -63,16 +65,18 @@ export default function PrintPage() {
 
   if (!state) return null;
   const paper = paperOf(state.paper);
+  const textile = window.__TEXTILE__;
+  const { wMm, hMm } = textile ? textileLayout(textile, state.paper) : { wMm: parseInt(paper.w, 10), hMm: parseInt(paper.h, 10) };
 
   return (
     <main className="app">
       {/* As in the app: @page cannot be set from a class, so the size is
           written out, and the sheet is given the paper's width to lay out in. */}
       <style>{`@page { size: ${paper.css}; margin: 0; }
-        .sheet { width: ${paper.w}; min-height: ${paper.h}; }`}</style>
+        .sheet { width: ${wMm}mm; min-height: ${hMm}mm; }`}</style>
       <PrintFit
-        pageHeightMm={parseInt(paper.h, 10)}
-        pageWidthMm={parseInt(paper.w, 10)}
+        pageHeightMm={hMm}
+        pageWidthMm={wMm}
         deps={`${state.paper}|${state.theme}|${state.ink}|${state.icons}|${state.illustration}|${state.caps}|${state.details}`}
       />
       <div
@@ -81,6 +85,7 @@ export default function PrintPage() {
         data-ink={state.ink ? "save" : undefined}
       >
         <ScheduleSheet
+          textile={!!textile}
           schedule={state.schedule}
           glossary={state.glossary}
           icons={state.icons}

@@ -70,8 +70,8 @@ function unpinDrawings(root: HTMLElement) {
   }
 }
 
-export async function sheetCanvas(paper: { wMm: number; hMm: number }, pixelBudget?: number) {
-  const live = document.querySelector<HTMLElement>(".sheet-theme");
+export async function sheetCanvas(paper: { wMm: number; hMm: number }, pixelBudget?: number, source?: HTMLElement) {
+  const live = source ?? document.querySelector<HTMLElement>(".sheet-theme");
   if (!live) throw new Error("no sheet on the page");
 
   const holder = document.createElement("div");

@@ -2798,11 +2798,11 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 90%; aspect-ratio: 297 / 210; background: white center / contain no-repeat;
 }
-.tall .product-art { width: 62%; aspect-ratio: 210 / 297; }
+.tall:is(.notebook,.poster) .product-art { width: 62%; aspect-ratio: 210 / 297; }
 .poster > .product-art { box-shadow: 0 2px 6px #28213638; }
 .product-picture:is(.shirt,.hoodie,.bag) .product-art { background-color: transparent; }
-.shirt .product-art { top: 40%; width: 33%; }
-.hoodie .product-art { top: 40%; width: 31%; }
+.shirt .product-art { top: 45%; width: 38%; height: 49%; }
+.hoodie .product-art { top: 40%; width: 38%; height: 32%; }
 /* Trace the drawstrings in the top-right quadrant of tryck.png over the print. */
 .hoodie-cords {
   clip-path: polygon(
@@ -2813,9 +2813,7 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   );
   filter: drop-shadow(0 1px 1px #0004);
 }
-.bag .product-art { top: 65%; width: 46%; }
-.tall:is(.shirt,.hoodie) .product-art { width: 23%; }
-.bag.tall .product-art { width: 31%; }
+.bag .product-art { top: 66%; width: 52%; height: 52%; }
 .notebook .product-art { left: 53%; width: 54%; }
 .notebook.wide .product-art { width: 76%; transform: translate(-50%, -50%) rotate(-90deg); }
 .product-config { display: grid; grid-template-columns: 35% minmax(0, 1fr); gap: 18px; align-items: center; }
@@ -2830,3 +2828,7 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   .product-config { display: block; }
   .product-config figure { max-width: 172px; margin: auto; }
 }
+
+.textile-source > .sheet { width: 100%; min-height: inherit; }
+.sheet[data-textile] { --side: 5mm; padding: 7mm var(--side) 8mm; }
+.sheet[data-textile] .sheet-credit { bottom: 3mm; }
