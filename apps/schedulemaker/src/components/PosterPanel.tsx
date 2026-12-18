@@ -68,6 +68,13 @@ function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  useEffect(() => {
+    if (selected !== null) viewer.current?.showModal();
+  }, [selected]);
 
   useEffect(() => {
     heading.current?.focus();
@@ -133,17 +140,44 @@ function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
             {proof.images.map((image, index) => (
               <div key={index}>
                 <p><strong>{descriptions[index]}</strong></p>
-                <a className="gelato-image" href={image} target="_blank" rel="noreferrer">
+                <button type="button" className="gelato-image" aria-haspopup="dialog"
+                  disabled={!seen.has(index)} onClick={() => setSelected(index)}>
                   <Image unoptimized loading="eager" src={image} width={600} height={440}
                     alt={`Gelatos förhandsbild av ${descriptions[index]}`} referrerPolicy="no-referrer"
                     onLoad={() => setSeen(previous => new Set(previous).add(index))}
                     onError={() => setError("Bilden kunde inte visas. Gå tillbaka och försök igen.")} />
-                  {seen.has(index) && "Öppna större bild i ny flik ↗"}
-                </a>
+                  {seen.has(index) && "Öppna större bild"}
+                </button>
               </div>
             ))}
           </div>
         )}
+        <dialog ref={viewer} className="proof-viewer" aria-labelledby="proof-title"
+          onKeyDown={e => e.stopPropagation()}
+          onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+          onClose={() => { setSelected(null); setZoomed(false); }}>
+          {proof && selected !== null && (
+            <div className="proof-content">
+              <div className="proof-toolbar">
+                <strong id="proof-title">{descriptions[selected]}</strong>
+                <button type="button" onClick={() => setZoomed(!zoomed)}>
+                  {zoomed ? "Zooma ut" : "Zooma in"}
+                </button>
+                <button type="button" onClick={() => viewer.current?.close()}>Stäng</button>
+              </div>
+              <div className="proof-scroll" tabIndex={0} ref={node => {
+                if (node && zoomed) {
+                  node.scrollLeft = (node.scrollWidth - node.clientWidth) / 2;
+                  node.scrollTop = (node.scrollHeight - node.clientHeight) / 2;
+                }
+              }}>
+                <Image unoptimized loading="eager" src={proof.images[selected]} width={1200} height={880}
+                  className={zoomed ? "zoomed" : ""} referrerPolicy="no-referrer"
+                  alt={`Gelatos förhandsbild av ${descriptions[selected]}`} />
+              </div>
+            </div>
+          )}
+        </dialog>
         {loaded && !error && (
           <>
             <p className="hint">Kontrollera innehåll, riktning och placering. Färger och placering kan variera något i tryck.</p>
