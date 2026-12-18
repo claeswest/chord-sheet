@@ -964,7 +964,7 @@ export default function Landing({
                   <span className="style-plus">
                     {postersAvailable ? (
                       <>
-                        {tried.name} följer med när du laddar upp schemat. På en beställd poster ingår
+                        {tried.name} följer med när du laddar upp schemat. På en beställd affisch ingår
                         alla stilar. För att skriva ut själv eller spara som PDF i den här stilen behöver du Plus.
                       </>
                     ) : (
