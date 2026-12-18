@@ -1,20 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { cleanState } from "@/lib/sheetState";
 import { currentAccount } from "@/lib/auth";
-import { selection, MAX_QUANTITY, postersEnabled } from "@/lib/posters";
-import { start } from "@/lib/posterOrders";
+import { selection, postersEnabled } from "@/lib/posters";
+import { beginPreview, discardPreview, forgetOld, review, start } from "@/lib/posterOrders";
 
-// POST /api/poster/checkout — `{ state, size }` in, an address at Stripe out.
-//
-// The schedule is stored now, with the order (lib/posterOrders.ts), because
-// it is what will be printed and the buyer may close the tab on the way back
-// from paying. It is checked the same way /api/pdf checks it, and all styles are included.
-//
-// No account is needed. Someone signed in has their address put in Stripe's
-// form for them, and the order notes who they are; that is all.
-
-const MAX_BODY_CHARS = 300_000;
+export const maxDuration = 60;
 
 function fail(status: number, error: string) {
   return NextResponse.json({ error }, { status });
@@ -22,42 +13,51 @@ function fail(status: number, error: string) {
 
 export async function POST(req: NextRequest) {
   if (!postersEnabled()) return fail(503, "Det går inte att beställa tryck just nu.");
-  // Each press stores a schedule and opens a checkout. Ten a quarter-hour is
-  // more than anyone choosing between A4 and A3 needs.
-  if (!rateLimit(`poster:${clientIp(req)}`, 10, 900_000)) {
-    return fail(429, "Oj, det blev många försök på kort tid. Vänta en stund och försök igen.");
-  }
-
+  if (!req.headers.get("content-type")?.startsWith("application/json")) return fail(415, "Fel format.");
   const raw = await req.text().catch(() => "");
-  if (raw.length === 0 || raw.length > MAX_BODY_CHARS) return fail(400, "Det där gick inte att läsa som ett schema.");
-  let body: { state?: unknown; size?: unknown; quantity?: unknown };
+  if (!raw || raw.length > 300_000) return fail(400, "Ogiltig förfrågan.");
+  let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
   } catch {
-    return fail(400, "Det där gick inte att läsa som ett schema.");
+    return fail(400, "Ogiltig förfrågan.");
   }
-  const item = selection(body?.size, body?.quantity);
-  if (!item) return fail(400, `Välj en produkt och mellan 1 och ${MAX_QUANTITY} exemplar.`);
-  const checked = cleanState(body.state);
-  if (!checked) return fail(400, "Det där gick inte att läsa som ett schema.");
-
-  const account = await currentAccount();
-  // Every style, Plus or not: the poster is paid for, and the style with it
-  // (lib/plans.ts). Printing and the PDF still go by the plan.
-  const state = checked;
-  const base = process.env.AUTH_URL ?? req.nextUrl.origin;
-
+  const action = body?.action;
+  if (typeof action !== "string" || !["preview", "poll", "cancel", "approve"].includes(action)) return fail(400, "Förhandsgranska först.");
+  const limit = action === "poll" ? 240 : 12;
+  if (!rateLimit(`poster:${action}:${clientIp(req)}`, limit, 900_000)) {
+    return fail(429, "För många försök. Vänta en stund och försök igen.");
+  }
   try {
-    const url = await start({
-      state,
-      item,
-      userId: account?.id ?? null,
-      email: account?.email ?? null,
-      base,
-    });
-    return NextResponse.json({ url });
-  } catch (e) {
-    console.error(`[poster] checkout failed: ${e instanceof Error ? e.message : String(e)}`);
-    return fail(502, "Det gick inte att öppna betalningen. Försök igen om en stund.");
+    if (action === "preview") {
+      const item = selection(body.size, body.quantity);
+      const state = cleanState(body.state);
+      if (!item || !state) return fail(400, "Kontrollera schemat, produkten och antalet.");
+      if (body.total !== item.total) return fail(409, "Priset har ändrats. Ladda om sidan och kontrollera priset.");
+      const account = await currentAccount();
+      after(() => forgetOld().catch(() => {}));
+      const id = await beginPreview(state, item, account?.id ?? null);
+      return NextResponse.json({ id });
+    }
+    const { id } = body;
+    if (typeof id !== "string" || !/^[a-f0-9]{48}$/.test(id)) return fail(400, "Ogiltigt utkast.");
+    if (action === "cancel") {
+      await discardPreview(id);
+      return NextResponse.json({ ok: true });
+    }
+    if (action === "poll") {
+      const result = await review(id);
+      if (result) return NextResponse.json({ image: result.image, approval: result.approval },
+        { headers: { "Cache-Control": "no-store" } });
+    }
+    if (action === "approve" && body.approved === true && typeof body.approval === "string") {
+      const account = await currentAccount();
+      const url = await start(id, body.approval, account?.email ?? null, process.env.AUTH_URL ?? req.nextUrl.origin);
+      if (url) return NextResponse.json({ url });
+    }
+    return fail(409, "Förhandsvisningen har ändrats eller gått ut. Skapa en ny.");
+  } catch {
+    return fail(502, action === "approve" ? "Det gick inte att öppna betalningen. Försök igen." :
+      "Gelato kunde inte visa trycket just nu. Försök igen om en stund.");
   }
 }

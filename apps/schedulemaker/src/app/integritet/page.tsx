@@ -38,7 +38,7 @@ import { CONTACT } from "@/lib/site";
 // lawyer's document and does not try to sound like one; what it must be is
 // true and complete.
 
-const UPDATED = "17 december 2026";
+const UPDATED = "18 december 2026";
 
 export const metadata: Metadata = {
   title: "Integritet – Fixa schemat",
@@ -65,19 +65,18 @@ export default function PrivacyPage() {
         <h2>Kort sagt</h2>
         <ul>
           <li>
-            Du behöver inget konto. Utan konto sparar vi ingenting om er, utom medan en vara ni
-            beställt trycks. Det enda vi annars noterar är att ett schema lästes av, inte vems.
+            Du behöver inget konto. Utan konto sparar vi schemat tillfälligt om du förhandsgranskar eller beställer ett tryck. Det enda vi annars noterar är att ett schema lästes av, inte vems.
           </li>
           <li>
             Schemat ligger i din egen webbläsare. Det skickas till oss bara när du ber om något som
-            kräver det: att läsa av en bild, skapa en PDF eller beställa ett tryck.
+            kräver det: att läsa av en bild, skapa en PDF eller förhandsgranska ett tryck.
           </li>
           <li>
             Skapar du ett konto och trycker på Spara lagras schemat hos oss tills du tar bort det.
             Du kan ta bort hela kontot själv, när du vill.
           </li>
           <li>
-            Beställer du ett tryck får tryckeriet Gelato schemat, ditt namn och din adress. Schemat
+            Gelato får schemat när du förhandsgranskar. Först efter betalning får de ditt namn och din adress. Schemat
             tar vi bort när varan har skickats.
           </li>
           <li>Vi har ingen reklam och ingen besöksmätning, och säljer inga uppgifter.</li>
@@ -212,21 +211,24 @@ export default function PrivacyPage() {
       </section>
 
       <section id="affisch">
-        <h2>6. Om du beställer ett tryck</h2>
+        <h2>6. Om du förhandsgranskar eller beställer ett tryck</h2>
         <p>
-          När du beställer ett tryck sparar vi schemat så som det ska tryckas, tillsammans med
+          När du väljer Förhandsgranska trycket sparar vi schemat och ger Gelato en tillfällig länk
+          till tryckfilen. Gelato skapar ett utkast med en bild som du får granska. Ingen betalning
+          eller tryckning sker då. Vi sparar även uppgifter om
           beställningen: produkt, färg, antal, storlek, pris och hur det går med den. Är du inloggad noterar vi också
           vilket konto som beställde.
         </p>
         <p>
           Du betalar på Stripes sida och skriver där in namn, adress och e-postadress. När
           betalningen är klar hämtar vi dem från Stripe och skickar dem till Gelato, som trycker
-          varan och skickar den till dig. Gelato får samtidigt en länk där de hämtar en bild av
-          schemat att trycka. Adressen sparar vi inte själva.
+          varan och skickar den till dig. Adressen sparar vi inte själva.
         </p>
         <p>
-          Schemat tar vi bort när varan har skickats, och senast efter 30 dagar. Betalar du
-          aldrig tas det bort efter ett dygn. Kvar blir vad som beställdes, i vilken storlek, färg och mängd
+          Om du väljer Tillbaka eller Avbryt vid granskningen begär vi att utkastet raderas.
+          Förhandsgranskningen gäller i 30 minuter. Vi rensar övergivna utkast när
+          förhandsgranskningen eller den obetalda kassan har gått ut.
+          Vid köp tar vi bort schemat när varan har skickats, senast efter 30 dagar. Kvar blir vad som beställdes, i vilken storlek, färg och mängd
           och till vilket pris – utan schemat och utan adressen. Kvittot finns hos Stripe så länge
           bokföringslagen kräver, sju år.
         </p>

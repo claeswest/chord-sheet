@@ -1,20 +1,16 @@
-import { randomBytes } from "node:crypto";
+import { Prisma } from "@/generated/prisma";
+import { createHmac, randomBytes } from "node:crypto";
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { logActivity } from "@/lib/activity";
 import { SITE_URL } from "@/lib/site";
-import { placeOrder, splitName } from "@/lib/gelato";
+import { placeOrder, splitName, deleteDraft, inspectPrint, submitDraft } from "@/lib/gelato";
 import { cleanState, type SheetState } from "@/lib/sheetState";
 import { NOTEBOOK_PAGES, KEEP_DAYS, readSelection, isPosterSize, POSTER_COUNTRIES, kronor, orientationOf, posterPaper, type Kind, type selection } from "@/lib/posters";
 
-// A poster order, from the press on "Till betalning" to Gelato's printer.
-//
-//   start()  — a row with the schedule in it, and a Stripe Checkout to pay.
-//   fulfil() — when Stripe says it is paid: the address is read from Stripe
-//              and the order placed at Gelato. Called by the Stripe webhook
-//              and by the thank-you page, whichever comes first; it is safe
-//              to call twice and only ever places one order.
+// A preview is a Gelato draft. Only a verified, approved file can open Stripe.
+// The paid webhook and the thank-you page race to submit that same draft.
 //
 // What is kept: the schedule, until the poster has been sent (then deleted
 // by the Gelato webhook, or after KEEP_DAYS by `forgetOld`). The buyer's name
@@ -40,36 +36,85 @@ async function move(id: string, from: string, data: Record<string, unknown>): Pr
   }
 }
 
-/** The print file's address. Gelato fetches it once the order is placed. */
+/** Gelato fetches the print file to render the draft. */
 export function fileUrl(token: string): string {
   return `${SITE_URL}/api/poster/file/${token}`;
 }
 
-export async function start(opts: {
-  state: SheetState;
-  item: NonNullable<ReturnType<typeof selection>>;
-  userId: string | null;
-  email: string | null;
-  base: string;
-}): Promise<string> {
-  const { product, quantity, total, key } = opts.item;
-  const paper = posterPaper(isPosterSize(product.size) ? product.size : "a4", opts.state.paper);
-  const state: SheetState = { ...opts.state, paper };
-  const order = await prisma.posterOrder.create({
-    data: {
-      token: randomBytes(24).toString("base64url"),
-      userId: opts.userId,
-      size: key,
-      paper,
-      amount: total,
-      state: state as object,
-    },
-    select: { id: true },
-  });
+type Item = NonNullable<ReturnType<typeof selection>>;
+const PREVIEW_MS = 30 * 60_000;
 
+function printSpec(reference: string, paper: string, { product, quantity }: Item) {
+  return {
+    reference, quantity,
+    productUid: product.productUid[orientationOf(paper)],
+    fit: product.kind !== "poster" && product.kind !== "notebook",
+    pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
+  };
+}
+
+export async function beginPreview(input: SheetState, item: Item, userId: string | null) {
+  const { product, key, total } = item;
+  const paper = posterPaper(isPosterSize(product.size) ? product.size : "a4", input.paper);
+  // An unguessable preview handle, separate from the private print-file token.
+  const id = randomBytes(24).toString("hex");
+  const token = randomBytes(24).toString("base64url");
+  await prisma.posterOrder.create({
+    data: { id, token, userId, status: "preview", size: key, paper, amount: total, state: { ...input, paper } as object },
+  });
+  const draft = await placeOrder({
+    ...printSpec(id, paper, item), draft: true, fileUrl: fileUrl(token),
+    // Gelato requires a Swedish destination even before Stripe collects one.
+    // Use the seller's address for previews. submitDraft replaces it before production.
+    address: { firstName: "Fixa", lastName: "Schemat", addressLine1: "Safjällsgatan 31",
+      city: "Mölndal", postCode: "43139", country: "SE", email: "preview@example.com" },
+  });
+  try {
+    await prisma.posterOrder.update({ where: { id }, data: { gelatoOrderId: draft.id } });
+  } catch (e) {
+    await deleteDraft(draft.id).catch(() => {});
+    throw e;
+  }
+  return id;
+}
+
+export async function review(id: string) {
+  const order = await prisma.posterOrder.findUnique({ where: { id } });
+  if (!order?.gelatoOrderId || order.status !== "preview" || !order.state ||
+      Date.now() - order.createdAt.getTime() > PREVIEW_MS) return null;
+  const item = readSelection(order.size);
+  if (!item || item.total !== order.amount) return null;
+  const result = await inspectPrint(order.gelatoOrderId, printSpec(id, order.paper, item));
+  if (result.type !== "draft") return null;
+  const approval = result.image && result.fileId ? createHmac("sha256", order.token)
+    .update(JSON.stringify([id, order.gelatoOrderId, result.fileId, order.size, order.amount]))
+    .digest("hex") : null;
+  return { order, item, approval, image: result.image, fileId: result.fileId };
+}
+
+export async function discardPreview(id: string) {
+  if (!await move(id, "preview", { status: "discarding", state: Prisma.DbNull })) return;
+  await removeDraft(id);
+}
+
+async function removeDraft(id: string) {
+  const order = await prisma.posterOrder.findUnique({ where: { id } });
+  if (order?.status !== "discarding") return;
+  if (order.gelatoOrderId) await deleteDraft(order.gelatoOrderId);
+  await prisma.posterOrder.delete({ where: { id, status: "discarding" } });
+}
+
+export async function start(id: string, approval: string, email: string | null, base: string) {
+  const ready = await review(id);
+  if (!ready?.approval || ready.approval !== approval) return null;
+  const { order, fileId } = ready;
+  const { product, quantity, total, key } = ready.item;
+  const { paper } = order;
   const stripe = getStripe();
+  if (!await move(id, "preview", { status: "unpaid" })) return null;
   const checkout = await stripe.checkout.sessions.create({
     mode: "payment",
+    expires_at: Math.floor(order.createdAt.getTime() / 1000) + 7200,
     locale: "sv",
     line_items: [
       {
@@ -89,16 +134,19 @@ export async function start(opts: {
     automatic_tax: { enabled: true },
     shipping_address_collection: { allowed_countries: [...POSTER_COUNTRIES] },
     phone_number_collection: { enabled: false },
-    ...(opts.email ? { customer_email: opts.email } : {}),
+    ...(email ? { customer_email: email } : {}),
     client_reference_id: order.id,
-    metadata: { app: "schedulemaker", posterOrderId: order.id },
+    metadata: { app: "schedulemaker", posterOrderId: order.id, fileId },
     payment_intent_data: { metadata: { app: "schedulemaker", posterOrderId: order.id } },
-    success_url: `${opts.base}/affisch?klart={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${opts.base}/schema`,
+    success_url: `${base}/affisch?klart={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${base}/schema`,
+  }, { idempotencyKey: "print-" + id }).catch(async e => {
+    await move(id, "unpaid", { status: "preview" });
+    throw e;
   });
   if (!checkout.url) throw new Error("Stripe returned no address");
   await prisma.posterOrder.update({ where: { id: order.id }, data: { stripeSessionId: checkout.id } });
-  await logActivity("poster_checkout", opts.userId, { size: key, amount: kronor(total) });
+  await logActivity("poster_checkout", order.userId, { size: key, amount: kronor(total) });
   return checkout.url;
 }
 
@@ -137,6 +185,10 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") {
     return { ok: false, reason: "unpaid" };
   }
+  if (order.gelatoOrderId && order.status === "unpaid" && (session.payment_status !== "paid" ||
+      session.amount_total !== order.amount || session.currency !== "sek" || !session.metadata?.fileId)) {
+    return { ok: false, reason: "failed" };
+  }
   if (order.status === "unpaid") {
     if (await move(id, "unpaid", { status: "paid", paidAt: new Date() })) await logActivity("poster_paid", order.userId, { size, amount: kronor(order.amount) });
   }
@@ -152,24 +204,21 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
     const email = session.customer_details?.email;
     if (!shipping?.address || !email) throw new Error("Stripe has no shipping address or email for the order");
     const a = shipping.address;
-    const { product, quantity } = item;
-    const placed = await placeOrder({
-      reference: id,
-      quantity,
-      fit: product.kind !== "poster" && product.kind !== "notebook",
-      pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
-      productUid: product.productUid[orientationOf(order.paper)],
-      fileUrl: fileUrl(order.token),
-      address: {
-        ...splitName(shipping.name || session.customer_details?.name || ""),
-        addressLine1: (a.line1 ?? "").slice(0, 35),
-        ...(a.line2 ? { addressLine2: a.line2.slice(0, 35) } : {}),
-        city: (a.city ?? "").slice(0, 30),
-        postCode: (a.postal_code ?? "").slice(0, 15),
-        country: a.country ?? "SE",
-        email,
-      },
-    });
+    const spec = printSpec(id, order.paper, item);
+    const address = {
+      ...splitName(shipping.name || session.customer_details?.name || ""),
+      addressLine1: (a.line1 ?? "").slice(0, 35),
+      ...(a.line2 ? { addressLine2: a.line2.slice(0, 35) } : {}),
+      city: (a.city ?? "").slice(0, 30),
+      postCode: (a.postal_code ?? "").slice(0, 15),
+      country: a.country ?? "SE",
+      email,
+    };
+    // Sessions started before the preview feature have no draft.
+    if (!order.gelatoOrderId && session.metadata?.fileId) throw new Error("Missing approved draft");
+    const placed = order.gelatoOrderId
+      ? await submitDraft(order.gelatoOrderId, spec, session.metadata?.fileId ?? "", address)
+      : await placeOrder({ ...spec, fileUrl: fileUrl(order.token), address });
     await prisma.posterOrder.update({
       where: { id },
       data: { status: "sent", gelatoOrderId: placed.id, sentAt: new Date(), error: null },
@@ -195,7 +244,8 @@ export async function printable(token: string): Promise<{ state: SheetState; kin
     select: { size: true, state: true, status: true, createdAt: true },
   });
   if (!order || order.state === null) return null;
-  // Not before it is paid for, and not after it is over.
+  // Only Gelato gets this capability, never the customer.
+  if (order.status === "preview" && Date.now() - order.createdAt.getTime() > PREVIEW_MS) return null;
   if (order.status === "unpaid") return null;
   if (Date.now() - order.createdAt.getTime() > KEEP_DAYS * 86_400_000) return null;
   const state = cleanState(order.state);
@@ -210,11 +260,30 @@ export async function printable(token: string): Promise<{ state: SheetState; kin
  * running at any particular time.
  */
 export async function forgetOld(): Promise<void> {
-  // One statement, for the same reason as move().
+  const abandoned = await prisma.posterOrder.findMany({
+    where: { OR: [
+      { status: "preview", createdAt: { lt: new Date(Date.now() - PREVIEW_MS) } },
+      { status: "discarding" },
+      { status: "unpaid", gelatoOrderId: { not: null }, createdAt: { lt: new Date(Date.now() - 3 * 3600_000) } },
+    ] },
+    select: { id: true, status: true, stripeSessionId: true },
+    take: 10,
+  });
+  await Promise.allSettled(abandoned.map(async row => {
+    if (row.status === "preview") return discardPreview(row.id);
+    if (row.status === "unpaid") {
+      if (row.stripeSessionId) {
+        const session = await getStripe().checkout.sessions.retrieve(row.stripeSessionId);
+        if (session.status !== "expired" || session.payment_status !== "unpaid") return;
+      }
+      if (!await move(row.id, "unpaid", { status: "discarding", state: Prisma.DbNull })) return;
+    }
+    await removeDraft(row.id);
+  }));
   const keep = new Date(Date.now() - KEEP_DAYS * 86_400_000);
   const day = new Date(Date.now() - 86_400_000);
   await prisma.$executeRaw`
     UPDATE "PosterOrder" SET "state" = NULL, "updatedAt" = now()
     WHERE "state" IS NOT NULL
-      AND ("createdAt" < ${keep} OR ("status" = 'unpaid' AND "createdAt" < ${day}))`;
+      AND ("createdAt" < ${keep} OR ("status" = 'unpaid' AND "gelatoOrderId" IS NULL AND "createdAt" < ${day}))`;
 }

@@ -469,7 +469,7 @@ export async function getPosters(): Promise<Posters | null> {
         select: POSTER_FIELDS,
       }),
       prisma.posterOrder.findMany({
-        where: { status: { not: "unpaid" } },
+        where: { status: { notIn: ["unpaid", "preview", "discarding"] } },
         orderBy: { createdAt: "desc" },
         take: 15,
         select: POSTER_FIELDS,

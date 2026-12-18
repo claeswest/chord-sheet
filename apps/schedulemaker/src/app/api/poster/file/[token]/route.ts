@@ -5,12 +5,12 @@ import { NOTEBOOK_PAGES } from "@/lib/posters";
 import { posterImage } from "@/lib/posterFile";
 import { ownOrigin } from "@/lib/printBrowser";
 
-// GET /api/poster/file/<token> — the print file of a paid poster order, for
+// GET /api/poster/file/<token> — the print file of a preview or paid order, for
 // Gelato to fetch (lib/posterFile.ts makes it).
 //
 // The token is the whole of the access, as with a shared link: 192 random
 // bits, given to Gelato in the order and to nobody else. It answers only for
-// an order that is paid and whose schedule is still kept — the schedule is
+// a preview or paid order whose schedule is still kept — the schedule is
 // deleted once the poster has shipped, and after that this answers 404.
 //
 // Made on every request rather than stored: there is nowhere to keep a file

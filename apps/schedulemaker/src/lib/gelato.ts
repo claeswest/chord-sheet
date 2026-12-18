@@ -37,6 +37,7 @@ export type GelatoAddress = {
 };
 
 export async function placeOrder(order: {
+  draft?: boolean;
   reference: string;
   productUid: string;
   quantity: number;
@@ -51,7 +52,7 @@ export async function placeOrder(order: {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-API-KEY": key },
     body: JSON.stringify({
-      orderType: process.env.GELATO_ORDER_TYPE === "draft" ? "draft" : "order",
+      orderType: order.draft || process.env.GELATO_ORDER_TYPE === "draft" ? "draft" : "order",
       orderReferenceId: order.reference,
       // No customer register at Gelato: every buyer is the same "customer"
       // there, this site, and the order's own reference is what ties it back.
@@ -72,14 +73,84 @@ export async function placeOrder(order: {
     signal: AbortSignal.timeout(25_000),
   });
   const text = await res.text();
-  if (!res.ok) {
-    // Gelato's answer says what was wrong with the order; it can quote the
-    // address back, so only its first part is kept, and only in the log.
-    throw new Error(`Gelato answered ${res.status}: ${text.slice(0, 200)}`);
-  }
-  const body = JSON.parse(text) as { id?: string; fulfillmentStatus?: string };
+  if (!res.ok) throw new Error(`Gelato create failed (${res.status})`);
+  const body = JSON.parse(text) as GelatoOrder;
+  if (order.draft && body.orderType !== "draft") throw new Error("Expected draft");
   if (!body.id) throw new Error("Gelato returned no order id");
   return { id: body.id, status: body.fulfillmentStatus ?? "created" };
+}
+
+type GelatoOrder = {
+  id: string;
+  orderType: "draft" | "order";
+  orderReferenceId: string;
+  fulfillmentStatus: string;
+  items: {
+    productUid: string;
+    quantity: number;
+    files: { id: string; fitMethod?: string }[];
+    previews?: { type: string; url: string }[];
+    refusalReason?: string;
+  }[];
+};
+
+async function request<T>(id: string, method = "GET", data?: object, suffix = ""): Promise<T> {
+  const key = process.env.GELATO_API_KEY;
+  if (!key || !/^[a-zA-Z0-9-]+$/.test(id)) throw new Error("Missing Gelato configuration");
+  const res = await fetch(ordersUrl() + "/" + id + suffix, {
+    method, redirect: "error", cache: "no-store",
+    headers: { "Content-Type": "application/json", "X-API-KEY": key },
+    body: data && JSON.stringify(data),
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (method === "DELETE" && (res.ok || res.status === 404)) return undefined as T;
+  if (!res.ok) throw new Error(`Gelato ${method} failed (${res.status})`);
+  return res.json();
+}
+
+export function deleteDraft(id: string) {
+  return request<void>(id, "DELETE");
+}
+
+export type ExpectedPrint = {
+  reference: string;
+  productUid: string;
+  quantity: number;
+  fit: boolean;
+};
+
+export async function inspectPrint(id: string, expected: ExpectedPrint) {
+  const order = await request<GelatoOrder>(id);
+  const item = order.items?.[0];
+  const file = item?.files?.[0];
+  if (order.id !== id || order.orderReferenceId !== expected.reference || order.items.length !== 1 ||
+      item.productUid !== expected.productUid || item.quantity !== expected.quantity ||
+      item.files.length !== 1 || !file || (expected.fit && file.fitMethod !== "meet") || item.refusalReason) {
+    throw new Error("Unexpected Gelato print");
+  }
+  const image = item.previews?.find(p => p.type === "preview_default")?.url;
+  if (image && new URL(image).protocol !== "https:") throw new Error("Invalid preview URL");
+  return { type: order.orderType, image, fileId: file.id };
+}
+
+// Update only the address. Omitting items in PATCH keeps the approved print file.
+export async function submitDraft(id: string, expected: ExpectedPrint, fileId: string, address: GelatoAddress) {
+  const current = await inspectPrint(id, expected);
+  if (!fileId || fileId !== current.fileId) throw new Error("Gelato artwork changed");
+  // A prior PATCH may have succeeded even if its response was lost.
+  if (current.type === "order") return { id };
+  if (current.type !== "draft" || address.country !== "SE") throw new Error("Invalid draft");
+  const updated = await request<{ orderId: string; postCode: string; country: string }>(
+    id, "PUT", address, "/shipping-address",
+  );
+  if (updated.orderId !== id || updated.country !== address.country ||
+      updated.postCode.replace(/\s/g, "") !== address.postCode.replace(/\s/g, "")) {
+    throw new Error("Gelato address not updated");
+  }
+  if (process.env.GELATO_ORDER_TYPE === "draft") return { id };
+  const result = await request<GelatoOrder>(id, "PATCH", { orderType: "order" });
+  if (result.orderType !== "order" || result.id !== id) throw new Error("Gelato did not accept the draft");
+  return { id };
 }
 
 /** Whether a webhook's body was signed with our secret. */

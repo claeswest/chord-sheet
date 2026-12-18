@@ -85,7 +85,7 @@ export default async function PosterPage({
             <h1>Beställ ditt schema i tryck</h1>
             <p className="lead">
               Gör schemat färdigt här på sidan och välj sedan <strong>Beställ tryck</strong> i sista
-              steget. Vi trycker det på den produkt du väljer och skickar hem det.
+              steget. Välj produkt och förhandsgranska trycket hos Gelato. När du har godkänt bilden går du vidare till betalning.
             </p>
             <ul className="poster-sizes">
               {POSTER_SIZES.map((s) => (

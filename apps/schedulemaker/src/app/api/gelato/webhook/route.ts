@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     where: { id: event.orderReferenceId },
     select: { id: true, status: true, userId: true, size: true },
   });
-  if (!order) return NextResponse.json({ received: true });
+  if (!order || ["preview", "discarding", "unpaid", "paid", "sending"].includes(order.status) || event.fulfillmentStatus === "draft") return NextResponse.json({ received: true });
 
   const status = event.fulfillmentStatus;
   // A retry can arrive after a newer event. Once an order is over, an older

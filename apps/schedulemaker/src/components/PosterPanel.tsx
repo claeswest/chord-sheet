@@ -33,6 +33,119 @@ function ProductPicture({ kind, color, preview, landscape }: {
   );
 }
 
+type Proof = { id: string; image: string; approval: string };
+
+async function printRequest(payload: object) {
+  const response = await fetch("/api/poster/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(45_000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Det gick inte att nå tryckeriet.");
+  return result as Partial<Proof> & { url?: string };
+}
+
+function GelatoReview({ id, description, total, onBack, onClose }: {
+  id: string;
+  description: string;
+  total: number;
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  const [proof, setProof] = useState<Proof | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    heading.current?.focus();
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const until = Date.now() + 120_000;
+    const expires = setTimeout(() => {
+      active = false;
+      setError("Förhandsvisningen har gått ut. Gå tillbaka och skapa en ny.");
+    }, 30 * 60_000);
+    async function poll() {
+      if (!active) return;
+      try {
+        const { image, approval } = await printRequest({ action: "poll", id });
+        if (!active) return;
+        if (image && approval) setProof({ id, image, approval });
+        else if (Date.now() < until) timer = setTimeout(poll, 3500);
+        else setError("Bilden dröjer. Gå tillbaka och försök igen om en stund.");
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Bilden kunde inte hämtas.");
+      }
+    }
+    timer = setTimeout(poll, 2500);
+    return () => { active = false; clearTimeout(timer); clearTimeout(expires); };
+  }, [id]);
+
+  function leave(close: boolean) {
+    if (busy) return;
+    void printRequest({ action: "cancel", id }).catch(() => {});
+    if (close) onClose();
+    else onBack();
+  }
+
+  async function pay() {
+    if (!proof || !loaded || !approved || busy || error) return;
+    setBusy(true);
+    try {
+      const { url } = await printRequest({ action: "approve", id, approved: true, approval: proof.approval });
+      if (!url) throw new Error("Det gick inte att öppna betalningen.");
+      window.location.assign(url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Det gick inte att öppna betalningen.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="overlay no-print" onClick={() => leave(true)} onKeyDown={e => {
+      if (e.key === "Escape") leave(true);
+    }}>
+      <div className="dialog poster gelato-review" role="dialog" aria-modal="true" aria-labelledby="review-title"
+        onClick={e => e.stopPropagation()}>
+        <h2 id="review-title" ref={heading} tabIndex={-1} className="panel-title">Granska trycket från Gelato</h2>
+        <p>{description} · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
+        {!loaded && !error && <p role="status">Gelato skapar din förhandsbild. Det kan ta någon minut…</p>}
+        {proof && (
+          <a className="gelato-image" href={proof.image} target="_blank" rel="noreferrer">
+            <Image unoptimized src={proof.image} width={600} height={440}
+              alt={`Gelatos förhandsbild av ${description}`} referrerPolicy="no-referrer"
+              onLoad={() => setLoaded(true)}
+              onError={() => setError("Bilden kunde inte visas. Gå tillbaka och försök igen.")} />
+            {loaded && "Öppna större bild i ny flik ↗"}
+          </a>
+        )}
+        {loaded && !error && (
+          <>
+            <p className="hint">Kontrollera innehåll, riktning och placering. Färger och placering kan variera något i tryck.</p>
+            <label className="accept-print">
+              <input type="checkbox" checked={approved} disabled={busy} onChange={e => setApproved(e.target.checked)} />
+              Jag har granskat bilden och godkänner trycket.
+            </label>
+          </>
+        )}
+        {error && <p role="alert" className="error">{error}</p>}
+        <div className="controls">
+          <button disabled={busy} onClick={() => leave(false)}>Tillbaka</button>
+          <button className="primary" disabled={!loaded || !approved || busy || !!error} onClick={pay}>
+            {busy ? "Öppnar betalningen…" : `Till betalning – ${kronor(total)}`}
+          </button>
+          <button disabled={busy} onClick={() => leave(true)}>Avbryt</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PosterPanel({
   offer,
   state,
@@ -106,30 +219,33 @@ export default function PosterPanel({
   const total = quantity * chosen.price;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
 
   useEffect(() => {
+    if (draft) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, busy]);
+  }, [onClose, busy, draft]);
 
   async function order() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/poster/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state, size: chosen.size, quantity }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !body.url) throw new Error(body.error || "Det gick inte att öppna betalningen.");
-      window.location.href = body.url;
+      const { id } = await printRequest({ action: "preview", state, size: chosen.size, quantity, total });
+      if (!id) throw new Error("Gelato kunde inte skapa bilden.");
+      setDraft(id);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Det gick inte att öppna betalningen.");
+      setError(e instanceof Error ? e.message : "Förhandsvisningen misslyckades.");
+    } finally {
       setBusy(false);
     }
   }
+
+  if (draft) return (
+    <GelatoReview id={draft} total={total} onClose={onClose} onBack={() => setDraft(null)}
+      description={quantity + " × " + chosen.label + " · " + (landscape ? "liggande schema" : "stående schema")} />
+  );
 
   return (
     <div className="overlay no-print" onClick={() => !busy && onClose()}>
@@ -230,7 +346,7 @@ export default function PosterPanel({
         </div>
         <p className="hint" style={{ margin: "12px 0 0" }}>
           Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
-          Du anger adress och betalar med kort på nästa sida. Vi trycker efter ditt schema,
+          När du förhandsgranskar skickas schemat till Gelato. Du godkänner bilden innan du går till betalning hos Stripe. Vi trycker efter ditt schema,
           så ångerrätt gäller inte. Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
         </p>
         {triedStyle && (
@@ -246,7 +362,7 @@ export default function PosterPanel({
 
         <div className="controls" style={{ marginTop: 16, marginBottom: 0 }}>
           <button className="primary" onClick={order} disabled={busy}>
-            {busy ? "Öppnar betalningen…" : `Till betalning – ${kronor(total)}`}
+            {busy ? "Skapar utkast…" : "Förhandsgranska trycket"}
           </button>
           <button onClick={onClose} disabled={busy} style={{ marginLeft: "auto" }}>
             Avbryt

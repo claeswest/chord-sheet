@@ -2832,3 +2832,12 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .textile-source > .sheet { width: 100%; min-height: inherit; }
 .sheet[data-textile] { --side: 5mm; padding: 7mm var(--side) 8mm; }
 .sheet[data-textile] .sheet-credit { bottom: 3mm; }
+
+.dialog.gelato-review { max-width: 620px; }
+.gelato-review h2:focus { outline: none; }
+.gelato-image { display: block; text-align: center; font-size: 14px; }
+.gelato-image img { display: block; width: 100%; height: min(42dvh, 440px); object-fit: contain; background: #f5f4f8; border-radius: 12px; margin-bottom: 6px; cursor: zoom-in; }
+.dialog .accept-print { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: #f4f3ff; cursor: pointer; }
+.dialog .accept-print input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
+.gelato-review .controls { margin: 18px 0 0; gap: 8px; flex-wrap: wrap; }
+.gelato-review button:disabled { opacity: .5; cursor: default; }
