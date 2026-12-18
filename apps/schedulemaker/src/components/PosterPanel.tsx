@@ -1,19 +1,8 @@
 "use client";
 
-// Ordering the finished schedule as a printed poster (17 Dec 2026).
-//
-// Two sizes and one button. The poster is the sheet as it stands on step
-// three — its style, its choices, its orientation — laid out again at the
-// chosen paper, as the PDF would be. The press stores it with the order and
-// goes to Stripe to pay; the rest happens without the buyer (see
-// lib/posterOrders.ts).
-//
-// What it costs, where it goes, and that a printed-to-order thing cannot be
-// sent back are said here, before the payment page, and in full on /affisch.
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { kronor, type PosterOffer, type PosterSize } from "@/lib/posters";
+import { kronor, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
 
 export default function PosterPanel({
@@ -29,7 +18,24 @@ export default function PosterPanel({
   onClose: () => void;
 }) {
   const landscape = !state.paper.endsWith("portrait");
-  const [size, setSize] = useState<PosterSize>(offer.some((o) => o.size === "a3") ? "a3" : offer[0].size);
+  const [size, setSize] = useState("a3");
+  const [kind, setKind] = useState<Kind>("poster");
+  const [bagColor, setBagColor] = useState<Color>("natural");
+  const [cut, setCut] = useState<Cut>("kids");
+  const [color, setColor] = useState<Color>("white");
+  const [garment, setGarment] = useState("M");
+  const [quantity, setQuantity] = useState(1);
+  const options = offer.filter(o => o.kind === kind);
+  const selectedColor = kind === "bag" ? bagColor : color;
+  const variants = options.filter(o => o.cut === cut && o.color === selectedColor);
+  const chosen = options.find(o => {
+    if (kind === "poster") return o.size === size;
+    if (kind === "bag") return o.color === bagColor;
+    if (kind === "notebook") return true;
+    return o.cut === cut && o.color === color && o.name === garment;
+  }) ?? options[0];
+  const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
+  const total = quantity * chosen.price;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +52,7 @@ export default function PosterPanel({
       const res = await fetch("/api/poster/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state, size }),
+        body: JSON.stringify({ state, size: chosen.size, quantity }),
       });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error || "Det gick inte att öppna betalningen.");
@@ -67,42 +73,82 @@ export default function PosterPanel({
         onClick={(e) => e.stopPropagation()}
       >
         <p className="panel-title" id="poster-title">
-          Beställ schemat som affisch
+          Beställ ditt schema
         </p>
-        <p className="share-lead">
-          Vi trycker schemat precis som du ser det, på tjockt affischpapper, och skickar hem det.
-          Snyggt på kylskåpet eller väggen – och det håller hela terminen.
-        </p>
-
-        <div className="poster-sizes-pick" role="radiogroup" aria-label="Storlek">
-          {offer.map((o) => (
-            <button
-              key={o.size}
-              type="button"
-              role="radio"
-              aria-checked={size === o.size}
-              className="poster-size"
-              onClick={() => setSize(o.size)}
-            >
-              <span className={`poster-shape ${o.size}${landscape ? " landscape" : ""}`} aria-hidden />
-              <span className="poster-size-name">{o.name}</span>
-              <span className="poster-size-dim">
-                {o.size === "a3" ? "30 × 42 cm" : "21 × 30 cm"}
-                {landscape ? ", liggande" : ", stående"}
-              </span>
-              <span className="poster-size-price">{kronor(o.price)}</span>
+        <div className="print-types" role="group" aria-label="Produkt">
+          {(Object.keys(kinds) as Kind[]).map(id => (
+            <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
+              onClick={() => { setKind(id); setError(null); }}>
+              {kinds[id]}
             </button>
           ))}
         </div>
-
+        {kind === "notebook" ? (
+          <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
+        ) : kind !== "poster" ? (
+          <>
+            <p className="share-lead">Hela schemat trycks på framsidan. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>
+            {chosen.cut && (<>
+            <div className="shirt-fields">
+              <label>Modell
+                <select value={cut} disabled={busy} onChange={(e) => {
+                  const next = e.target.value as Cut;
+                  setCut(next);
+                  if (!options.some(o => o.cut === next && o.name === garment)) setGarment("M");
+                }}>
+                  <option value="kids">Barn</option>
+                  <option value="unisex">Vuxen (unisex)</option>
+                </select>
+              </label>
+              <label>Storlek
+                <select value={garment} disabled={busy} onChange={e => setGarment(e.target.value)}>
+                  {variants.map(o => <option key={o.size}>{o.name}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="hint">Plaggets bredd × längd i cm: {(chosen.w! / 10).toLocaleString("sv-SE")} × {(chosen.h! / 10).toLocaleString("sv-SE")}</p>
+            </>)}
+            <div className="shirt-colors" role="group" aria-label="Färg">
+              {availableColors.map(id => (
+                <button key={id} type="button" disabled={busy} aria-pressed={selectedColor === id} onClick={() => kind === "bag" ? setBagColor(id) : setColor(id)}>
+                  <span style={{ backgroundColor: id === "natural" ? "#dfcda6" : id === "red" ? "#be2536" : id }} />{colors[id]}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="share-lead">Vi trycker schemat på tjockt affischpapper och skickar hem det.</p>
+            <div className="poster-sizes-pick" role="group" aria-label="Storlek">
+              {options.map(o => (
+                <button key={o.size} type="button" disabled={busy} aria-pressed={size === o.size}
+                  className="poster-size" onClick={() => setSize(o.size)}>
+                  <span className={`poster-shape ${o.size}${landscape ? " landscape" : ""}`} aria-hidden />
+                  <span className="poster-size-name">{o.name}</span>
+                  <span className="poster-size-dim">{o.size === "a3" ? "30 × 42 cm" : "21 × 30 cm"}
+                    {landscape ? ", liggande" : ", stående"}</span>
+                  <span className="poster-size-price">{kronor(o.price)}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <div className="print-count">
+          <label>Antal
+            <select value={quantity} disabled={busy} onChange={e => setQuantity(Number(e.target.value))}>
+              {Array.from({ length: MAX_QUANTITY }, (_, i) => <option key={i}>{i + 1}</option>)}
+            </select>
+          </label>
+          <strong aria-live="polite">{quantity} × {kronor(chosen.price)} = {kronor(total)}</strong>
+        </div>
         <p className="hint" style={{ margin: "12px 0 0" }}>
-          Priset gäller med moms och frakt inom Sverige, och affischen kommer fram inom cirka 2–3
-          veckor. Du anger adressen och betalar med kort på nästa sida. Affischen trycks efter ditt schema, så ångerrätt gäller inte – men blir något
-          fel trycker vi en ny. <Link href="/affisch#villkor">Villkor</Link>
+          Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
+          Du anger adress och betalar med kort på nästa sida. Vi trycker efter ditt schema,
+          så ångerrätt gäller inte. Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
         </p>
         {triedStyle && (
           <p className="hint" style={{ margin: "8px 0 0" }}>
-            Stilen {triedStyle} ingår när du beställer en affisch.
+            Stilen {triedStyle} ingår i beställningen.
           </p>
         )}
         {error && (
@@ -113,7 +159,7 @@ export default function PosterPanel({
 
         <div className="controls" style={{ marginTop: 16, marginBottom: 0 }}>
           <button className="primary" onClick={order} disabled={busy}>
-            {busy ? "Öppnar betalningen…" : `Till betalning – ${kronor(offer.find((o) => o.size === size)?.price ?? 0)}`}
+            {busy ? "Öppnar betalningen…" : `Till betalning – ${kronor(total)}`}
           </button>
           <button onClick={onClose} disabled={busy} style={{ marginLeft: "auto" }}>
             Avbryt

@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { notebookPdf } from "../src/lib/notebook.ts";
+import { NOTEBOOK_PAGES, selection, readSelection, posterOffer } from "../src/lib/posters.ts";
+import { placeOrder } from "../src/lib/gelato.ts";
+
+test("catalogue, totals and stored order selections", () => {
+  for (const key of ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "GELATO_API_KEY", "GELATO_WEBHOOK_SECRET", "DATABASE_URL"]) {
+    process.env[key] = "test";
+  }
+  const offer = posterOffer();
+  assert.equal(offer.length, 96);
+  assert.equal(new Set(offer.map(o => o.size)).size, 96);
+  for (const variant of offer) {
+    for (const n of [1, 3, 10]) {
+      const item = selection(variant.size, n);
+      assert.equal(item.total, variant.price * n);
+      assert.deepEqual(readSelection(item.key), item);
+    }
+  }
+  assert.equal(readSelection("a3").quantity, 1);
+  assert.equal(readSelection("a4:2:3"), null);
+  assert.equal(selection("shirt-kids-red-3xl"), null);
+  for (const n of [0, -1, 11, 1.5, "2", null, true]) assert.equal(selection("a4", n), null);
+});
+
+test("Gelato gets the selected quantity and fits textiles to the print area", async t => {
+  process.env.GELATO_API_KEY = "test";
+  const mock = t.mock.method(globalThis, "fetch", async () => Response.json({ id: "fake" }));
+  for (const size of ["shirt-unisex-navy-3xl", "hoodie-kids-black-xs", "bag-natural", "notebook-a5", "a4"]) {
+    const { product, quantity } = selection(size, 4);
+    await placeOrder({ reference: "test", productUid: product.productUid.landscape,
+      fileUrl: "https://example.com/test", address: {}, quantity, fit: !!product.color, pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined });
+    const [item] = JSON.parse(mock.mock.calls.at(-1).arguments[1].body).items;
+    assert.equal(item.quantity, 4);
+    assert.equal(item.files[0].fitMethod, product.color ? "meet" : undefined);
+    assert.equal(item.pageCount, size === "notebook-a5" ? 32 : undefined);
+    if (product.kind === "shirt") assert.match(item.productUid, /unisex_gqa_classic_gsi_3xl_gco_navy_gpr_4-0$/);
+  }
+});
+
+test("A5 notebook has 32 pages and safe cover margins in both orientations", async () => {
+  const { default: sharp } = await import("sharp");
+  const { getDocument, OPS } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  for (const [width, height] of [[297, 210], [210, 297]]) {
+    const jpeg = await sharp({ create: { width, height, channels: 3, background: "white" } }).jpeg().toBuffer();
+    const data = new Uint8Array(notebookPdf(jpeg, NOTEBOOK_PAGES));
+    const task = getDocument({ data });
+    const doc = await task.promise;
+    assert.equal(doc.numPages, 32);
+    const page = await doc.getPage(1);
+    const mm = 25.4 / 72;
+    assert.equal(Math.round(page.view[2] * mm), 156);
+    assert.equal(Math.round(page.view[3] * mm), 218);
+    const ops = await page.getOperatorList();
+    const matrix = new DOMMatrix();
+    ops.fnArray.forEach((op, i) => {
+      if (op === OPS.transform) matrix.multiplySelf(new DOMMatrix(ops.argsArray[i]));
+    });
+    for (const x of [0, 1]) for (const y of [0, 1]) {
+      const px = (matrix.a * x + matrix.c * y + matrix.e) * mm;
+      const py = (matrix.b * x + matrix.d * y + matrix.f) * mm;
+      assert.ok(px >= 15.99 && px <= 146.01 && py >= 9.99 && py <= 208.01);
+    }
+    await task.destroy();
+  }
+});

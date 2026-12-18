@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { getAttention, getOverview, getPosters, recentUsers, type Person, type PosterRow } from "@/lib/adminData";
-import { kronor, postersEnabled } from "@/lib/posters";
+import { readSelection, kronor, postersEnabled } from "@/lib/posters";
 import { ago, billingLabel, day } from "@/lib/adminFormat";
 import { plusPrice, priceInWords } from "@/lib/stripe";
 
@@ -28,13 +28,19 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 }
 
 /** One of the attention lists. Draws nothing when the list is empty. */
+function orderLabel(size: string, paper: string) {
+  const item = readSelection(size);
+  if (!item) return size;
+  return item.quantity + " × " + (item.product.kind !== "poster" ? item.product.label : paper.replace("-", " ").toUpperCase());
+}
+
 function PosterRows({ rows }: { rows: PosterRow[] }) {
   return (
     <ul className="admin-rows admin-rows-wide">
       {rows.map((p) => (
         <li key={p.id}>
           <span>
-            {p.paper.replace("-", " ").toUpperCase()} · {kronor(p.amount)} · <strong>{p.status}</strong>
+            {orderLabel(p.size, p.paper)} · {kronor(p.amount)} · <strong>{p.status}</strong>
             {p.trackingUrl && (
               <>
                 {" "}
@@ -180,7 +186,7 @@ export default async function AdminOverview() {
         </div>
       )}
 
-      <h2>Posters</h2>
+      <h2>Print orders</h2>
       {!posters ? (
         <p className="admin-empty">
           The poster table is not in this database yet (npx prisma db push).
@@ -201,7 +207,7 @@ export default async function AdminOverview() {
             </>
           )}
           {posters.recent.length === 0 ? (
-            <p className="admin-empty">No poster has been paid for yet.</p>
+            <p className="admin-empty">No paid print orders yet.</p>
           ) : (
             <PosterRows rows={posters.recent} />
           )}

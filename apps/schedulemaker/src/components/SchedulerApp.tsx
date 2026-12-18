@@ -1455,9 +1455,9 @@ export default function SchedulerApp({
                   {posters && posters.length > 0 && (
                     <p className="poster-offer">
                       <button type="button" className="linklike" onClick={() => setOrdering(true)}>
-                        Beställ som affisch
+                        Beställ tryck
                       </button>{" "}
-                      – tryckt och hemskickad,{" "}
+                      – med frakt,{" "}
                       <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span>
                     </p>
                   )}
@@ -1478,7 +1478,7 @@ export default function SchedulerApp({
                   <>
                     Beställer du schemat{" "}
                     <button className="linky" onClick={() => setOrdering(true)}>
-                      som affisch
+                      som tryck
                     </button>{" "}
                     ingår stilen.{" "}
                   </>
@@ -1654,7 +1654,7 @@ export default function SchedulerApp({
                 </p>
                 <p className="share-lead">
                   {posters && posters.length > 0
-                    ? `Vill du ha schemat i ${trying.name} på väggen kan du beställa det som affisch – då ingår stilen. `
+                    ? `Vill du ha schemat i ${trying.name} kan du beställa ett tryck – då ingår stilen. `
                     : ""}
                   {plusAsk === "pdf" ? "Du kan också göra PDF:en" : "Du kan också skriva ut"} i{" "}
                   {defaultName}, eller läsa om Plus.
@@ -1668,7 +1668,7 @@ export default function SchedulerApp({
                         setOrdering(true);
                       }}
                     >
-                      Beställ som affisch
+                      Beställ tryck
                     </button>
                   )}
                   <button

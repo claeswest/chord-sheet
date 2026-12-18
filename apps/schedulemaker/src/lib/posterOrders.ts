@@ -6,7 +6,7 @@ import { logActivity } from "@/lib/activity";
 import { SITE_URL } from "@/lib/site";
 import { placeOrder, splitName } from "@/lib/gelato";
 import { cleanState, type SheetState } from "@/lib/sheetState";
-import { KEEP_DAYS, POSTERS, POSTER_COUNTRIES, kronor, orientationOf, posterPaper, type PosterSize } from "@/lib/posters";
+import { NOTEBOOK_PAGES, KEEP_DAYS, readSelection, isPosterSize, POSTER_COUNTRIES, kronor, orientationOf, posterPaper, type Kind, type selection } from "@/lib/posters";
 
 // A poster order, from the press on "Till betalning" to Gelato's printer.
 //
@@ -47,21 +47,21 @@ export function fileUrl(token: string): string {
 
 export async function start(opts: {
   state: SheetState;
-  size: PosterSize;
+  item: NonNullable<ReturnType<typeof selection>>;
   userId: string | null;
   email: string | null;
   base: string;
 }): Promise<string> {
-  const product = POSTERS[opts.size];
-  const paper = posterPaper(opts.size, opts.state.paper);
+  const { product, quantity, total, key } = opts.item;
+  const paper = posterPaper(isPosterSize(product.size) ? product.size : "a4", opts.state.paper);
   const state: SheetState = { ...opts.state, paper };
   const order = await prisma.posterOrder.create({
     data: {
       token: randomBytes(24).toString("base64url"),
       userId: opts.userId,
-      size: opts.size,
+      size: key,
       paper,
-      amount: product.price,
+      amount: total,
       state: state as object,
     },
     select: { id: true },
@@ -73,15 +73,15 @@ export async function start(opts: {
     locale: "sv",
     line_items: [
       {
-        quantity: 1,
+        quantity,
         price_data: {
           currency: "sek",
           unit_amount: product.price,
           // The price is what the buyer pays: VAT and delivery are in it.
           tax_behavior: "inclusive",
           product_data: {
-            name: `Schemat som affisch, ${product.name}`,
-            description: `Tryckt på affischpapper, ${orientationOf(paper) === "portrait" ? "stående" : "liggande"}. Frakt ingår.`,
+            name: `Schemat – ${product.label}`,
+            description: product.kind === "notebook" ? "Schemat på omslaget, linjerade sidor. Frakt ingår." : product.kind !== "poster" ? "Schemat trycks på framsidan. Frakt ingår." : `Tryckt på affischpapper, ${orientationOf(paper) === "portrait" ? "stående" : "liggande"}. Frakt ingår.`,
           },
         },
       },
@@ -98,12 +98,12 @@ export async function start(opts: {
   });
   if (!checkout.url) throw new Error("Stripe returned no address");
   await prisma.posterOrder.update({ where: { id: order.id }, data: { stripeSessionId: checkout.id } });
-  await logActivity("poster_checkout", opts.userId, { size: opts.size, amount: kronor(product.price) });
+  await logActivity("poster_checkout", opts.userId, { size: key, amount: kronor(total) });
   return checkout.url;
 }
 
 export type Fulfilled =
-  | { ok: true; size: PosterSize; status: string }
+  | { ok: true; size: string; status: string }
   | { ok: false; reason: "not-ours" | "unpaid" | "failed" };
 
 /**
@@ -130,7 +130,9 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
   if (session.metadata?.app !== "schedulemaker" || !id) return { ok: false, reason: "not-ours" };
   const order = await prisma.posterOrder.findUnique({ where: { id } });
   if (!order || order.stripeSessionId !== session.id) return { ok: false, reason: "not-ours" };
-  const size = order.size as PosterSize;
+  const size = order.size;
+  const item = readSelection(size);
+  if (!item) return { ok: false, reason: "failed" };
 
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") {
     return { ok: false, reason: "unpaid" };
@@ -150,9 +152,12 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
     const email = session.customer_details?.email;
     if (!shipping?.address || !email) throw new Error("Stripe has no shipping address or email for the order");
     const a = shipping.address;
-    const product = POSTERS[size];
+    const { product, quantity } = item;
     const placed = await placeOrder({
       reference: id,
+      quantity,
+      fit: product.kind !== "poster" && product.kind !== "notebook",
+      pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
       productUid: product.productUid[orientationOf(order.paper)],
       fileUrl: fileUrl(order.token),
       address: {
@@ -183,17 +188,19 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
 }
 
 /** The schedule to print, while there is one to print. */
-export async function printable(token: string): Promise<SheetState | null> {
+export async function printable(token: string): Promise<{ state: SheetState; kind: Kind } | null> {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
   const order = await prisma.posterOrder.findUnique({
     where: { token },
-    select: { state: true, status: true, createdAt: true },
+    select: { size: true, state: true, status: true, createdAt: true },
   });
   if (!order || order.state === null) return null;
   // Not before it is paid for, and not after it is over.
   if (order.status === "unpaid") return null;
   if (Date.now() - order.createdAt.getTime() > KEEP_DAYS * 86_400_000) return null;
-  return cleanState(order.state);
+  const state = cleanState(order.state);
+  const item = readSelection(order.size);
+  return state && item ? { state, kind: item.product.kind } : null;
 }
 
 /**

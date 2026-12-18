@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountsEnabled } from "@/lib/auth";
 import { CONTACT } from "@/lib/site";
-import { POSTERS, POSTER_SIZES, kronor, isPosterSize, postersEnabled } from "@/lib/posters";
+import { POSTERS, POSTER_SIZES, kronor, readSelection, selection, postersEnabled } from "@/lib/posters";
 import { fulfil } from "@/lib/posterOrders";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -17,8 +17,8 @@ import SiteFooter from "@/components/SiteFooter";
 // to an address without the session, so that a reload asks nothing again.
 
 export const metadata: Metadata = {
-  title: "Schemat som affisch – Fixa schemat",
-  description: "Få schemat tryckt på affischpapper i A4 eller A3 och hemskickat.",
+  title: "Beställ ditt schema i tryck – Fixa schemat",
+  description: "Få schemat tryckt på affisch, kläder, tygkasse eller anteckningsbok och hemskickat.",
   // Not for search engines until posters are on sale.
   robots: { index: false, follow: true },
 };
@@ -46,7 +46,7 @@ export default async function PosterPage({
     redirect(to);
   }
 
-  const bought = tack ? (isPosterSize(tack) ? POSTERS[tack] : null) : undefined;
+  const bought = tack ? readSelection(tack) : null;
 
   return (
     <>
@@ -56,7 +56,8 @@ export default async function PosterPage({
           <section className="poster-thanks">
             <h1>Tack för din beställning!</h1>
             <p className="lead">
-              {bought ? `Din affisch i ${bought.name} ` : "Din affisch "}
+              {bought && <strong>{bought.quantity} × {bought.product.label}. </strong>}
+              Din beställning
               trycks nu och skickas till adressen du angav. Den kommer fram inom cirka 2–3 veckor. Kvittot har mejlats till dig.
             </p>
             <p>
@@ -73,7 +74,7 @@ export default async function PosterPage({
             <h1>Betalningen är inte klar än</h1>
             <p className="lead">
               Vi har inte fått något besked om betalningen ännu. Har du betalat kommer ett kvitto
-              med mejlet, och affischen skickas så fort betalningen är klar.
+              med mejlet, och beställningen skickas så fort betalningen är klar.
             </p>
             <p>
               Frågor? Mejla <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
@@ -81,10 +82,10 @@ export default async function PosterPage({
           </section>
         ) : (
           <section>
-            <h1>Schemat som affisch</h1>
+            <h1>Beställ ditt schema i tryck</h1>
             <p className="lead">
-              Gör schemat färdigt här på sidan och välj sedan <strong>Beställ affisch</strong> i sista
-              steget. Vi trycker det på affischpapper och skickar hem det.
+              Gör schemat färdigt här på sidan och välj sedan <strong>Beställ tryck</strong> i sista
+              steget. Vi trycker det på den produkt du väljer och skickar hem det.
             </p>
             <ul className="poster-sizes">
               {POSTER_SIZES.map((s) => (
@@ -93,18 +94,24 @@ export default async function PosterPage({
                   {kronor(POSTERS[s].price)}
                 </li>
               ))}
+              <li>T-shirt för barn (XS–XL) – {kronor(selection("shirt-kids-white-m")!.product.price)}</li>
+              <li>T-shirt för vuxna (unisex S–3XL) – {kronor(selection("shirt-unisex-white-m")!.product.price)}</li>
+              <li>Hoodie för barn (XS–XL) – {kronor(selection("hoodie-kids-white-m")!.product.price)}</li>
+              <li>Hoodie för vuxna (unisex S–3XL) – {kronor(selection("hoodie-unisex-white-m")!.product.price)}</li>
+              <li>Tygkasse – {kronor(selection("bag-natural")!.product.price)}</li>
+              <li>Anteckningsbok A5 – {kronor(selection("notebook-a5")!.product.price)}</li>
             </ul>
-            <p>Priset gäller med moms och frakt inom Sverige. Affischen kommer fram inom cirka 2–3 veckor.</p>
+            <p>Priset gäller med moms och frakt inom Sverige. Varan kommer fram inom cirka 2–3 veckor.</p>
             {!postersEnabled() && (
               <p>
-                <strong>Det går inte att beställa affischer än.</strong> Det kommer snart.
+                <strong>Det går inte att beställa tryck än.</strong> Det kommer snart.
               </p>
             )}
           </section>
         )}
 
         <section id="villkor">
-          <h2>Villkor för affischer</h2>
+          <h2>Villkor för tryck</h2>
           <ul>
             <li>
               <strong>Säljare.</strong> HB Clavos (org.nr 969717-0646), Safjällsgatan 31, 431 39
@@ -116,16 +123,16 @@ export default async function PosterPage({
               med kort via Stripe.
             </li>
             <li>
-              <strong>Tryck och leverans.</strong> Affischen trycks av vår tryckpartner Gelato, så nära
+              <strong>Tryck och leverans.</strong> Varan trycks av vår tryckpartner Gelato, så nära
               dig som möjligt, och skickas till adressen du anger. Den kommer fram inom cirka 2–3 veckor
               från beställningen, och senast inom 30 dagar. Vi skickar bara inom Sverige.
             </li>
             <li>
-              <strong>Ingen ångerrätt.</strong> Affischen trycks efter ditt schema, och för varor som
+              <strong>Ingen ångerrätt.</strong> Varan trycks efter ditt schema, och för varor som
               tillverkas efter köparens anvisningar gäller inte ångerrätten.
             </li>
             <li>
-              <strong>Blev något fel?</strong> Är affischen skadad eller felaktigt tryckt trycker vi en
+              <strong>Blev något fel?</strong> Är varan skadad eller felaktigt tryckt trycker vi en
               ny eller betalar tillbaka. Mejla oss inom 30 dagar, gärna med en bild.
             </li>
             <li>

@@ -25,15 +25,16 @@ const SCALE = POSTER_DPI / 96;
 const BUDGET_MS = 50_000;
 const JPEG_QUALITY = 92;
 
-export async function posterImage(state: SheetState, origin: string): Promise<Buffer> {
+export async function posterImage(state: SheetState, origin: string, withoutBleed = false): Promise<Buffer> {
   const paper = paperOf(state.paper);
   const wMm = parseInt(paper.w, 10);
   const hMm = parseInt(paper.h, 10);
-  const pad = BLEED_MM * PX_PER_MM;
+  const bleed = withoutBleed ? 0 : BLEED_MM;
+  const pad = bleed * PX_PER_MM;
   // The page's own box: the sheet plus the bleed, and room to spare.
   const viewport = {
-    width: Math.ceil((wMm + 2 * BLEED_MM) * PX_PER_MM) + 40,
-    height: Math.ceil((hMm + 2 * BLEED_MM) * PX_PER_MM) + 40,
+    width: Math.ceil((wMm + 2 * bleed) * PX_PER_MM) + 40,
+    height: Math.ceil((hMm + 2 * bleed) * PX_PER_MM) + 40,
     deviceScaleFactor: SCALE,
   };
 
@@ -78,8 +79,8 @@ export async function posterImage(state: SheetState, origin: string): Promise<Bu
       clip: {
         x: at.x - pad,
         y: at.y - pad,
-        width: (wMm + 2 * BLEED_MM) * PX_PER_MM,
-        height: (hMm + 2 * BLEED_MM) * PX_PER_MM,
+        width: (wMm + 2 * bleed) * PX_PER_MM,
+        height: (hMm + 2 * bleed) * PX_PER_MM,
       },
       timeout: left(),
     } as Parameters<typeof page.screenshot>[0]);

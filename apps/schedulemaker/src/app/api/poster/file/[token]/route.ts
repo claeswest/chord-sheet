@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { printable } from "@/lib/posterOrders";
+import { notebookPdf } from "@/lib/notebook";
+import { NOTEBOOK_PAGES } from "@/lib/posters";
 import { posterImage } from "@/lib/posterFile";
 import { ownOrigin } from "@/lib/printBrowser";
 
@@ -18,24 +20,26 @@ export const maxDuration = 60;
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  let state;
+  let print;
   try {
-    state = await printable(token);
+    print = await printable(token);
   } catch (e) {
     console.error(`[poster] file lookup failed: ${e instanceof Error ? e.message : String(e)}`);
     return new NextResponse("Unavailable", { status: 503 });
   }
-  if (!state) return new NextResponse("Not found", { status: 404 });
+  if (!print) return new NextResponse("Not found", { status: 404 });
 
   const origin = ownOrigin(req.url);
   if (!origin) return new NextResponse("Unknown host", { status: 400 });
 
   try {
-    const jpeg = await posterImage(state, origin);
-    return new NextResponse(new Uint8Array(jpeg), {
+    const jpeg = await posterImage(print.state, origin, print.kind !== "poster");
+    const book = print.kind === "notebook";
+    const file = book ? notebookPdf(jpeg, NOTEBOOK_PAGES) : jpeg;
+    return new NextResponse(new Uint8Array(file), {
       headers: {
-        "Content-Type": "image/jpeg",
-        "Content-Length": String(jpeg.byteLength),
+        "Content-Type": book ? "application/pdf" : "image/jpeg",
+        "Content-Length": String(file.byteLength),
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",
       },

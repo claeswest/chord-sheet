@@ -65,20 +65,20 @@ export default function PrivacyPage() {
         <h2>Kort sagt</h2>
         <ul>
           <li>
-            Du behöver inget konto. Utan konto sparar vi ingenting om er, utom medan en affisch ni
+            Du behöver inget konto. Utan konto sparar vi ingenting om er, utom medan en vara ni
             beställt trycks. Det enda vi annars noterar är att ett schema lästes av, inte vems.
           </li>
           <li>
             Schemat ligger i din egen webbläsare. Det skickas till oss bara när du ber om något som
-            kräver det: att läsa av en bild, skapa en PDF eller beställa en affisch.
+            kräver det: att läsa av en bild, skapa en PDF eller beställa ett tryck.
           </li>
           <li>
             Skapar du ett konto och trycker på Spara lagras schemat hos oss tills du tar bort det.
             Du kan ta bort hela kontot själv, när du vill.
           </li>
           <li>
-            Beställer du en affisch får tryckeriet Gelato schemat, ditt namn och din adress. Schemat
-            tar vi bort när affischen har skickats.
+            Beställer du ett tryck får tryckeriet Gelato schemat, ditt namn och din adress. Schemat
+            tar vi bort när varan har skickats.
           </li>
           <li>Vi har ingen reklam och ingen besöksmätning, och säljer inga uppgifter.</li>
         </ul>
@@ -212,21 +212,21 @@ export default function PrivacyPage() {
       </section>
 
       <section id="affisch">
-        <h2>6. Om du beställer en affisch</h2>
+        <h2>6. Om du beställer ett tryck</h2>
         <p>
-          När du beställer en affisch sparar vi schemat så som det ska tryckas, tillsammans med
-          beställningen: storlek, pris och hur det går med den. Är du inloggad noterar vi också
+          När du beställer ett tryck sparar vi schemat så som det ska tryckas, tillsammans med
+          beställningen: produkt, färg, antal, storlek, pris och hur det går med den. Är du inloggad noterar vi också
           vilket konto som beställde.
         </p>
         <p>
           Du betalar på Stripes sida och skriver där in namn, adress och e-postadress. När
           betalningen är klar hämtar vi dem från Stripe och skickar dem till Gelato, som trycker
-          affischen och skickar den till dig. Gelato får samtidigt en länk där de hämtar en bild av
+          varan och skickar den till dig. Gelato får samtidigt en länk där de hämtar en bild av
           schemat att trycka. Adressen sparar vi inte själva.
         </p>
         <p>
-          Schemat tar vi bort när affischen har skickats, och senast efter 30 dagar. Betalar du
-          aldrig tas det bort efter ett dygn. Kvar blir att en affisch beställdes, i vilken storlek
+          Schemat tar vi bort när varan har skickats, och senast efter 30 dagar. Betalar du
+          aldrig tas det bort efter ett dygn. Kvar blir vad som beställdes, i vilken storlek, färg och mängd
           och till vilket pris – utan schemat och utan adressen. Kvittot finns hos Stripe så länge
           bokföringslagen kräver, sju år.
         </p>
@@ -240,7 +240,7 @@ export default function PrivacyPage() {
           ska fungera och används inte till något annat.
         </p>
         <p>
-          Köper du Plus eller en affisch betalar du på Stripes egen sida, och Stripe sätter sina
+          Köper du Plus eller ett tryck betalar du på Stripes egen sida, och Stripe sätter sina
           egna kakor där.
         </p>
         <p>
@@ -259,7 +259,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Neon</strong> driver databasen där konton, sparade scheman,
-            affischbeställningar och räkningen ligger. Databasen finns i Frankfurt.
+            tryckbeställningar och räkningen ligger. Databasen finns i Frankfurt.
           </li>
           <li>
             <strong>Google</strong> läser av bilder och text med Gemini, och loggar in dig om du
@@ -268,12 +268,11 @@ export default function PrivacyPage() {
           <li>
             <strong>Stripe</strong> tar emot betalningen om du köper Plus. Stripe får din
             e-postadress från oss, och kortuppgifterna och landet du bor i från dig. Av det får vi
-            veta att du har betalat, inte med vilket kort. Den som inte köper Plus har ingenting
-            hos Stripe. Beställer du en affisch får Stripe namn, adress och e-postadress av dig.
+            veta att du har betalat, inte med vilket kort. Beställer du ett tryck får Stripe namn, adress och e-postadress av dig.
           </li>
           <li>
-            <strong>Gelato</strong>, ett norskt företag, trycker och skickar affischer. Gelato får
-            schemat som bild, och namn, adress och e-postadress för att kunna skicka affischen.
+            <strong>Gelato</strong>, ett norskt företag, trycker och skickar affischer, kläder, tygkassar och anteckningsböcker. Gelato får
+            schemat som bild, och namn, adress och e-postadress för att kunna skicka varan.
             Gelato låter ett av sina tryckerier trycka den, så nära dig som möjligt.
           </li>
         </ul>

@@ -39,6 +39,9 @@ export type GelatoAddress = {
 export async function placeOrder(order: {
   reference: string;
   productUid: string;
+  quantity: number;
+  fit: boolean;
+  pageCount?: number;
   fileUrl: string;
   address: GelatoAddress;
 }): Promise<{ id: string; status: string }> {
@@ -58,8 +61,9 @@ export async function placeOrder(order: {
         {
           itemReferenceId: `${order.reference}-1`,
           productUid: order.productUid,
-          files: [{ type: "default", url: order.fileUrl }],
-          quantity: 1,
+          files: [{ type: "default", url: order.fileUrl, ...(order.fit ? { fitMethod: "meet" } : {}) }],
+          quantity: order.quantity,
+          pageCount: order.pageCount,
         },
       ],
       shippingAddress: order.address,

@@ -1,4 +1,4 @@
-// Posters: the schedule printed on good paper and sent home. The single
+// Printed schedules on posters and shirts. The single
 // source of truth for what is sold, at what price, and which product at the
 // print partner each one is.
 //
@@ -111,12 +111,85 @@ export function postersEnabled(): boolean {
   );
 }
 
-/** What the editor is told: the sizes and prices, or null when nothing is for sale. */
-export type PosterOffer = { size: PosterSize; name: string; price: number }[];
+export const MAX_QUANTITY = 10;
+const measurements = {
+  kids: { xs: [406,521], s: [432,559], m: [457,597], l: [483,635], xl: [508,673] },
+  unisex: { s: [460,710], m: [510,740], l: [560,760], xl: [610,790], "2xl": [660,810], "3xl": [710,850] },
+};
+export const kinds = { poster: "Affisch", shirt: "T-shirt", hoodie: "Hoodie", bag: "Tygkasse", notebook: "Anteckningsbok" };
+export type Kind = keyof typeof kinds;
+export const colors = { white: "Vit", black: "Svart", navy: "Marinblå", red: "Röd", natural: "Natur" };
+export type Color = keyof typeof colors;
+export type Cut = keyof typeof measurements;
+export const NOTEBOOK_PAGES = 32;
+export type Product = {
+  kind: Kind;
+  size: string;
+  name: string;
+  label: string;
+  price: number;
+  w?: number;
+  h?: number;
+  cut?: Cut;
+  color?: Color;
+  productUid: { portrait: string; landscape: string };
+};
+
+const products = new Map<string, Product>();
+function add(product: Omit<Product, "productUid">, uid: string) {
+  products.set(product.size, { ...product, productUid: { portrait: uid, landscape: uid } });
+}
+for (const size of POSTER_SIZES) {
+  const p = POSTERS[size];
+  products.set(size, { ...p, kind: "poster", label: "Affisch " + p.name });
+}
+const hoodie = {
+  kids: { xs: [406,502], s: [432,540], m: [457,572], l: [483,610], xl: [508,648] },
+  unisex: { s: [508,686], m: [559,711], l: [610,737], xl: [660,762], "2xl": [711,787], "3xl": [762,813] },
+};
+for (const color of Object.keys(colors) as Color[]) {
+  add({ kind: "bag", size: "bag-" + color, color, name: "Tygkasse", label: "Tygkasse, " + colors[color], price: 32900 },
+    `bag_product_bsc_tote-bag_bqa_clc_bsi_std-t_bco_${color}_bpr_4-0`);
+  if (color === "natural") continue;
+  for (const kind of ["shirt", "hoodie"] as const) {
+    const model = kind === "shirt" ? "t-shirt_gsc_crewneck" : "hoodie_gsc_pullover";
+    const sizes = kind === "shirt" ? measurements : hoodie;
+    for (const cut of ["kids", "unisex"] as const) {
+      const price = kind === "shirt" ? (cut === "kids" ? 24900 : 29900) : (cut === "kids" ? 49900 : 54900);
+      for (const [id, [w, h]] of Object.entries(sizes[cut])) {
+        const size = `${kind}-${cut}-${color}-${id}`;
+        const name = id.toUpperCase();
+        const label = `${colors[color]} ${kinds[kind].toLowerCase()}, ${cut === "kids" ? "barn" : "vuxen (unisex)"} ${name}`;
+        add({ kind, size, cut, color, name, label, w, h, price },
+          `apparel_product_gca_${model}_gcu_${cut}_gqa_classic_gsi_${id}_gco_${color}_gpr_4-0`);
+      }
+    }
+  }
+}
+add({ kind: "notebook", size: "notebook-a5", name: "A5", label: "Spiralbunden anteckningsbok A5", price: 34900 },
+  "wire-o-multi-page-brochures_pf_a5_pt_90-gsm-uncoated_cl_4-4_bt_wire-o-left_cpt_300-gsm-uncoated_ver");
+
+export function selection(size: unknown, quantity: unknown = 1) {
+  const product = typeof size === "string" && products.get(size);
+  if (!product || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return null;
+  return { product, quantity, total: product.price * quantity,
+    key: quantity === 1 ? product.size : product.size + ":" + quantity };
+}
+
+// Existing single-copy orders use just the size. Keep the variant and count
+// together in that same column, independent of future price changes.
+export function readSelection(key: string) {
+  const [size, count = "1"] = key.split(":");
+  const item = selection(size, Number(count));
+  return item?.key === key ? item : null;
+}
+
+export type PosterOffer = Omit<Product, "productUid">[];
 
 export function posterOffer(): PosterOffer | null {
   if (!postersEnabled()) return null;
-  return POSTER_SIZES.map((s) => ({ size: s, name: POSTERS[s].name, price: POSTERS[s].price }));
+  return Array.from(products.values(), ({ kind, size, name, label, price, w, h, cut, color }) =>
+    ({ kind, size, name, label, price, w, h, cut, color }));
 }
 
 /** "149 kr". */
