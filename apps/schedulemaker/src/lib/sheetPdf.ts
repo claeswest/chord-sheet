@@ -70,6 +70,35 @@ function unpinDrawings(root: HTMLElement) {
   }
 }
 
+// Browsers serialize color-mix(in srgb, …) as color(srgb …), which
+// html2canvas 1.x rejects. Resolve these colors only in its private clone.
+function resolveCaptureColors(doc: Document, root: HTMLElement) {
+  const pixel = doc.createElement("canvas");
+  pixel.width = pixel.height = 1;
+  const ctx = pixel.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  const cache = new Map<string, string>();
+  const properties = ["color", "background-color", "border-top-color", "border-right-color",
+    "border-bottom-color", "border-left-color", "text-decoration-color"];
+  for (const element of [root, ...root.querySelectorAll<HTMLElement | SVGElement>("*")]) {
+    const style = getComputedStyle(element);
+    for (const property of properties) {
+      const value = style.getPropertyValue(property);
+      if (!value.startsWith("color(")) continue;
+      let rgb = cache.get(value);
+      if (!rgb) {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = value;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        rgb = `rgba(${r}, ${g}, ${b}, ${a / 255})`;
+        cache.set(value, rgb);
+      }
+      element.style.setProperty(property, rgb, "important");
+    }
+  }
+}
+
 export async function sheetCanvas(paper: { wMm: number; hMm: number }, pixelBudget?: number, source?: HTMLElement) {
   const live = source ?? document.querySelector<HTMLElement>(".sheet-theme");
   if (!live) throw new Error("no sheet on the page");
@@ -117,6 +146,7 @@ export async function sheetCanvas(paper: { wMm: number; hMm: number }, pixelBudg
       scale: Math.sqrt((pixelBudget ?? pixels) / (box.width * box.height)),
       backgroundColor: paperColor,
       logging: false,
+      onclone: resolveCaptureColors,
       useCORS: true,
     });
 
