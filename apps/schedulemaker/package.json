@@ -21,6 +21,7 @@
     "jspdf": "^4.2.1",
     "next": "16.2.2",
     "next-auth": "^5.0.0-beta.30",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "puppeteer-core": "^25.18.1",
     "react": "19.2.4",

@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   // at the repository root, two folders up.
   outputFileTracingIncludes: {
     "/api/pdf": ["../../node_modules/@sparticuz/chromium/bin/**"],
+    "/api/poster/file/**": ["../../node_modules/@sparticuz/chromium/bin/**", "./GRACoL2006_Coated1v2.icc"],
   },
 };
 

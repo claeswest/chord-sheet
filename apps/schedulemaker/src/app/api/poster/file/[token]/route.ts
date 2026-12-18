@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { printable } from "@/lib/posterOrders";
-import { notebookPdf } from "@/lib/notebook";
-import { NOTEBOOK_PAGES } from "@/lib/posters";
-import { posterImage } from "@/lib/posterFile";
+import { printFile } from "@/lib/posterFile";
 import { ownOrigin } from "@/lib/printBrowser";
 
 // GET /api/poster/file/<token> — the print file of a preview or paid order, for
@@ -33,12 +31,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   if (!origin) return new NextResponse("Unknown host", { status: 400 });
 
   try {
-    const { bytes, mime } = await posterImage(print.state, origin, print.kind);
-    const book = print.kind === "notebook";
-    const file = book ? notebookPdf(bytes, NOTEBOOK_PAGES) : bytes;
+    const { bytes: file, mime } = await printFile(print.state, origin, print.kind);
     return new NextResponse(new Uint8Array(file), {
       headers: {
-        "Content-Type": book ? "application/pdf" : mime,
+        "Content-Type": mime,
         "Content-Length": String(file.byteLength),
         "Cache-Control": "no-store",
         "X-Robots-Tag": "noindex",

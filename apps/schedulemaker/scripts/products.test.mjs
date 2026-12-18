@@ -1,7 +1,8 @@
 import { clearTextileBackground, isTextile, textileLayout } from "../src/lib/textile.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { notebookPdf } from "../src/lib/notebook.ts";
+import { printPdf } from "../src/lib/printPdf.ts";
+import { PDFDocument, PDFName } from "pdf-lib";
 import { NOTEBOOK_PAGES, selection, readSelection, posterOffer } from "../src/lib/posters.ts";
 import { placeOrder } from "../src/lib/gelato.ts";
 
@@ -40,30 +41,42 @@ test("Gelato gets the selected quantity and fits textiles to the print area", as
   }
 });
 
-test("A5 notebook has 32 pages and safe cover margins in both orientations", async () => {
-  const { default: sharp } = await import("sharp");
+test("vector print files preserve the artwork, trim, profiles and notebook binding", async () => {
   const { getDocument, OPS } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const mm = 25.4 / 72;
   for (const [width, height] of [[297, 210], [210, 297]]) {
-    const jpeg = await sharp({ create: { width, height, channels: 3, background: "white" } }).jpeg().toBuffer();
-    const data = new Uint8Array(notebookPdf(jpeg, NOTEBOOK_PAGES));
-    const task = getDocument({ data });
-    const doc = await task.promise;
-    assert.equal(doc.numPages, 32);
-    const page = await doc.getPage(1);
-    const mm = 25.4 / 72;
-    assert.equal(Math.round(page.view[2] * mm), 156);
-    assert.equal(Math.round(page.view[3] * mm), 218);
-    const ops = await page.getOperatorList();
-    const matrix = new DOMMatrix();
-    ops.fnArray.forEach((op, i) => {
-      if (op === OPS.transform) matrix.multiplySelf(new DOMMatrix(ops.argsArray[i]));
-    });
-    for (const x of [0, 1]) for (const y of [0, 1]) {
-      const px = (matrix.a * x + matrix.c * y + matrix.e) * mm;
-      const py = (matrix.b * x + matrix.d * y + matrix.f) * mm;
-      assert.ok(px >= 15.99 && px <= 146.01 && py >= 9.99 && py <= 208.01);
+    const input = await PDFDocument.create();
+    const sheet = input.addPage([width / mm, height / mm]);
+    sheet.drawRectangle({ width: sheet.getWidth(), height: sheet.getHeight() });
+    const vector = await input.save();
+    await assert.rejects(printPdf(vector, { width: height, height: width, bleed: 0 }), /dimensions/);
+    for (const bookPages of [undefined, NOTEBOOK_PAGES]) {
+      const file = await printPdf(vector, { width, height, bleed: 4, bookPages });
+      const pdf = await PDFDocument.load(file);
+      assert.equal(file.subarray(0, 8).toString(), "%PDF-1.6");
+      assert.equal(pdf.getPageCount(), bookPages ?? 1);
+      assert.ok(pdf.catalog.has(PDFName.of("OutputIntents")));
+      const cover = pdf.getPage(0);
+      assert.equal(Math.round(cover.getTrimBox().width * mm), bookPages ? 148 : width - 8);
+      assert.equal(Math.round(cover.getTrimBox().height * mm), bookPages ? 210 : height - 8);
+      assert.deepEqual(cover.getBleedBox(), cover.getMediaBox());
+      const task = getDocument({ data: new Uint8Array(file) });
+      const page = await (await task.promise).getPage(1);
+      const ops = await page.getOperatorList();
+      assert.ok(ops.fnArray.includes(OPS.paintFormXObjectBegin));
+      assert.ok(!ops.fnArray.includes(OPS.paintImageXObject));
+      const matrix = new DOMMatrix();
+      ops.fnArray.forEach((op, i) => {
+        if (op === OPS.transform) matrix.multiplySelf(new DOMMatrix(ops.argsArray[i]));
+      });
+      const corners = [0, width].flatMap(x => [0, height].map(y =>
+        matrix.transformPoint({ x: x / mm, y: y / mm })));
+      for (const { x, y } of corners) {
+        assert.ok(x * mm >= (bookPages ? 16 : 0) - 0.01 && x * mm <= (bookPages ? 146 : width) + 0.01);
+        assert.ok(y * mm >= (bookPages ? 10 : 0) - 0.01 && y * mm <= (bookPages ? 208 : height) + 0.01);
+      }
+      await task.destroy();
     }
-    await task.destroy();
   }
 });
 

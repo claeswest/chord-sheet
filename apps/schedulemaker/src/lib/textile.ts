@@ -17,7 +17,7 @@ export function isTextile(kind: string): kind is Textile {
 
 // Keep one continuous white rectangle behind the entire design. Clearing
 // individual rows leaves notches beside the title and between sections.
-export function clearTextileBackground(data: Uint8Array | Uint8ClampedArray, width: number, height: number) {
+export function textileBounds(data: Uint8Array | Uint8ClampedArray, width: number, height: number) {
   const pad = Math.max(1, Math.round(Math.min(width, height) / 115));
   let left = width, right = 0, top = height, bottom = 0;
   for (let y = 0; y < height; y++) {
@@ -34,6 +34,13 @@ export function clearTextileBackground(data: Uint8Array | Uint8ClampedArray, wid
   right = Math.min(width, right + pad);
   top = Math.max(0, top - pad);
   bottom = Math.min(height, bottom + pad);
+  return { left, right, top, bottom };
+}
+
+export function clearTextileBackground(data: Uint8Array | Uint8ClampedArray, width: number, height: number) {
+  const bounds = textileBounds(data, width, height);
+  if (!bounds) return;
+  const { left, right, top, bottom } = bounds;
   let offset = 0;
   for (let y = top; y < bottom; y++) {
     data.fill(0, offset, (y * width + left) * 4);

@@ -2166,11 +2166,13 @@ from `/api/poster/file/<token>`.
   and a status in `where` because the Neon HTTP driver cannot run the
   transaction updateMany needs. A Gelato failure leaves it `paid` and the
   webhook answers 500, so Stripe retries for three days.
-- The print file (`src/lib/posterFile.ts`) is a JPEG at 300 dpi with Gelato's
-  4 mm bleed painted in the sheet's paper colour, made by the same server
-  browser as the PDF (now `src/lib/printBrowser.ts`, shared). A picture
-  rather than the PDF because Gelato wants PDF/X and recommends sRGB images
-  for posters. A4 is 3603 × 2575 px and about 650 kB.
+- The server browser prints one vector page for Gelato. `src/lib/printPdf.ts`
+  embeds it with the original fonts, an sRGB default and a GRACoL 2006
+  output intent. Posters and notebook pages include 4 mm bleed. Textiles
+  use the whole virtual print area with transparent outer margins on white
+  layouts. A single-area PDF over 4.5 MB falls back to lossless 300 dpi PNG.
+  The notebook requires a 32-page PDF. Check new layouts in Gelato's draft
+  preview before sending a paid order.
 - Product: Gelato's matt 200 g paper (`200-gsm-uncoated`), printed in Sweden;
   Gelato promises 10–20 days, so the dialog and terms say "cirka 2–3 veckor".
   Prices 189 kr (A4) and 239 kr (A3), set by the owner on 17 Dec 2026.
