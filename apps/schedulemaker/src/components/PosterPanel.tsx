@@ -9,7 +9,13 @@ import Link from "next/link";
 import { kronor, type CartLine, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
 
-type Preview = Partial<Record<Kind, string>>;
+// Undefined while rendering, null if capture failed.
+type Preview = Partial<Record<Kind, string | null>>;
+
+function previewArt(preview: Preview, kind: Kind) {
+  // Use the customer's paper layout until the textile layout is ready.
+  return preview[kind] ?? preview.poster;
+}
 
 function ProductPicture({ kind, color, preview, landscape }: {
   kind: Kind;
@@ -17,14 +23,14 @@ function ProductPicture({ kind, color, preview, landscape }: {
   preview: Preview;
   landscape: boolean;
 }) {
-  const art = preview[kind];
+  const art = previewArt(preview, kind);
   return (
     <span aria-hidden className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
       {kind !== "poster" && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base" data-color={kind === "notebook" ? "white" : color} />
       )}
-      <span className="product-art" style={{ backgroundImage: `url("${art || "/exempel-ang.webp"}")` }} />
+      {art && <span className="product-art" style={{ backgroundImage: `url("${art}")` }} />}
       {kind === "hoodie" && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base hoodie-cords" data-color={color} />
@@ -189,7 +195,9 @@ export default function PosterPanel({
       if (!active) return;
       const image = canvas.toDataURL("image/jpeg", 0.9);
       setPreview(p => ({ ...p, poster: image, notebook: image }));
-    }).catch(() => { /* Keep the example on capture failure. */ });
+    }).catch(() => {
+      if (active) setPreview(p => ({ ...p, poster: null, notebook: null }));
+    });
     return () => { active = false; };
   }, [landscape]);
 
@@ -212,7 +220,9 @@ export default function PosterPanel({
       const url = canvas.toDataURL("image/png");
       setPreview(p => ({ ...p, [id]: url }));
     }
-    capture(pending).catch(() => { /* Keep the example on capture failure. */ }).finally(() => {
+    capture(pending).catch(() => {
+      if (active) setPreview(p => ({ ...p, [pending]: null }));
+    }).finally(() => {
       if (active) setPending(pending === "shirt" ? "hoodie" : pending === "hoodie" ? "bag" : null);
     });
     return () => { active = false; };
@@ -376,7 +386,11 @@ export default function PosterPanel({
         <div className="product-config">
           <figure>
             <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} />
-            <figcaption>{preview[kind] ? "Ungefärlig förhandsvisning" : "Exempel med ett annat schema"}</figcaption>
+            <figcaption aria-live="polite">
+              {previewArt(preview, kind) ? "Ungefärlig förhandsvisning"
+                : preview[kind] === null && preview.poster === null ? "Förhandsvisningen kunde inte skapas."
+                : "Skapar förhandsvisning av ditt schema…"}
+            </figcaption>
           </figure>
           <div>
         {kind === "notebook" ? (
