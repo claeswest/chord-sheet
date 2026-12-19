@@ -82,4 +82,5 @@ export const storefront = entries.map(entry => {
     priceLabel: (variants.length > 1 ? "Från " : "") + kronor(price) };
 });
 export type ShopItem = typeof storefront[number];
+export const productById = (id: ShopItem["id"]) => storefront.find(item => item.id === id)!;
 export const shopItem = (slug: string | null) => storefront.find(p => p.slug === slug);

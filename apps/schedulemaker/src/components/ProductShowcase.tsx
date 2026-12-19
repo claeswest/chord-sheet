@@ -32,7 +32,10 @@ export default function ProductShowcase({ guide }: { guide?: string }) {
       <h2>{guide ? "Ta med schemat i vardagen" : "Ditt schema på väggen eller i skolväskan"}</h2>
       <p>Välj en produkt och gör schemat till ditt. Alla stilar ingår när du beställer tryck.</p>
       <ProductGrid items={storefront.filter(item => ids.includes(item.id))} />
-      <Link className="shop-more" href="/produkter">Se alla produkter och priser →</Link>
+      <div className="shop-links">
+        <Link className="shop-more" href="/produkter">Se alla produkter och priser →</Link>
+        <Link className="shop-more" href="/inspiration">Inspiration och presenttips →</Link>
+      </div>
     </section>
   );
 }

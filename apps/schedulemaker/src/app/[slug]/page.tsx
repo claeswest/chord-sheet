@@ -1,4 +1,7 @@
-import ProductShowcase from "@/components/ProductShowcase";
+import { StoryArticle } from "@/components/StoryArticle";
+import { stories, storyBySlug } from "@/lib/inspiration";
+import { productById, type ShopItem } from "@/lib/storefront";
+import ProductShowcase, { ProductPhoto } from "@/components/ProductShowcase";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,18 +10,11 @@ import SiteFooter from "@/components/SiteFooter";
 import { accountsEnabled } from "@/lib/auth";
 import { GUIDES, guideBySlug } from "@/lib/guides";
 
-// The five pages in lib/guides.tsx, each at an address of its own straight
-// under the site's name: /skolschema-att-skriva-ut and so on.
-//
-// A fixed list, written out when the site is built. dynamicParams is off, so
-// any other address that lands here is a 404, as it was before this folder
-// existed; the app's own pages (/schema, /plus, /admin …) are folders of their
-// own and are matched before this one.
-
+// Guides and inspiration share the same top-level URLs.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return GUIDES.map((g) => ({ slug: g.slug }));
+  return [...GUIDES, ...stories].map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({
@@ -26,7 +22,22 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const guide = guideBySlug((await params).slug);
+  const { slug } = await params;
+  const story = storyBySlug(slug);
+  if (story) {
+    const item = productById(story.products[0]);
+    return {
+      title: story.title + " | Fixa schemat",
+      description: story.description,
+      alternates: { canonical: "/" + slug },
+      openGraph: {
+        type: "article", locale: "sv_SE", siteName: "Fixa schemat",
+        title: story.title, description: story.description, url: "/" + slug,
+        images: [{ url: item.image, alt: item.alt }],
+      },
+    };
+  }
+  const guide = guideBySlug(slug);
   if (!guide) return {};
   return {
     title: guide.metaTitle,
@@ -45,8 +56,28 @@ export async function generateMetadata({
   };
 }
 
+function GuideTip({ id, text }: { id: ShopItem["id"]; text: string }) {
+  const item = productById(id);
+  return (
+    <aside className="guide-tip">
+      <ProductPhoto item={item} />
+      <div>
+        <p>{text}</p>
+        <Link href={item.href}>{item.title} · {item.priceLabel} →</Link>
+      </div>
+    </aside>
+  );
+}
+
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
-  const guide = guideBySlug((await params).slug);
+  const { slug } = await params;
+  const story = storyBySlug(slug);
+  if (story) return <>
+    <SiteHeader current="other" />
+    <StoryArticle story={story} />
+    <SiteFooter accounts={accountsEnabled} />
+  </>;
+  const guide = guideBySlug(slug);
   if (!guide) notFound();
 
   return (
@@ -70,6 +101,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <section key={s.heading}>
           <h2>{s.heading}</h2>
           {s.body}
+          {s.tip && <GuideTip {...s.tip} />}
         </section>
       ))}
 

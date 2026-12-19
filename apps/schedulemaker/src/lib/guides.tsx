@@ -26,6 +26,7 @@
 // /scheman are the app's own pages.
 
 import Link from "next/link";
+import type { ShopItem } from "./storefront";
 import type { ReactNode } from "react";
 import { GUIDE_LINKS, type GuideSlug } from "./guideLinks";
 import { FREE_COUNT_IN_WORDS } from "./themes";
@@ -39,7 +40,7 @@ export type Guide = {
   description: string;
   h1: string;
   lead: string;
-  sections: { heading: string; body: ReactNode }[];
+  sections: { heading: string; body: ReactNode; tip?: { id: ShopItem["id"]; text: string } }[];
 };
 
 const PAGES: Guide[] = [
@@ -110,6 +111,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Välj stil och papper",
+        tip: { id: "hanger", text: "Vill du hänga upp schemat direkt? En A3-affisch med trälister ger plats för stora bokstäver och går att byta när terminen är slut." },
         body: (
           <p>
             Det finns {FREE_COUNT_IN_WORDS} stilar att välja mellan utan kostnad, från det enkla Papper
@@ -220,6 +222,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Lärare och salar",
+        tip: { id: "notebook", text: "Vill du ha lärarnas namn nära till hands? Skriv ut förkortningarna i klartext och kontrollera att de ryms på bokens omslag." },
         body: (
           <p>
             Bokstäverna efter ämnet är oftast läraren: tre eller fyra bokstäver ur för- och efternamnet,
@@ -304,9 +307,10 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Flera barn?",
+        tip: { id: "shirt", text: "Syskonen kan välja samma tröja med var sitt schema. Lägg till ett barn i taget i samma flik och jämför förhandsbilderna." },
         body: (
           <p>
-            Gör ett schema i taget. När det första är utskrivet trycker du på Börja om och gör nästa.
+            Gör <Link href="/skolschema-for-flera-barn">ett schema för varje barn</Link> och välj gärna olika rubriker.
             Med ett konto kan du spara vart och ett och hämta dem igen nästa termin.
           </p>
         ),
@@ -357,6 +361,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Stora bokstäver",
+        tip: { id: "frame", text: "Låt barnet peka ut idrottssymbolen på en utskrift i A4. Om storleken fungerar kan ni få samma format i en färdig ram." },
         body: (
           <p>
             Många barn lär sig de stora bokstäverna först. Med valet Versaler skrivs ämnena med stora
@@ -424,6 +429,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Långa dagar får plats",
+        tip: { id: "poster", text: "Många korta lektioner på samma dag? På en A2-affisch får både tider och salar mer plats än på en vanlig A4." },
         body: (
           <p>
             Är schemat för långt för ett papper krymps det vid utskrift så att allt får plats på ett
@@ -497,6 +503,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Udda och jämna veckor",
+        tip: { id: "canvas", text: "Om schemat ska sitta på väggen hela terminen, kontrollera först hur lektionerna för udda och jämna veckor syns i förhandsbilden." },
         body: (
           <p>
             En del lektioner är bara varannan vecka. Då står det i rutan, till exempel ”udda veckor”
@@ -557,6 +564,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "A4 eller A3?",
+        tip: { id: "poster", text: "Saknar du en stor skrivare? Beställ schemat på matt affischpapper i A4, A3 eller A2 och få det hemskickat." },
         body: (
           <>
             <p>
@@ -565,8 +573,7 @@ const PAGES: Guide[] = [
               schema på större papper.
             </p>
             <p>
-              Har du ingen A3-skrivare kan du spara schemat som PDF och skriva ut det på jobbet eller
-              biblioteket.
+              Ska schemat hänga uppe hela terminen? <Link href="/valj-skolschema-till-vaggen">Jämför storlekar, ram och canvas</Link> innan du väljer.
             </p>
           </>
         ),
@@ -654,6 +661,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Varje familj gör det till sitt",
+        tip: { id: "hoodie", text: "Vill någon i klassen ha veckans ämnen på en tröja? Öppna den delade länken och ta bort personliga uppgifter innan ni väljer tryck." },
         body: (
           <p>
             Den som får länken skriver sitt eget barns namn överst, väljer barnets språk och grupp,
@@ -730,6 +738,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Byt till era egna färger",
+        tip: { id: "bag", text: "Ge idrotten en färg som är lätt att känna igen. På en tygkasse med schemat ser ni direkt vilken dag gympakläderna ska med." },
         body: (
           <p>
             Vill barnet att idrotten ska vara blå? Byt färg på ett ämne i taget, eller låt Slumpa
@@ -776,6 +785,7 @@ const PAGES: Guide[] = [
       },
       {
         heading: "Ha schemat med dig",
+        tip: { id: "notebook", text: "När mobilen ligger i skåpet kan du läsa nästa lektion på anteckningsbokens omslag. Prova stående format för att ha spiralen till vänster." },
         body: (
           <p>
             Tryck på PDF, så får du schemat som en fil. Spara den i mobilen, eller skicka den till den
