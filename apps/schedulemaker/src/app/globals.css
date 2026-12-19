@@ -2877,7 +2877,7 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 }
 .print-types .product-picture { max-width: 76px; }
 .product-picture .product-base { position: absolute; width: 200%; max-width: none; height: 200%; top: 0; left: 0; }
-.product-picture:is(.hoodie,.notebook) .product-base { left: -100%; }
+.product-picture.notebook .product-base { left: -100%; }
 .product-picture:is(.bag,.notebook) .product-base { top: -100%; }
 .product-picture [data-color="black"] { filter: brightness(.21) contrast(1.15); }
 .product-picture [data-color="navy"] { filter: brightness(.4) sepia(1) saturate(3) hue-rotate(177deg) brightness(.6); }
@@ -2907,21 +2907,20 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .product-picture[data-frame] .product-art { outline: 0.3em solid #252525; box-shadow: 0 3px 12px #28213666; }
 .product-picture[data-frame="white"] .product-art { outline-color: white; }
 .product-picture[data-frame="dark-wood"] .product-art { outline-color: #65412e; }
-.garment-shape { width: 100%; height: 100%; }
-.product-picture:is(.shirt,.hoodie,.sweatshirt,.bag) .product-art { background-color: transparent; }
-:is(.shirt,.sweatshirt) .product-art { top: 45%; width: 38%; height: 49%; }
-.hoodie .product-art { top: 40%; width: 38%; height: 32%; }
-.hoodie[data-back] .product-art { top: 53%; height: 44%; }
-/* Trace the drawstrings in the top-right quadrant of tryck.png over the print. */
-.hoodie-cords {
-  clip-path: polygon(
-    72% 10%, 77.8% 10%, 77.8% 20.8%, 77.55% 20.9%, 77.55% 22.25%,
-    76.95% 22.25%, 76.95% 20.9%, 76.7% 20.8%, 76.7% 11%,
-    73.35% 11%, 73.35% 20.8%, 73.1% 20.9%, 73.1% 22.25%,
-    72.5% 22.25%, 72.5% 20.9%, 72.25% 20.8%
-  );
-  filter: drop-shadow(0 1px 1px #0004);
+/* Three square photos per row: fronts above matching backs. */
+.product-picture .garment-photo {
+  position: absolute; width: 300%; height: 200%; max-width: none; top: 0; left: 0;
 }
+.hoodie .garment-photo { left: -100%; }
+.sweatshirt .garment-photo { left: -200%; }
+.product-picture[data-back] .garment-photo { top: -100%; }
+.product-picture:is(.shirt,.hoodie,.sweatshirt,.bag) .product-art { background-color: transparent; }
+:is(.shirt,.sweatshirt) .product-art { top: 48%; width: 38%; height: 46%; }
+.shirt .product-art { left: 52%; }
+.sweatshirt .product-art { left: 49%; }
+:is(.shirt,.sweatshirt)[data-back] .product-art { top: 44%; }
+.hoodie .product-art { top: 40%; width: 38%; height: 30%; }
+.hoodie[data-back] .product-art { top: 55%; height: 44%; }
 .bag .product-art { top: 66%; width: 52%; height: 52%; }
 .notebook .product-art { left: 53%; width: 54%; }
 .notebook.wide .product-art { width: 76%; transform: translate(-50%, -50%) rotate(-90deg); }

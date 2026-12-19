@@ -43,24 +43,14 @@ function ProductPicture({ kind, color, preview, landscape, frame, hanger, back }
   const art = previewArt(preview, kind, landscape);
   return (
     <span aria-hidden data-frame={frame} data-hanger={hanger} data-back={back || undefined} className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
-      {kind === "sweatshirt" || back ? (
-        <svg viewBox="0 0 100 100" className="garment-shape" data-color={color}>
-          <path fill="#fdfdfd" stroke="#cbcbd3" d={kind === "shirt"
-            ? "M39 9 23 14 5 37 21 47 27 39 25 91 Q50 94 75 91 L73 39 79 47 95 37 77 14 61 9Z"
-            : "M39 9 22 15 Q15 18 13 32 L3 83 16 86 26 48 25 92 Q50 95 75 92 L74 48 84 86 97 83 87 32 Q85 18 78 15 L61 9Z"} />
-          <path fill="#e1e1e7" d={back ? "M38 9 Q50 17 62 9Z" : "M38 9 Q50 28 62 9Z"} />
-          <path fill="none" stroke="#d4d4da" d="M26 87 Q50 90 74 87 M23 15 Q30 28 26 48 M77 15 Q70 28 74 48" />
-          {kind === "hoodie" && <path fill="#eeeef2" stroke="#c7c7cf" d="M34 14 Q32 1 50 2 Q68 1 66 14 L62 24 50 30 38 24Z" />}
-        </svg>
-      ) : !onWall(kind) && (
+      {!onWall(kind) && (kind === "bag" || kind === "notebook" ? (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base" data-color={kind === "notebook" ? "white" : color} />
-      )}
+      ) : (
+        <Image src="/plagg.webp" alt="" width={1536} height={1024} unoptimized
+          className="garment-photo" data-color={color} />
+      ))}
       {art && <span className="product-art" style={{ backgroundImage: `url("${art}")` }} />}
-      {kind === "hoodie" && !back && (
-        <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
-          className="product-base hoodie-cords" data-color={color} />
-      )}
     </span>
   );
 }
