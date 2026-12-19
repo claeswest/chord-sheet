@@ -49,7 +49,6 @@ export default async function ProductPage({ params }: Props) {
   const available = postersEnabled();
   const url = SITE_URL + item.href;
   const variants = item.sizes.map(size => selection(size)!.product);
-  const scene = ["poster", "frame", "hanger", "canvas"].includes(item.id) ? "wall" : "desk";
   const reading = stories.filter(story => story.products.includes(item.id));
   const crumbs = [
     { name: "Start", href: "/" },
@@ -85,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
       </ol>
     </nav>
     <article className="shop-detail">
-      <ProductGallery key={item.id} scene={scene}>
+      <ProductGallery key={item.id} item={item}>
         <ProductPhoto item={item} large eager />
       </ProductGallery>
       <div>

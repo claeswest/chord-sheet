@@ -158,10 +158,41 @@
 @media (max-width: 720px) {
   .gallery-stage { width: min(100%, 36dvh); margin: auto; }
   .shop-detail .gallery-stage .shop-photo { max-height: none; }
-  .gallery-switch button { font-size: 13px; padding-inline: 12px; }
+  .gallery-switch button { font-size: 13px; padding-inline: 8px; }
   .shop-related .shop-grid { grid-template-columns: 1fr; }
   .shop-related .shop-card { display: grid; grid-template-columns: 90px 1fr; padding: 8px; align-items: center; }
   .shop-related .shop-photo { grid-row: span 2; }
   .shop-related .shop-name { align-self: end; padding: 0 12px; }
   .shop-related .shop-price { align-self: start; padding: 0 12px; margin: 0; }
+}
+
+.gallery-open { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+.gallery-lens {
+  position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px;
+  display: grid; place-items: center; border-radius: 50%; background: #fffffff5;
+  box-shadow: 0 2px 10px #211a3830;
+}
+.gallery-open:hover .gallery-lens { color: var(--brand); }
+.gallery-stage[data-scene="fridge"] { background-image: url("/produkter/kylskap.webp"); }
+.gallery-stage[data-scene="fridge"] .shop-photo {
+  width: 62%; left: 19%; top: 16%; filter: drop-shadow(0 2px 3px #30241455);
+}
+.gallery-stage[data-scene="hall"] { background-image: url("/produkter/hall.webp"); }
+.gallery-stage[data-scene="hall"] .shop-photo { width: 81%; top: 9.5%; left: 9.5%; }
+.gallery-stage[data-scene="rail"] { background-image: url("/produkter/galge.webp"); }
+.gallery-stage[data-scene="rail"] .shop-photo { width: 84%; top: 12%; left: 8%; }
+.gallery-stage[data-scene="rail"]:has(.shop-hoodie) { background-size: 100% 166%; background-position: top; }
+.gallery-stage[data-scene="rail"] .shop-hoodie { width: 82%; top: 11%; left: 9%; }
+.gallery-stage[data-scene="rail"] .shop-sweatshirt { width: 88%; top: 7%; left: 6%; }
+.gallery-scroll {
+  flex: 1; display: flex; overflow: auto; overscroll-behavior: contain;
+  container-type: size; background: #f5f4f8;
+}
+.gallery-scroll .gallery-stage { flex: none; width: min(100cqw, 100cqh); margin: auto; }
+.gallery-scroll .gallery-stage[data-zoomed="true"] { width: clamp(100cqw, max(1100px, 200cqmin), 1800px); }
+body:has(.gallery-viewer[open]) { overflow: hidden; }
+@media (max-width: 720px) {
+  .gallery-switch { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+  .gallery-viewer .proof-toolbar { flex-wrap: wrap; }
+  .gallery-viewer .proof-toolbar strong { flex-basis: 100%; }
 }
