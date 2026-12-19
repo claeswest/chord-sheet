@@ -1,3 +1,4 @@
+import { ClearPaidCart } from "@/components/PrintCart";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -84,6 +85,7 @@ export default async function PosterPage({
   return (
     <>
       <SiteHeader current="other" />
+      {tack && <ClearPaidCart receipt={tack} />}
       <main className="legal poster-page">
         {tack ? (
           <section className="poster-thanks">
@@ -105,8 +107,8 @@ export default async function PosterPage({
                 <div className="thanks-order">
                   <h2>Din beställning</h2>
                   <ul>
-                    {bought.items.map(i => (
-                      <li key={i.product.size}>
+                    {bought.items.map((i, index) => (
+                      <li key={index}>
                         <span>{i.quantity} × {i.product.label}</span>
                         <span>{kronor(i.total)}</span>
                       </li>

@@ -36,7 +36,8 @@ import {
 import SharePanel from "@/components/SharePanel";
 import PosterPanel, { PersonalProducts } from "@/components/PosterPanel";
 import { shopItem, type ShopItem } from "@/lib/storefront";
-import { kronor, orientationOf, type Orientation, type PosterOffer, type CartLine } from "@/lib/posters";
+import { usePrintCart } from "@/components/PrintCart";
+import { kronor, orientationOf, type Orientation, type PosterOffer } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -233,7 +234,7 @@ export default function SchedulerApp({
   const pendingSlotStart = useRef<string | null>(null);
   /** The dialog that makes a link for the class. See lib/share.ts. */
   const [sharing, setSharing] = useState(false);
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const { cart, setCart } = usePrintCart(posters);
   const [cover, setCover] = useState<Orientation>("portrait");
   const cartLabel = cart.length ? `Varukorg (${cart.reduce((sum, line) => sum + line.quantity, 0)})` : "Beställ tryck";
   const [ordering, setOrdering] = useState(false);
@@ -578,7 +579,6 @@ export default function SchedulerApp({
 
   /** Make a schedule from a link the one this browser holds. */
   function adopt(got: { schedule: Schedule; glossary: Glossary }) {
-    setCart([]);
     setCover("portrait");
     setSchedule(got.schedule);
     setGlossary(got.glossary);
@@ -707,7 +707,6 @@ export default function SchedulerApp({
         setError(data.error ?? "Något gick snett. Försök igen.");
         return;
       }
-      setCart([]);
       setCover("portrait");
       setSchedule(data.schedule);
       setFromLink(false);
@@ -876,7 +875,6 @@ export default function SchedulerApp({
    * unmounted while a schedule is open.
    */
   function startOver() {
-    setCart([]);
     setCover("portrait");
     setSchedule(null);
     setSource(null);
@@ -1246,7 +1244,7 @@ export default function SchedulerApp({
                 another schedule is "Nytt schema", in the bar above. */}
             {savedMode ? null : resetting ? (
               <span className="confirm">
-                Ta bort det här schemat och börja om?
+                Ta bort det här schemat och börja om? {cart.length > 0 && "Varorna i varukorgen behåller sina scheman."}
                 <button className="danger" onClick={startOver}>
                   Ja, ta bort
                 </button>

@@ -8,7 +8,7 @@ import * as gelato from "../src/lib/gelato.ts";
 import * as textile from "../src/lib/textile.ts";
 
 // Run the actual order flow with in-memory storage and no network or credentials.
-function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
+function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }], orientations) {
   const calls = [];
   let wrongAddress = false;
   let row, draft, session;
@@ -68,9 +68,9 @@ function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
   const api = {};
   const require = createRequire(import.meta.url);
   new Function("exports", "require", js.outputText)(api, key => mocks[key] ?? require(key));
-  const item = products.priceCart(lines);
+  const item = products.priceCart(lines, orientations);
   return {
-    api, calls,
+    api, calls, item,
     wrongAddress: () => { wrongAddress = true; },
     expire: () => { row.createdAt = new Date(0); },
     reprice: () => { row.amount += 100; },
@@ -240,6 +240,38 @@ test("one checkout covers shirt, tote and poster with their own approved files",
   f.pay();
   assert.equal((await f.api.fulfil("session")).status, "sent");
   assert.deepEqual(f.calls.filter(c => c !== "GET"), ["POST", "stripe", "PUT", "PATCH"]);
+});
+
+test("different schedules stay paired with their files, including repeated variants", async t => {
+  const layouts = ["portrait", "landscape", "portrait", "landscape"];
+  const lines = ["shirt-unisex-white-m", "bag-natural", "a3", "a3"].map((size, index) => ({
+    size, quantity: index === 2 ? 2 : 1,
+  }));
+  const f = fixture(t, lines, layouts);
+  const sheets = layouts.map((layout, index) => ({
+    paper: "a4-" + layout, schedule: { title: "Klass " + index }, theme: "style-" + index,
+  }));
+  const id = await f.api.beginPreview(sheets, f.item, null);
+  const items = f.draft().items;
+  assert.match(items[2].productUid, /_ver$/);
+  assert.match(items[3].productUid, /_hor$/);
+  for (const [index, item] of items.entries()) {
+    const file = await f.api.printable(item.files[0].url.split("/").pop());
+    assert.deepEqual(file.state, { ...sheets[index], paper: (index < 2 ? "a4-" : "a3-") + layouts[index] });
+    f.show(index);
+  }
+  items.reverse();
+  const proof = await f.api.review(id);
+  assert.deepEqual(proof.images.map(url => url.at(-1)), ["0","1","2","3"]);
+  await f.api.start(id, proof.approval);
+  const checkout = f.checkout().line_items;
+  assert.deepEqual(checkout.map(i => i.quantity), [1,1,2,1]);
+  assert.match(checkout[2].price_data.product_data.description, /stående/);
+  assert.match(checkout[3].price_data.product_data.description, /liggande/);
+  assert.doesNotMatch(JSON.stringify(checkout), /Klass/);
+  f.pay();
+  assert.equal((await f.api.fulfil("session")).status, "sent");
+  assert.equal(products.readCart("a3@p,a3"), null);
 });
 
 test("cart validation rejects duplicate, invalid and empty lines and reads old orders", () => {

@@ -110,6 +110,10 @@ export default function PrivacyPage() {
           webbläsaren.
         </p>
         <p>
+          Varukorgen sparar en kopia av schemat för varje vara i den aktuella fliken.
+          Kopian finns kvar när du byter schema. Du kan ta bort den genom att ta bort varan ur varukorgen.
+        </p>
+        <p>
           Vi räknar hur många scheman som läses av. För varje avläsning sparas en rad med
           tidpunkten, om det var en bild eller en text, och hur många lektioner schemat hade.
           Raden säger ingenting om vem du är och innehåller ingenting av det som står på schemat.

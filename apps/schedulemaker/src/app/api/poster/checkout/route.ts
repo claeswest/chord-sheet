@@ -2,7 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { rateLimit, clientIp } from "@clavos/core/rate-limit";
 import { cleanState } from "@/lib/sheetState";
 import { currentAccount } from "@/lib/auth";
-import { priceCart, postersEnabled } from "@/lib/posters";
+import { MAX_CART_LINES, orientationOf, priceCart, postersEnabled } from "@/lib/posters";
 import { beginPreview, discardPreview, forgetOld, review, start } from "@/lib/posterOrders";
 
 export const maxDuration = 60;
@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (!postersEnabled()) return fail(503, "Det går inte att beställa tryck just nu.");
   if (!req.headers.get("content-type")?.startsWith("application/json")) return fail(415, "Fel format.");
   const raw = await req.text().catch(() => "");
-  if (!raw || raw.length > 300_000) return fail(400, "Ogiltig förfrågan.");
+  if (!raw || raw.length > 3_000_000) return fail(400, "Ogiltig förfrågan.");
   let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
@@ -30,13 +30,27 @@ export async function POST(req: NextRequest) {
   }
   try {
     if (action === "preview") {
-      const item = priceCart(body.items ?? [{ size: body.size, quantity: body.quantity }]);
-      const state = cleanState(body.state);
-      if (!item || !state) return fail(400, "Kontrollera schemat, produkten och antalet.");
+      const lines = body.items ?? [{ size: body.size, quantity: body.quantity }];
+      if (!Array.isArray(lines) || !lines.length || lines.length > MAX_CART_LINES) return fail(400, "Ogiltig varukorg.");
+      // Older clients send one shared state. Never substitute it for a missing snapshot.
+      const separate = lines.some(line => line && typeof line === "object" && "state" in line);
+      const states = [];
+      const seen = new Set<string>();
+      for (const line of lines) {
+        const input = separate ? line?.state : body.state;
+        const sheet = input && JSON.stringify(input).length <= 300_000 ? cleanState(input) : null;
+        if (!sheet) return fail(400, "Kontrollera schemat för varje vara.");
+        const key = JSON.stringify([line?.size, sheet]);
+        if (seen.has(key)) return fail(400, "Ändra antalet för samma vara och schema.");
+        seen.add(key);
+        states.push(sheet);
+      }
+      const item = priceCart(lines, separate ? states.map(s => orientationOf(s.paper)) : undefined);
+      if (!item) return fail(400, "Kontrollera schemat, produkten och antalet.");
       if (body.total !== item.total) return fail(409, "Priset har ändrats. Ladda om sidan och kontrollera priset.");
       const account = await currentAccount();
       after(() => forgetOld().catch(() => {}));
-      const id = await beginPreview(state, item, account?.id ?? null);
+      const id = await beginPreview(separate ? states : states[0], item, account?.id ?? null);
       return NextResponse.json({ id });
     }
     const { id } = body;

@@ -6,8 +6,9 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, selection, orientationOf, type Orientation, type CartLine, type PosterOffer, colors, frames, type Frame, hangers, type Hanger, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
-import { paperOf, type SheetState } from "@/lib/sheetState";
+import { kronor, selection, orientationOf, type Orientation, MAX_CART_LINES, priceCart, type PosterOffer, colors, frames, type Frame, hangers, type Hanger, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { markCheckout, type CartLine } from "@/components/PrintCart";
+import { cleanState, paperOf, type SheetState } from "@/lib/sheetState";
 import { storefront, type ShopItem } from "@/lib/storefront";
 
 // Use the same variant as the catalogue and the personal product thumbnails.
@@ -157,8 +158,9 @@ async function printRequest(payload: object) {
   return result as Partial<Proof> & { url?: string };
 }
 
-function GelatoReview({ id, descriptions, format, total, onBack, onClose }: {
+function GelatoReview({ cartKey, id, descriptions, format, total, onBack, onClose }: {
   id: string;
+  cartKey: string;
   descriptions: string[];
   format: string;
   total: number;
@@ -218,6 +220,7 @@ function GelatoReview({ id, descriptions, format, total, onBack, onClose }: {
     try {
       const { url } = await printRequest({ action: "approve", id, approved: true, approval: proof.approval });
       if (!url) throw new Error("Det gick inte att öppna betalningen.");
+      markCheckout(cartKey);
       window.location.assign(url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Det gick inte att öppna betalningen.");
@@ -322,7 +325,7 @@ export default function PosterPanel({
   cover: Orientation;
   setCover: (value: Orientation) => void;
   cart: CartLine[];
-  setCart: (lines: CartLine[]) => void;
+  setCart: (lines: CartLine[]) => boolean;
   state: SheetState;
   /** A Plus style someone not on Plus is trying. It is included on a poster, and the dialog says so. */
   triedStyle: string | null;
@@ -330,11 +333,16 @@ export default function PosterPanel({
 }) {
   const orientation = orientationOf(state.paper);
   const landscape = orientation === "landscape";
-  const lines = cart.map(line => ({ ...line, product: offer.find(o => o.size === line.size)! }));
-  const formats = new Set(lines.map(({ product }) => product.cover ?? orientation));
+  const lines = cart.map(line => {
+    const product = offer.find(o => o.size === line.size)!;
+    const layout = product.cover ?? orientationOf(line.state.paper);
+    const { heading, title } = line.state.schedule;
+    const name = [...new Set([heading, title].filter(Boolean))].join(" · ") || "Schema";
+    return { ...line, product, layout, caption: name + (layout === "portrait" ? " · stående" : " · liggande") };
+  });
+  const formats = new Set(lines.map(line => line.layout));
   const format = formats.size > 1 ? "Stående och liggande schema" : formats.has("portrait") ? "Stående schema" : "Liggande schema";
-  const { images, source: coverSource } = usePaperPreviews(state, true, cover !== orientation ||
-    lines.some(({ product }) => product.cover && product.cover !== orientation));
+  const { images, source: coverSource } = usePaperPreviews(state, true, cover !== orientation);
   const [textiles, setPreview] = useState<Preview>({});
   const preview = { ...images, ...textiles };
   const [pending, setPending] = useState<Textile | null>("shirt");
@@ -395,7 +403,9 @@ export default function PosterPanel({
   const total = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
   const chosenLandscape = (chosen.cover ?? orientation) === "landscape";
   const art = previewArt(preview, kind, chosenLandscape);
-  const existing = cart.find(line => line.size === chosen.size)?.quantity ?? 0;
+  const snapshot = cleanState(state);
+  const existingIndex = cart.findIndex(line => line.size === chosen.size && JSON.stringify(line.state) === JSON.stringify(snapshot));
+  const existing = cart[existingIndex]?.quantity ?? 0;
 
   function switchView(show: boolean) {
     setError(null);
@@ -403,15 +413,24 @@ export default function PosterPanel({
     dialog.current?.scrollTo(0, 0);
   }
 
-  function update(size: string, quantity: number) {
+  function save(lines: CartLine[]) {
     setError(null);
-    setCart(cart.map(line => line.size === size ? { size, quantity } : line).filter(line => line.quantity > 0));
+    if (setCart(lines)) return true;
+    setError("Varukorgen kunde inte sparas. Kontrollera att webbläsaren tillåter lagring och har ledigt utrymme.");
+    return false;
+  }
+
+  function update(index: number, quantity: number) {
+    return save(cart.map((line, i) => i === index ? { ...line, quantity } : line).filter(line => line.quantity > 0));
   }
 
   function addToCart() {
     if (existing + quantity > MAX_QUANTITY) return;
-    if (existing) update(chosen.size, existing + quantity);
-    else setCart([...cart, { size: chosen.size, quantity }]);
+    if (!snapshot) return setError("Kontrollera schemat innan du lägger till varan.");
+    if (!existing && cart.length >= MAX_CART_LINES) return setError("Varukorgen är full.");
+    const saved = existing ? update(existingIndex, existing + quantity)
+      : save([...cart, { size: chosen.size, quantity, state: snapshot, image: art ?? undefined }]);
+    if (!saved) return;
     setQuantity(1);
     switchView(true);
   }
@@ -431,7 +450,7 @@ export default function PosterPanel({
     setBusy(true);
     setError(null);
     try {
-      const { id } = await printRequest({ action: "preview", state, items: cart, total });
+      const { id } = await printRequest({ action: "preview", items: cart.map(({ size, quantity, state }) => ({ size, quantity, state })), total });
       if (!id) throw new Error("Gelato kunde inte skapa bilden.");
       setDraft(id);
     } catch (e) {
@@ -443,7 +462,8 @@ export default function PosterPanel({
 
   if (draft) return (
     <GelatoReview id={draft} total={total} onClose={onClose} onBack={() => setDraft(null)}
-      descriptions={lines.map(line => line.quantity + " × " + line.product.label)}
+      cartKey={priceCart(cart, cart.map(line => orientationOf(line.state.paper)))!.key}
+      descriptions={lines.map(line => line.quantity + " × " + line.product.label + " · " + line.caption)}
       format={format} />
   );
 
@@ -478,22 +498,22 @@ export default function PosterPanel({
           <>
             {cart.length > 0 ? (
               <>
-                <p className="hint">{formats.size > 1
-                  ? "Anteckningsboken har ett eget format. Övriga produkter följer schemat i redigeraren."
-                  : `Alla produkter trycks med ditt nuvarande schema i ${formats.has("portrait") ? "stående" : "liggande"} format.`}</p>
+                <p className="hint">Varje vara behåller schemat som du lade till, även om du ändrar eller byter schema.</p>
+                {!busy && <Link href="/">Lägg till ett annat schema</Link>}
                 <ul className="print-cart">
-                  {lines.map(({ size, quantity, product }) => {
+                  {lines.map(({ quantity, product, image, layout, caption }, index) => {
                     return (
-                      <li key={size}>
-                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={(product.cover ?? orientation) === "landscape"} back={product.back} frame={product.frame} hanger={product.hanger} />
+                      <li key={index}>
+                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={{ [product.kind]: image, [layout]: image }} landscape={layout === "landscape"} back={product.back} frame={product.frame} hanger={product.hanger} />
                         <div>
                           <strong>{product.label}</strong>
+                          <div className="hint">{caption}</div>
                           <div className="hint">{kronor(product.price)} per styck</div>
                           <button type="button" className="linklike" disabled={busy}
-                            aria-label={"Ta bort " + product.label} onClick={() => update(size, 0)}>Ta bort</button>
+                            aria-label={"Ta bort " + product.label + " " + caption} onClick={() => update(index, 0)}>Ta bort</button>
                         </div>
-                        <select aria-label={"Antal " + product.label} value={quantity} disabled={busy}
-                          onChange={e => update(size, Number(e.target.value))}>
+                        <select aria-label={"Antal " + product.label + " " + caption} value={quantity} disabled={busy}
+                          onChange={e => update(index, Number(e.target.value))}>
                           {Array.from({ length: MAX_QUANTITY }, (_, i) => <option key={i}>{i + 1}</option>)}
                         </select>
                         <strong>{kronor(quantity * product.price)}</strong>
@@ -505,7 +525,7 @@ export default function PosterPanel({
                   <strong>Totalt ({count} st)</strong><strong>{kronor(total)}</strong>
                 </div>
                 <p className="hint">Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
-                  Produkterna kan komma i olika paket. När du förhandsgranskar skickas schemat till Gelato.
+                  Produkterna kan komma i olika paket. När du förhandsgranskar skickas varje schema till Gelato.
                   Du godkänner trycken innan du betalar. Vi trycker efter ditt schema, så ångerrätt gäller inte.
                   Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
                 </p>
@@ -637,9 +657,10 @@ export default function PosterPanel({
           <strong aria-live="polite">{quantity} × {kronor(chosen.price)} = {kronor(quantity * chosen.price)}</strong>
         </div>
         <p className="hint">Moms och frakt inom Sverige ingår. {triedStyle && `Stilen ${triedStyle} ingår i beställningen.`}</p>
-        {existing > 0 && <p className="hint" role="status">{existing} st av denna variant i varukorgen. Högst {MAX_QUANTITY} st per variant.</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {existing > 0 && <p className="hint" role="status">{existing} st med det här schemat i varukorgen. Högst {MAX_QUANTITY} st per variant och schema.</p>}
         <div className="controls cart-actions">
-          <button type="button" className="primary" onClick={addToCart} disabled={existing + quantity > MAX_QUANTITY}>
+          <button type="button" className="primary" onClick={addToCart} disabled={art === undefined || existing + quantity > MAX_QUANTITY}>
             Lägg i varukorgen
           </button>
           <button onClick={onClose}>Stäng</button>

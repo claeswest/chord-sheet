@@ -9,8 +9,8 @@ export function orderLines(size: string, paper: string): string[] {
   const cart = readCart(size);
   if (!cart) return [size];
   const orientation = paper.endsWith("portrait") ? "stående" : "liggande";
-  return cart.items.map(({ product, quantity }) =>
-    quantity + " × " + product.label + (product.cover ? "" : " · " + orientation));
+  return cart.items.map(({ product, quantity, orientation: layout }) =>
+    quantity + " × " + product.label + (product.cover ? "" : " · " + (layout ? layout === "portrait" ? "stående" : "liggande" : orientation)));
 }
 
 export function StatusBadge({ order }: { order: PosterRow }) {
@@ -62,7 +62,7 @@ export function OrderTable({ orders, why }: { orders: PosterRow[]; why?: boolean
                   <span className="admin-sub">#{o.id.slice(-8)}</span>
                 </td>
                 <td>
-                  {orderLines(o.size, o.paper).map(line => <span key={line} className="admin-line">{line}</span>)}
+                  {orderLines(o.size, o.paper).map((line, index) => <span key={index} className="admin-line">{line}</span>)}
                 </td>
                 <td className="admin-num">{kronor(o.amount)}</td>
                 <td>

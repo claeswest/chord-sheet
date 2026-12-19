@@ -276,20 +276,23 @@ export function readSelection(key: string) {
   return item?.key === key ? item : null;
 }
 
-export type CartLine = { size: string; quantity: number };
-export type PrintItem = NonNullable<ReturnType<typeof selection>>;
+export const MAX_CART_LINES = 100;
+export type PrintItem = NonNullable<ReturnType<typeof selection>> & { orientation?: Orientation };
 
 // Store a comma-separated list of the existing variant keys. A previous
 // single-product order is already a valid one-line cart.
-export function priceCart(lines: unknown) {
-  if (!Array.isArray(lines) || !lines.length || lines.length > products.size) return null;
+export function priceCart(lines: unknown, orientations?: Orientation[]) {
+  if (!Array.isArray(lines) || !lines.length || lines.length > MAX_CART_LINES || (orientations && orientations.length !== lines.length)) return null;
   const items: PrintItem[] = [];
   const seen = new Set<string>();
   for (const line of lines) {
     const item = selection(line?.size, line?.quantity);
-    if (!item || line.quantity === undefined || seen.has(item.product.size)) return null;
+    if (!item || line.quantity === undefined || (!orientations && seen.has(item.product.size))) return null;
     seen.add(item.product.size);
-    items.push(item);
+    // Keep layout with the order even after private print data expires.
+    const orientation = orientations?.[items.length];
+    if (orientations && orientation !== "portrait" && orientation !== "landscape") return null;
+    items.push(orientation ? { ...item, orientation, key: item.key + (orientation === "portrait" ? "@p" : "@l") } : item);
   }
   return {
     items,
@@ -299,11 +302,16 @@ export function priceCart(lines: unknown) {
 }
 
 export function readCart(key: string) {
+  const orientations: Orientation[] = [];
   const lines = key.split(",").map(part => {
+    if (part.endsWith("@p") || part.endsWith("@l")) {
+      orientations.push(part.endsWith("@p") ? "portrait" : "landscape");
+      part = part.slice(0, -2);
+    }
     const item = readSelection(part);
     return item && { size: item.product.size, quantity: item.quantity };
   });
-  return priceCart(lines);
+  return priceCart(lines, orientations.length ? orientations : undefined);
 }
 
 export type PosterOffer = Omit<Product, "productUid">[];

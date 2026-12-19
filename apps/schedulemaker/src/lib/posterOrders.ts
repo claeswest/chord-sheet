@@ -48,9 +48,9 @@ const PREVIEW_MS = 30 * 60_000;
 function printSpec(reference: string, paper: string, cart: Cart, token: string) {
   return {
     reference,
-    lines: cart.items.map(({ product, quantity }, index) => ({
+    lines: cart.items.map(({ product, quantity, orientation }, index) => ({
       quantity,
-      productUid: product.productUid[orientationOf(paper)],
+      productUid: product.productUid[orientation ?? orientationOf(paper)],
       back: product.back,
       fit: isTextile(product.kind),
       pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
@@ -74,14 +74,16 @@ function lineDescription(product: Product, paper: string) {
   return `${product.frame ? "Inramad affisch" : "Tryckt på affischpapper"}, ${way}. Frakt ingår.`;
 }
 
-export async function beginPreview(input: SheetState, cart: Cart, userId: string | null) {
+export async function beginPreview(input: SheetState | SheetState[], cart: Cart, userId: string | null) {
   const { key, total } = cart;
-  const paper = itemPaper(cart.items[0].product.size, input.paper);
+  if (Array.isArray(input) && input.length !== cart.items.length) throw new Error("Missing print data");
+  const first = Array.isArray(input) ? input[0] : input;
+  const paper = itemPaper(cart.items[0].product.size, cart.items[0].orientation ?? first.paper);
   // An unguessable preview handle, separate from the private print-file token.
   const id = randomBytes(24).toString("hex");
   const token = randomBytes(24).toString("base64url");
   await prisma.posterOrder.create({
-    data: { id, token, userId, status: "preview", size: key, paper, amount: total, state: { ...input, paper } as object },
+    data: { id, token, userId, status: "preview", size: key, paper, amount: total, state: (Array.isArray(input) ? input : { ...input, paper }) as object },
   });
   const draft = await placeOrder({
     ...printSpec(id, paper, cart, token), draft: true,
@@ -137,7 +139,7 @@ export async function start(id: string, approval: string, email: string | null, 
     mode: "payment",
     expires_at: Math.floor(order.createdAt.getTime() / 1000) + 7200,
     locale: "sv",
-    line_items: items.map(({ product, quantity }) => ({
+    line_items: items.map(({ product, quantity, orientation }) => ({
       quantity,
       price_data: {
         currency: "sek",
@@ -146,7 +148,7 @@ export async function start(id: string, approval: string, email: string | null, 
         tax_behavior: "inclusive",
         product_data: {
           name: `Schemat – ${product.label}`,
-          description: lineDescription(product, paper),
+          description: lineDescription(product, orientation ?? paper),
         },
       },
     })),
@@ -274,7 +276,7 @@ export async function printable(token: string): Promise<{ state: SheetState; kin
   if (order.status === "preview" && Date.now() - order.createdAt.getTime() > PREVIEW_MS) return null;
   if (order.status === "unpaid") return null;
   if (Date.now() - order.createdAt.getTime() > KEEP_DAYS * 86_400_000) return null;
-  const state = cleanState(order.state);
+  const state = cleanState(Array.isArray(order.state) ? order.state[index] : order.state);
   const product = readCart(order.size)?.items[index]?.product;
   return state && product ? {
     state: { ...state, paper: itemPaper(product.size, product.cover ?? state.paper) }, kind: product.kind,
