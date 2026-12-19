@@ -51,7 +51,7 @@ function PosterRows({ rows }: { rows: PosterRow[] }) {
             )}
           </span>
           <span className="admin-aside">
-            {p.error ? p.error.slice(0, 120) + " · " : ""}
+            {p.error ? p.error.slice(0, 240) + " · " : ""}
             {ago(p.paidAt ?? p.createdAt)} · {p.id.slice(-8)}
           </span>
         </li>

@@ -76,7 +76,7 @@ export async function placeOrder(order: {
     signal: AbortSignal.timeout(25_000),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Gelato create failed (${res.status})`);
+  if (!res.ok) throw new Error(`Gelato create failed (${res.status})${await reason(res)}`);
   const body = JSON.parse(text) as GelatoOrder;
   if (order.draft && body.orderType !== "draft") throw new Error("Expected draft");
   if (!body.id) throw new Error("Gelato returned no order id");
@@ -108,8 +108,18 @@ async function request<T>(id: string, method = "GET", data?: object, suffix = ""
     signal: AbortSignal.timeout(12_000),
   });
   if (method === "DELETE" && (res.ok || res.status === 404)) return undefined as T;
-  if (!res.ok) throw new Error(`Gelato ${method} failed (${res.status})`);
+  if (!res.ok) throw new Error(`Gelato ${method} failed (${res.status})${await reason(res)}`);
   return res.json();
+}
+
+/**
+ * Gelato's own explanation, for /admin: a refused draft says what to fix in
+ * the Gelato account ("complete the company information in the portal").
+ */
+async function reason(res: Response): Promise<string> {
+  const body = await res.json().catch(() => null) as { message?: unknown } | null;
+  const message = typeof body?.message === "string" ? body.message.replace(/\s+/g, " ").trim() : "";
+  return message ? ": " + message.slice(0, 200) : "";
 }
 
 export function deleteDraft(id: string) {

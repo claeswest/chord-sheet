@@ -14,7 +14,9 @@ import SiteFooter from "@/components/SiteFooter";
 // Back from Stripe with `?klart=<session>`, the order is sent to Gelato now
 // rather than when Stripe's webhook gets here, which can be a few seconds
 // behind (lib/posterOrders.ts, `fulfil`, is safe to call from both). Then on
-// to an address without the session, so that a reload asks nothing again.
+// to an address without the session, so that a reload asks nothing again:
+// `?tack=<cart>` once Gelato has the order, `?tack=1` while the webhook is
+// still trying.
 
 export const metadata: Metadata = {
   title: "Beställ ditt schema i tryck – Fixa schemat",
@@ -48,26 +50,90 @@ export default async function PosterPage({
 
   const bought = tack ? readCart(tack) : null;
 
+  const terms = (
+    <ul>
+      <li>
+        <strong>Säljare.</strong> HB Clavos (org.nr 969717-0646), Safjällsgatan 31, 431 39
+        Mölndal, som driver Fixa schemat. Kontakt:{" "}
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+      </li>
+      <li>
+        <strong>Priset</strong> är det som visas när du beställer, med moms och frakt. Du betalar
+        med kort via Stripe.
+      </li>
+      <li>
+        <strong>Tryck och leverans.</strong> Varan trycks av vår tryckpartner Gelato, så nära
+        dig som möjligt, och skickas till adressen du anger. Den kommer fram inom cirka 2–3 veckor
+        från beställningen, och senast inom 30 dagar. Vi skickar bara inom Sverige.
+      </li>
+      <li>
+        <strong>Ingen ångerrätt.</strong> Varan trycks efter ditt schema, och för varor som
+        tillverkas efter köparens anvisningar gäller inte ångerrätten.
+      </li>
+      <li>
+        <strong>Blev något fel?</strong> Är varan skadad eller felaktigt tryckt trycker vi en
+        ny eller betalar tillbaka. Mejla oss inom 30 dagar, gärna med en bild.
+      </li>
+      <li>
+        <strong>Dina uppgifter.</strong> Hur schemat och adressen hanteras står i{" "}
+        <Link href="/integritet#affisch">integritetspolicyn</Link>.
+      </li>
+    </ul>
+  );
+
   return (
     <>
       <SiteHeader current="other" />
       <main className="legal poster-page">
         {tack ? (
           <section className="poster-thanks">
-            <h1>Tack för din beställning!</h1>
-            <p className="lead">
-              {bought && <strong>{bought.items.map(i => i.quantity + " × " + i.product.label).join(", ")}. </strong>}
-              Din beställning
-              trycks nu och skickas till adressen du angav. Den kommer fram inom cirka 2–3 veckor. Kvittot har mejlats till dig.
-            </p>
-            <p>
-              Har du frågor om beställningen? Mejla <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
-            </p>
-            <p>
-              <Link href="/schema" className="btn primary">
-                Tillbaka till schemat
-              </Link>
-            </p>
+            <div className="thanks-card">
+              <span className="thanks-check" aria-hidden>
+                <svg viewBox="0 0 24 24" width="30" height="30">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6"
+                    strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <h1>Tack för din beställning!</h1>
+              <p className="lead">
+                {bought
+                  ? "Betalningen är klar och beställningen har gått till tryckeriet. Kvittot har mejlats till dig."
+                  : "Betalningen är klar, och vi skickar beställningen till tryckeriet inom kort. Kvittot har mejlats till dig."}
+              </p>
+
+              {bought && (
+                <div className="thanks-order">
+                  <h2>Din beställning</h2>
+                  <ul>
+                    {bought.items.map(i => (
+                      <li key={i.product.size}>
+                        <span>{i.quantity} × {i.product.label}</span>
+                        <span>{kronor(i.total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="thanks-total">
+                    <span>Totalt med moms och frakt</span>
+                    <strong>{kronor(bought.total)}</strong>
+                  </p>
+                </div>
+              )}
+
+              <ol className="thanks-steps" aria-label="Så går det till nu">
+                <li className="done"><strong>Betalt</strong><span>Klart</span></li>
+                <li><strong>Trycks</strong><span>Inom några dagar</span></li>
+                <li><strong>Skickas</strong><span>Till adressen du angav</span></li>
+                <li><strong>Hemma</strong><span>Inom cirka 2–3 veckor</span></li>
+              </ol>
+
+              <div className="thanks-actions">
+                <Link href="/schema" className="btn primary">Tillbaka till schemat</Link>
+                <Link href="/produkter" className="btn">Se fler produkter</Link>
+              </div>
+              <p className="thanks-help">
+                Frågor om beställningen? Mejla <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+              </p>
+            </div>
           </section>
         ) : vantar ? (
           <section className="poster-thanks">
@@ -116,37 +182,18 @@ export default async function PosterPage({
           </section>
         )}
 
-        <section id="villkor">
-          <h2>Villkor för tryck</h2>
-          <ul>
-            <li>
-              <strong>Säljare.</strong> HB Clavos (org.nr 969717-0646), Safjällsgatan 31, 431 39
-              Mölndal, som driver Fixa schemat. Kontakt:{" "}
-              <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
-            </li>
-            <li>
-              <strong>Priset</strong> är det som visas när du beställer, med moms och frakt. Du betalar
-              med kort via Stripe.
-            </li>
-            <li>
-              <strong>Tryck och leverans.</strong> Varan trycks av vår tryckpartner Gelato, så nära
-              dig som möjligt, och skickas till adressen du anger. Den kommer fram inom cirka 2–3 veckor
-              från beställningen, och senast inom 30 dagar. Vi skickar bara inom Sverige.
-            </li>
-            <li>
-              <strong>Ingen ångerrätt.</strong> Varan trycks efter ditt schema, och för varor som
-              tillverkas efter köparens anvisningar gäller inte ångerrätten.
-            </li>
-            <li>
-              <strong>Blev något fel?</strong> Är varan skadad eller felaktigt tryckt trycker vi en
-              ny eller betalar tillbaka. Mejla oss inom 30 dagar, gärna med en bild.
-            </li>
-            <li>
-              <strong>Dina uppgifter.</strong> Hur schemat och adressen hanteras står i{" "}
-              <Link href="/integritet#affisch">integritetspolicyn</Link>.
-            </li>
-          </ul>
-        </section>
+        {tack ? (
+          // After paying the terms are for looking up, not for reading.
+          <details id="villkor" className="thanks-terms">
+            <summary>Villkor för tryck</summary>
+            {terms}
+          </details>
+        ) : (
+          <section id="villkor">
+            <h2>Villkor för tryck</h2>
+            {terms}
+          </section>
+        )}
       </main>
       <SiteFooter accounts={accountsEnabled} />
     </>
