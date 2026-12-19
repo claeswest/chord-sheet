@@ -10,6 +10,13 @@ import { kronor, selection, type CartLine, type PosterOffer, colors, frames, typ
 import { paperOf, type SheetState } from "@/lib/sheetState";
 import { storefront, type ShopItem } from "@/lib/storefront";
 
+// Use the same variant as the catalogue and the personal product thumbnails.
+const defaultColors: Partial<Record<Kind, Color>> = {};
+for (const item of storefront) {
+  const { kind, color } = selection(item.sizes[0])!.product;
+  if (color) defaultColors[kind] = color;
+}
+
 // Undefined while rendering, null if capture failed.
 type Preview = Partial<Record<Kind, string | null>>;
 
@@ -321,19 +328,18 @@ export default function PosterPanel({
   const initial = offer.find(o => o.size === initialSize);
   const [size, setSize] = useState(initial?.kind === "poster" ? initial.size : "a3");
   const [kind, setKind] = useState<Kind>(initial?.kind ?? "poster");
-  const [bagColor, setBagColor] = useState<Color>("natural");
+  const [productColors, setProductColors] = useState(defaultColors);
   const [cut, setCut] = useState<Cut>("kids");
-  const [color, setColor] = useState<Color>("white");
   const [garment, setGarment] = useState("M");
   const [back, setBack] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const options = offer.filter(o => o.kind === kind);
-  const selectedColor = kind === "bag" ? bagColor : color;
+  const selectedColor = productColors[kind] ?? "white";
   const model = kind === "sweatshirt" ? "unisex" : cut;
   const variants = options.filter(o => o.cut === model && o.color === selectedColor && !!o.back === back);
   const chosen = options.find(o => {
     if (kind === "poster") return o.size === size;
-    if (kind === "bag") return o.color === bagColor;
+    if (kind === "bag") return o.color === selectedColor;
     if (kind === "notebook") return true;
     return variants.includes(o) && o.name === garment;
   }) ?? variants.find(o => o.name === "M") ?? options[0];
@@ -472,7 +478,7 @@ export default function PosterPanel({
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
               onClick={() => { setKind(id); setError(null); }}>
-              <ProductPicture kind={id} color={id === "bag" ? bagColor : color} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
+              <ProductPicture kind={id} color={productColors[id] ?? "white"} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
               <span>{kinds[id]}</span>
             </button>
           ))}
@@ -518,7 +524,7 @@ export default function PosterPanel({
             </>)}
             <div className="shirt-colors" role="group" aria-label="Färg">
               {availableColors.map(id => (
-                <button key={id} type="button" disabled={busy} aria-pressed={selectedColor === id} onClick={() => kind === "bag" ? setBagColor(id) : setColor(id)}>
+                <button key={id} type="button" disabled={busy} aria-pressed={selectedColor === id} onClick={() => setProductColors(prev => ({ ...prev, [kind]: id }))}>
                   <span style={{ backgroundColor: id === "natural" ? "#dfcda6" : id === "red" ? "#be2536" : id }} />{colors[id]}
                 </button>
               ))}

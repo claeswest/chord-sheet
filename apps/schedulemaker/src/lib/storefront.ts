@@ -35,7 +35,7 @@ const entries = [
   },
   {
     id: "hoodie", slug: "skolschema-hoodie", name: "Hoodie", title: "Hoodie med eget skolschema",
-    sizes: ["hoodie-kids-white-m", "hoodie-unisex-white-m"], alt: "Marinblå hoodie med ett personligt schema på framsidan",
+    sizes: ["hoodie-kids-navy-m", "hoodie-unisex-navy-m"], alt: "Marinblå hoodie med ett personligt schema på framsidan",
     intro: "En huvtröja med skolveckan som motiv. Välj dina ämnesfärger och placera schemat på framsidan eller ryggen.",
     detail: "Barn XS–XL och vuxen unisex S–3XL. Finns i vitt, svart, marinblått och rött.",
     question: "Hur ser jag var schemat hamnar på hoodien?",
@@ -43,7 +43,7 @@ const entries = [
   },
   {
     id: "sweatshirt", slug: "skolschema-sweatshirt", name: "Sweatshirt", title: "Sweatshirt med skolschema",
-    sizes: ["sweatshirt-unisex-white-m"], alt: "Röd rundhalsad sweatshirt med skolschema i färg",
+    sizes: ["sweatshirt-unisex-red-m"], alt: "Röd rundhalsad sweatshirt med skolschema i färg",
     intro: "En rundhalsad tröja utan huva med ditt eget veckoschema. Välj ryggtryck om du vill ha framsidan helt fri.",
     detail: "Vuxen unisex S–3XL i vitt, svart, marinblått eller rött. Välj framtryck eller ryggtryck.",
     question: "Finns sweatshirten i barnstorlek?",
