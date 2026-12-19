@@ -21,6 +21,12 @@ export function paperOf(id: string | undefined) {
   // A2 is offered for print orders only.
   if (id === "a2-landscape") return { id, name: "A2 liggande", css: "594mm 420mm", w: "594mm", h: "420mm" };
   if (id === "a2-portrait") return { id, name: "A2 stående", css: "420mm 594mm", w: "420mm", h: "594mm" };
+  // An A3 on a hanger, less the strips its rails cover (HANGER_RAIL_MM in
+  // lib/posters.ts), and the front of a 30 × 45 cm canvas. Print orders only.
+  if (id === "hanger-a3-landscape") return { id, name: "A3 liggande", css: "420mm 267mm", w: "420mm", h: "267mm" };
+  if (id === "hanger-a3-portrait") return { id, name: "A3 stående", css: "297mm 390mm", w: "297mm", h: "390mm" };
+  if (id === "canvas-landscape") return { id, name: "Canvas liggande", css: "450mm 300mm", w: "450mm", h: "300mm" };
+  if (id === "canvas-portrait") return { id, name: "Canvas stående", css: "300mm 450mm", w: "300mm", h: "450mm" };
   return PAPERS.find((p) => p.id === id) ?? PAPERS[0];
 }
 

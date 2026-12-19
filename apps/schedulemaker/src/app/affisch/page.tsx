@@ -96,6 +96,8 @@ export default async function PosterPage({
                 </li>
               ))}
               <li>A4 med färdigmonterad träram – {kronor(selection("a4-frame-black")!.product.price)}</li>
+              <li>A3 med upphängare i trä – {kronor(selection("hanger-a3-natural-wood")!.product.price)}</li>
+              <li>Canvastavla 30 × 45 cm – {kronor(selection("canvas-30x45")!.product.price)}</li>
               <li>T-shirt för barn (XS–XL) – {kronor(selection("shirt-kids-white-m")!.product.price)}</li>
               <li>T-shirt för vuxna (unisex S–3XL) – {kronor(selection("shirt-unisex-white-m")!.product.price)}</li>
               <li>Hoodie för barn (XS–XL) – {kronor(selection("hoodie-kids-white-m")!.product.price)}</li>

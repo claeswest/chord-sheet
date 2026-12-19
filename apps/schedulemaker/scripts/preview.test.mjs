@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import ts from "typescript";
 import * as products from "../src/lib/posters.ts";
 import * as gelato from "../src/lib/gelato.ts";
+import * as textile from "../src/lib/textile.ts";
 
 // Run the actual order flow with in-memory storage and no network or credentials.
 function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
@@ -60,6 +61,7 @@ function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
     "@/lib/sheetState": { cleanState: state => state },
     "@/lib/gelato": gelato,
     "@/lib/posters": products,
+    "@/lib/textile": textile,
   };
   const source = readFileSync(new URL("../src/lib/posterOrders.ts", import.meta.url), "utf8");
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });

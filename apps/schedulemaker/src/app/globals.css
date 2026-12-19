@@ -2780,7 +2780,7 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   .shirt-colors, .shirt-fields { display: grid; grid-template-columns: auto auto; }
 }
 
-.dialog.poster .print-types { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.dialog.poster .print-types { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .print-types button {
   min-width: 0; padding: 8px 3px; border-radius: 12px; font-size: 13px;
   white-space: normal; overflow-wrap: anywhere; display: flex; flex-direction: column;
@@ -2802,8 +2802,23 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 90%; aspect-ratio: 297 / 210; background: white center / contain no-repeat;
 }
-.tall:is(.notebook,.poster) .product-art { width: 62%; aspect-ratio: 210 / 297; }
+.tall:is(.notebook,.poster,.hanger) .product-art { width: 62%; aspect-ratio: 210 / 297; }
 .poster > .product-art { box-shadow: 0 2px 6px #28213638; }
+/* A hanging poster: a wooden rail across the top and the bottom. */
+.hanger { --rail: #c9a57a; }
+.hanger[data-hanger="white"] { --rail: #f4f2ee; }
+.hanger[data-hanger="black"] { --rail: #2b2a2a; }
+.hanger[data-hanger="dark-wood"] { --rail: #5f3d2a; }
+.hanger .product-art { width: 80%; box-shadow: 0 3px 8px #28213633; }
+.hanger .product-art::before, .hanger .product-art::after {
+  content: ""; position: absolute; left: -4%; right: -4%; height: 6%;
+  background: var(--rail); border-radius: 2px; box-shadow: 0 1px 2px #0004;
+}
+.hanger .product-art::before { top: -2.5%; }
+.hanger .product-art::after { bottom: -2.5%; }
+/* A canvas: the front, and a sliver of its side to show the depth. */
+.canvas .product-art { width: 88%; aspect-ratio: 3 / 2; box-shadow: 0.22em 0.22em 0 #0000001f, 0 4px 12px #28213640; }
+.tall.canvas .product-art { width: 58%; aspect-ratio: 2 / 3; }
 .product-picture[data-frame] .product-art { outline: 0.3em solid #252525; box-shadow: 0 3px 12px #28213666; }
 .product-picture[data-frame="white"] .product-art { outline-color: white; }
 .product-picture[data-frame="dark-wood"] .product-art { outline-color: #65412e; }

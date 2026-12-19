@@ -18,6 +18,22 @@ const entries = [
     answer: "Ramen finns för A4. Vill du ha ett större schema kan du välja en affisch utan ram i A3 eller A2.",
   },
   {
+    id: "hanger", slug: "skolschema-affisch-upphangare", name: "Affisch med upphängare", title: "Skolschema på affisch med upphängare",
+    sizes: ["hanger-a3-natural-wood"], alt: "Elins skolschema på en A3-affisch mellan två trälister med ett snöre",
+    intro: "Häng upp veckan i barnrummet utan ram och glas. Affischen sitter mellan två trälister med ett snöre, så den är lätt att byta när terminen är slut.",
+    detail: "Matt affischpapper i A3 (30 × 42 cm), stående eller liggande. Listerna finns i natur, vitt, svart och mörkt trä.",
+    question: "Täcker trälisterna något av schemat?",
+    answer: "Listerna täcker en smal remsa upptill och nedtill. Vi lämnar extra luft där, så att rubriken och den sista lektionen syns. Kontrollera gärna i förhandsbilden från tryckeriet.",
+  },
+  {
+    id: "canvas", slug: "skolschema-canvastavla", name: "Canvastavla", title: "Skolschema som canvastavla",
+    sizes: ["canvas-30x45"], alt: "Elins stående skolschema på en canvastavla",
+    intro: "Ett schema som tål att hänga framme hela läsåret. Duken är spänd på en träram och kommer klar att sätta upp.",
+    detail: "Canvasduk på träram, 30 × 45 cm och 2 cm djup. Stående eller liggande. Kanterna får schemats bakgrundsfärg.",
+    question: "Viks schemat runt kanterna?",
+    answer: "Nej. Hela schemat hamnar på framsidan. Kanterna runt ramen får samma färg som schemats bakgrund.",
+  },
+  {
     id: "shirt", slug: "skolschema-tshirt", name: "T-shirt", title: "T-shirt med eget skolschema",
     sizes: ["shirt-kids-white-m", "shirt-unisex-white-m"], alt: "Vit T-shirt med ett liggande skolschema på bröstet",
     intro: "Ha veckans lektioner på tröjan. Sätt schemat på bröstet eller välj ryggtryck så att en kompis kan läsa vad som står på tur.",

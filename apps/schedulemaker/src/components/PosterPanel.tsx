@@ -6,7 +6,7 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, selection, type CartLine, type PosterOffer, colors, frames, type Frame, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { kronor, selection, type CartLine, type PosterOffer, colors, frames, type Frame, hangers, type Hanger, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import { paperOf, type SheetState } from "@/lib/sheetState";
 import { storefront, type ShopItem } from "@/lib/storefront";
 
@@ -25,8 +25,14 @@ function previewArt(preview: Preview, kind: Kind) {
   return preview[kind] ?? preview.poster;
 }
 
-function ProductPicture({ kind, color, preview, landscape, frame, back }: {
+/** Wall products show the sheet itself, dressed by CSS; the rest sit on a photo. */
+/** The hanger rails as the catalogue pictures paint them. */
+const RAILS: Record<Hanger, string> = { "natural-wood": "#c9a57a", white: "#f4f2ee", black: "#2b2a2a", "dark-wood": "#5f3d2a" };
+const onWall = (kind: Kind) => kind === "poster" || kind === "hanger" || kind === "canvas";
+
+function ProductPicture({ kind, color, preview, landscape, frame, hanger, back }: {
   frame?: Frame;
+  hanger?: Hanger;
   back?: boolean;
   kind: Kind;
   color: Color;
@@ -35,7 +41,7 @@ function ProductPicture({ kind, color, preview, landscape, frame, back }: {
 }) {
   const art = previewArt(preview, kind);
   return (
-    <span aria-hidden data-frame={frame} data-back={back || undefined} className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
+    <span aria-hidden data-frame={frame} data-hanger={hanger} data-back={back || undefined} className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
       {kind === "sweatshirt" || back ? (
         <svg viewBox="0 0 100 100" className="garment-shape" data-color={color}>
           <path fill="#fdfdfd" stroke="#cbcbd3" d={kind === "shirt"
@@ -45,7 +51,7 @@ function ProductPicture({ kind, color, preview, landscape, frame, back }: {
           <path fill="none" stroke="#d4d4da" d="M26 87 Q50 90 74 87 M23 15 Q30 28 26 48 M77 15 Q70 28 74 48" />
           {kind === "hoodie" && <path fill="#eeeef2" stroke="#c7c7cf" d="M34 14 Q32 1 50 2 Q68 1 66 14 L62 24 50 30 38 24Z" />}
         </svg>
-      ) : kind !== "poster" && (
+      ) : !onWall(kind) && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base" data-color={kind === "notebook" ? "white" : color} />
       )}
@@ -88,7 +94,7 @@ export function PersonalProducts({ state, selected, onPick }: {
         {items.map(item => {
           const variant = selection(item.sizes[0])!.product;
           return <button key={item.id} type="button" onClick={() => onPick(item)}>
-            <ProductPicture kind={variant.kind} frame={variant.frame} color={variant.color ?? "white"}
+            <ProductPicture kind={variant.kind} frame={variant.frame} hanger={variant.hanger} color={variant.color ?? "white"}
               landscape={!state.paper.endsWith("portrait")} preview={{ poster: capture.image }} />
             <strong>{item.name}</strong><span>{item.priceLabel}</span>
           </button>;
@@ -329,6 +335,7 @@ export default function PosterPanel({
   const [size, setSize] = useState(initial?.kind === "poster" ? initial.size : "a3");
   const [kind, setKind] = useState<Kind>(initial?.kind ?? "poster");
   const [productColors, setProductColors] = useState(defaultColors);
+  const [hanger, setHanger] = useState<Hanger>("natural-wood");
   const [cut, setCut] = useState<Cut>("kids");
   const [garment, setGarment] = useState("M");
   const [back, setBack] = useState(false);
@@ -340,7 +347,8 @@ export default function PosterPanel({
   const chosen = options.find(o => {
     if (kind === "poster") return o.size === size;
     if (kind === "bag") return o.color === selectedColor;
-    if (kind === "notebook") return true;
+    if (kind === "notebook" || kind === "canvas") return true;
+    if (kind === "hanger") return o.hanger === hanger;
     return variants.includes(o) && o.name === garment;
   }) ?? variants.find(o => o.name === "M") ?? options[0];
   const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
@@ -436,7 +444,7 @@ export default function PosterPanel({
                     const product = offer.find(o => o.size === size)!;
                     return (
                       <li key={size}>
-                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} back={product.back} frame={product.frame} />
+                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} back={product.back} frame={product.frame} hanger={product.hanger} />
                         <div>
                           <strong>{product.label}</strong>
                           <div className="hint">{kronor(product.price)} per styck</div>
@@ -478,14 +486,14 @@ export default function PosterPanel({
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
               onClick={() => { setKind(id); setError(null); }}>
-              <ProductPicture kind={id} color={productColors[id] ?? "white"} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
+              <ProductPicture kind={id} color={productColors[id] ?? "white"} hanger={id === "hanger" ? hanger : undefined} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
               <span>{kinds[id]}</span>
             </button>
           ))}
         </div>
         <div className="product-config">
           <figure>
-            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} back={chosen.back} frame={chosen.frame} />
+            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} back={chosen.back} frame={chosen.frame} hanger={chosen.hanger} />
             <figcaption aria-live="polite">
               {previewArt(preview, kind) ? "Ungefärlig förhandsvisning"
                 : preview[kind] === null && preview.poster === null ? "Förhandsvisningen kunde inte skapas."
@@ -495,6 +503,21 @@ export default function PosterPanel({
           <div>
         {kind === "notebook" ? (
           <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
+        ) : kind === "hanger" ? (
+          <>
+            <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på matt affischpapper i A3 (30 × 42 cm) och hängs upp mellan två trälister med ett snöre.
+              Listerna täcker en smal remsa upptill och nedtill, så vi lämnar lite extra luft där.</p>
+            <div className="shirt-colors" role="group" aria-label="Färg på listerna">
+              {(Object.keys(hangers) as Hanger[]).map(id => (
+                <button key={id} type="button" disabled={busy} aria-pressed={hanger === id} onClick={() => setHanger(id)}>
+                  <span style={{ backgroundColor: RAILS[id] }} />{hangers[id]}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : kind === "canvas" ? (
+          <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på canvasduk, spänd på en träram och klar att hänga upp.
+            Framsidan är 30 × 45 cm. Kanterna får schemats bakgrundsfärg, så inget av schemat viks runt ramen.</p>
         ) : kind !== "poster" ? (
           <>
             <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på {chosen.back ? "ryggen" : "framsidan"}. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>

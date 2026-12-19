@@ -7,7 +7,8 @@ import { logActivity } from "@/lib/activity";
 import { SITE_URL } from "@/lib/site";
 import { placeOrder, splitName, deleteDraft, inspectPrint, submitDraft } from "@/lib/gelato";
 import { cleanState, type SheetState } from "@/lib/sheetState";
-import { NOTEBOOK_PAGES, KEEP_DAYS, readCart, isPosterSize, POSTER_COUNTRIES, kronor, orientationOf, posterPaper, type Kind, type priceCart } from "@/lib/posters";
+import { NOTEBOOK_PAGES, KEEP_DAYS, readCart, selection, POSTER_COUNTRIES, kronor, orientationOf, posterPaper, productPaper, type Kind, type Product, type priceCart } from "@/lib/posters";
+import { isTextile } from "@/lib/textile";
 
 // A preview is a Gelato draft. Only a verified, approved file can open Stripe.
 // The paid webhook and the thank-you page race to submit that same draft.
@@ -51,7 +52,7 @@ function printSpec(reference: string, paper: string, cart: Cart, token: string) 
       quantity,
       productUid: product.productUid[orientationOf(paper)],
       back: product.back,
-      fit: product.kind !== "poster" && product.kind !== "notebook",
+      fit: isTextile(product.kind),
       pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
       fileUrl: fileUrl(index === 0 ? token : token + "." + index),
     })),
@@ -59,7 +60,18 @@ function printSpec(reference: string, paper: string, cart: Cart, token: string) 
 }
 
 function itemPaper(size: string, paper: string) {
-  return posterPaper(isPosterSize(size) ? size : "a4", paper);
+  const product = selection(size)?.product;
+  return product ? productPaper(product, paper) : posterPaper("a4", paper);
+}
+
+/** What Stripe's checkout says under each line. */
+function lineDescription(product: Product, paper: string) {
+  const way = orientationOf(paper) === "portrait" ? "stående" : "liggande";
+  if (product.kind === "notebook") return "Schemat på omslaget, linjerade sidor. Frakt ingår.";
+  if (product.kind === "hanger") return `Affisch med upphängare i trä, ${way}. Frakt ingår.`;
+  if (product.kind === "canvas") return `Canvas på träram, ${way}. Frakt ingår.`;
+  if (product.kind !== "poster") return `Schemat trycks på ${product.back ? "ryggen" : "framsidan"}. Frakt ingår.`;
+  return `${product.frame ? "Inramad affisch" : "Tryckt på affischpapper"}, ${way}. Frakt ingår.`;
 }
 
 export async function beginPreview(input: SheetState, cart: Cart, userId: string | null) {
@@ -134,7 +146,7 @@ export async function start(id: string, approval: string, email: string | null, 
         tax_behavior: "inclusive",
         product_data: {
           name: `Schemat – ${product.label}`,
-          description: product.kind === "notebook" ? "Schemat på omslaget, linjerade sidor. Frakt ingår." : product.kind !== "poster" ? `Schemat trycks på ${product.back ? "ryggen" : "framsidan"}. Frakt ingår.` : `${product.frame ? "Inramad affisch" : "Tryckt på affischpapper"}, ${orientationOf(paper) === "portrait" ? "stående" : "liggande"}. Frakt ingår.`,
+          description: lineDescription(product, paper),
         },
       },
     })),

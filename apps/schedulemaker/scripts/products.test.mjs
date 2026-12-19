@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { printPdf } from "../src/lib/printPdf.ts";
 import { PDFDocument, PDFName } from "pdf-lib";
-import { NOTEBOOK_PAGES, selection, readSelection, posterOffer } from "../src/lib/posters.ts";
+import { NOTEBOOK_PAGES, selection, readSelection, posterOffer, productPaper, printMargins } from "../src/lib/posters.ts";
 import { placeOrder } from "../src/lib/gelato.ts";
 
 test("catalogue, totals and stored order selections", () => {
@@ -11,7 +11,7 @@ test("catalogue, totals and stored order selections", () => {
     process.env[key] = "test";
   }
   const offer = posterOffer();
-  assert.equal(offer.length, 236);
+  assert.equal(offer.length, 241);
   assert.equal(new Set(offer.map(o => o.size)).size, offer.length);
   for (const variant of offer) {
     for (const n of [1, 3, 10]) {
@@ -117,4 +117,22 @@ test("every textile respects the selected orientation for A3 and A4", () => {
       assert.ok(landscape.wMm > landscape.hMm);
     }
   }
+});
+
+test("hangers and canvases get their own print layout and Gelato product", () => {
+  const hanger = selection("hanger-a3-dark-wood").product;
+  assert.equal(hanger.productUid.portrait, "wall_hanging_poster_310-mm_dark-wood_wood_w14xt20-mm_a3_200-gsm-80lb-uncoated_4-0_ver");
+  assert.equal(hanger.productUid.landscape, "wall_hanging_poster_450-mm_dark-wood_wood_w14xt20-mm_a3_200-gsm-80lb-uncoated_4-0_hor");
+  const canvas = selection("canvas-30x45").product;
+  assert.match(canvas.productUid.landscape, /^canvas_300x450-mm-12x18-inch_canvas_wood-fsc-slim_4-0_hor$/);
+  // The sheet is laid out on these papers (lib/sheetState.ts), and the file is
+  // the paper plus its margins: an A3 with bleed, a canvas front with Gelato's wrap.
+  assert.equal(productPaper(hanger, "a4-portrait"), "hanger-a3-portrait");
+  assert.equal(productPaper(canvas, "a3-landscape"), "canvas-landscape");
+  assert.equal(productPaper(selection("a2").product, "a4-landscape"), "a2-landscape");
+  assert.deepEqual(printMargins("hanger"), { x: 4, y: 19, trim: 4 });
+  assert.deepEqual(printMargins("canvas"), { x: 49, y: 49, trim: 49 });
+  assert.deepEqual(printMargins("poster"), { x: 4, y: 4, trim: 4 });
+  assert.deepEqual(printMargins("shirt"), { x: 0, y: 0, trim: 0 });
+  assert.equal(productPaper(selection("shirt-kids-red-m").product, "a3-portrait"), "a4-portrait");
 });

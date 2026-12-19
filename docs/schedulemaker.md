@@ -2173,6 +2173,16 @@ from `/api/poster/file/<token>`.
   layouts. A single-area PDF over 4.5 MB falls back to lossless 300 dpi PNG.
   The notebook requires a 32-page PDF. Check new layouts in Gelato's draft
   preview before sending a paid order.
+- Added 19 Dec 2026 to make nine products on `/produkter`: an A3 poster on a
+  wooden hanger (399 kr, four rail colours) and a 30 × 45 cm slim canvas
+  (499 kr), both printed in Germany. Each has its own paper in
+  `lib/sheetState.ts` and its own margins in `printMargins` (lib/posters.ts).
+  The hanger's rails cover about 10 mm of the paper top and bottom, so the
+  sheet is laid out 30 mm shorter and centred, with 4 mm bleed as on a
+  poster. The canvas file is the 300 × 450 front plus Gelato's 49 mm wrap on
+  every side (34 mm round a 2 cm stretcher, 15 mm behind it), painted in the
+  paper colour so no part of the schedule folds round the edge. The
+  catalogue pictures are drawn from the sample in poster.png and notebook.png.
 - Product: Gelato's matt 200 g paper (`200-gsm-uncoated`), printed in Sweden;
   Gelato promises 10–20 days, so the dialog and terms say "cirka 2–3 veckor".
   Prices 189 kr (A4) and 239 kr (A3), set by the owner on 17 Dec 2026.

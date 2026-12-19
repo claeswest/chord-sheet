@@ -273,7 +273,7 @@ export default function PrivacyPage() {
             veta att du har betalat, inte med vilket kort. Beställer du ett tryck får Stripe namn, adress och e-postadress av dig.
           </li>
           <li>
-            <strong>Gelato</strong>, ett norskt företag, trycker och skickar affischer, kläder, tygkassar och anteckningsböcker. Gelato får
+            <strong>Gelato</strong>, ett norskt företag, trycker och skickar affischer, canvastavlor, kläder, tygkassar och anteckningsböcker. Gelato får
             schemat som bild, och namn, adress och e-postadress för att kunna skicka varan.
             Gelato låter ett av sina tryckerier trycka den, så nära dig som möjligt.
           </li>

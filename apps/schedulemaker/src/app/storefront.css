@@ -52,7 +52,8 @@
   background-repeat: no-repeat round;
   pointer-events: none;
 }
-.shop-hoodie, .shop-frame { background: #f8efe2; }
+.shop-hoodie, .shop-frame, .shop-canvas { background: #f8efe2; }
+.shop-hanger { background: #eef0f6; }
 .shop-bag { background: #e4f2ed; }
 .shop-name { padding: 14px 8px 3px; font: 600 clamp(15px,1.5vw,18px) var(--font-site); overflow-wrap: anywhere; }
 .shop-price { padding: 0 8px; color: #545064; font-size: 15px; margin-top: auto; }

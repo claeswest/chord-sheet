@@ -3,7 +3,7 @@ import { clearTextileBackground, textileBounds, isTextile, textileLayout } from 
 import type { Kind } from "@/lib/posters";
 import type { Browser } from "puppeteer-core";
 import { paperOf, type SheetState } from "@/lib/sheetState";
-import { BLEED_MM, NOTEBOOK_PAGES, POSTER_DPI } from "@/lib/posters";
+import { BLEED_MM, NOTEBOOK_PAGES, POSTER_DPI, printMargins } from "@/lib/posters";
 import { closeBrowser, launch, openSheet } from "@/lib/printBrowser";
 import { printPdf } from "@/lib/printPdf";
 
@@ -17,12 +17,14 @@ export async function printFile(state: SheetState, origin: string, kind: Kind): 
   const paper = paperOf(state.paper);
   const textile = isTextile(kind) ? kind : undefined;
   const { wMm, hMm } = textile ? textileLayout(textile, state.paper) : { wMm: parseInt(paper.w, 10), hMm: parseInt(paper.h, 10) };
-  const bleed = kind === "poster" ? BLEED_MM : 0;
-  const pad = bleed * PX_PER_MM;
-  // The page's own box: the sheet plus the bleed, and room to spare.
+  // Bleed round a poster; more above and below on a hanger, clear of its
+  // rails; a canvas's wrap. All of it in the sheet's paper colour.
+  const margin = printMargins(kind);
+  const pad = { x: margin.x * PX_PER_MM, y: margin.y * PX_PER_MM };
+  // The page's own box: the sheet plus the margins, and room to spare.
   const viewport = {
-    width: Math.ceil((wMm + 2 * bleed) * PX_PER_MM) + 40,
-    height: Math.ceil((hMm + 2 * bleed) * PX_PER_MM) + 40,
+    width: Math.ceil((wMm + 2 * margin.x) * PX_PER_MM) + 40,
+    height: Math.ceil((hMm + 2 * margin.y) * PX_PER_MM) + 40,
     deviceScaleFactor: SCALE,
   };
 
@@ -39,7 +41,7 @@ export async function printFile(state: SheetState, origin: string, kind: Kind): 
     });
 
     step = "painting the bleed";
-    const at = await page.evaluate((padPx) => {
+    const at = await page.evaluate((padPx: { x: number; y: number }) => {
       const sheet = document.querySelector(".sheet") as HTMLElement | null;
       if (!sheet) return null;
       const paperColour = getComputedStyle(sheet).backgroundColor;
@@ -47,7 +49,7 @@ export async function printFile(state: SheetState, origin: string, kind: Kind): 
         el.style.background = paperColour;
         el.style.margin = "0";
       }
-      document.body.style.padding = `${padPx}px`;
+      document.body.style.padding = `${padPx.y}px ${padPx.x}px`;
       const app = document.querySelector(".app") as HTMLElement | null;
       if (app) {
         app.style.padding = "0";
@@ -58,9 +60,9 @@ export async function printFile(state: SheetState, origin: string, kind: Kind): 
     }, pad);
     if (!at) throw new Error("the print page has no sheet");
 
-    const width = wMm + 2 * bleed;
-    const height = hMm + 2 * bleed;
-    const clip = { x: at.x - pad, y: at.y - pad, width: width * PX_PER_MM, height: height * PX_PER_MM };
+    const width = wMm + 2 * margin.x;
+    const height = hMm + 2 * margin.y;
+    const clip = { x: at.x - pad.x, y: at.y - pad.y, width: width * PX_PER_MM, height: height * PX_PER_MM };
     const screenshot = () => page.screenshot({ type: "png", captureBeyondViewport: true, clip });
     const transparent = textile && at.paperColour === "rgb(255, 255, 255)";
     // Measure the white border with the same algorithm as the product picker.
@@ -86,14 +88,14 @@ export async function printFile(state: SheetState, origin: string, kind: Kind): 
       document.body.appendChild(style);
     }, `
       @page { size: ${width}mm ${height}mm; margin: 0; }
-      .app { position: fixed; top: ${bleed}mm; left: ${bleed}mm; width: ${wMm}mm; }
+      .app { position: fixed; top: ${margin.y}mm; left: ${margin.x}mm; width: ${wMm}mm; }
       body { padding: 0 !important; }
     `);
     const source = await page.pdf({ preferCSSPageSize: true, printBackground: true,
       tagged: false, timeout: left() });
     step = "assembling the print PDF";
     const book = kind === "notebook";
-    const bytes = await printPdf(source, { width, height, bounds, bleed: book ? BLEED_MM : bleed,
+    const bytes = await printPdf(source, { width, height, bounds, bleed: book ? BLEED_MM : margin.trim,
       bookPages: book ? NOTEBOOK_PAGES : undefined });
     if (bytes.length <= MAX_FILE_BYTES || book) return { bytes, mime: "application/pdf" };
 
