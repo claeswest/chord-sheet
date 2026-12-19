@@ -1,3 +1,4 @@
+import ProductShowcase from "@/components/ProductShowcase";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,6 +86,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </p>
       </section>
 
+      <ProductShowcase guide={guide.slug} />
       <nav className="guide-more" aria-label="Läs också">
         <h2>Läs också</h2>
         <ul>

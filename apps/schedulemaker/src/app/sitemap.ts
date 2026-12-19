@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { GUIDES } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
+import { storefront } from "@/lib/storefront";
 
 // The pages a search engine should know about, and no others: the start page,
 // the five in lib/guides.tsx, and the two that explain the site. The editor,
@@ -10,6 +11,11 @@ import { SITE_URL } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/produkter`, changeFrequency: "weekly", priority: 0.9 },
+    ...storefront.map(item => ({
+      url: SITE_URL + item.href, images: [SITE_URL + item.image],
+      changeFrequency: "monthly" as const, priority: 0.8,
+    })),
     ...GUIDES.map((g) => ({
       url: `${SITE_URL}/${g.slug}`,
       changeFrequency: "monthly" as const,

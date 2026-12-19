@@ -6,8 +6,9 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, type CartLine, type PosterOffer, colors, frames, type Frame, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
-import type { SheetState } from "@/lib/sheetState";
+import { kronor, selection, type CartLine, type PosterOffer, colors, frames, type Frame, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { paperOf, type SheetState } from "@/lib/sheetState";
+import { storefront, type ShopItem } from "@/lib/storefront";
 
 // Undefined while rendering, null if capture failed.
 type Preview = Partial<Record<Kind, string | null>>;
@@ -48,6 +49,47 @@ function ProductPicture({ kind, color, preview, landscape, frame, back }: {
       )}
     </span>
   );
+}
+
+// A single small, local capture for the strip. Only the order dialog needs
+// the individually fitted textile layouts. Nothing is sent to Gelato here.
+export function PersonalProducts({ state, selected, onPick }: {
+  state: SheetState; selected?: ShopItem; onPick: (item: ShopItem) => void;
+}) {
+  const [capture, setCapture] = useState<{ state: SheetState; image: string }>();
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let active = true;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      const paper = paperOf(state.paper);
+      sheetCanvas({ wMm: parseInt(paper.w), hMm: parseInt(paper.h) }, 160_000)
+        .then(({ canvas }) => {
+          if (active) setCapture({ state, image: canvas.toDataURL("image/png") });
+        }).catch(() => { /* Keep the catalogue link if this browser cannot capture the sheet. */ });
+    }, { rootMargin: "200px" });
+    observer.observe(section.current!);
+    return () => { active = false; observer.disconnect(); };
+  }, [state]);
+  const items = selected ? [selected, ...storefront.filter(item => item !== selected)] : storefront;
+  return <section ref={section} className="personal-products no-print">
+    <h2>Ditt schema i tryck</h2>
+    {capture?.state === state && <>
+      <p>Välj en produkt för att se fler alternativ. Bilderna visar ungefär hur trycket blir.</p>
+      <div className="personal-row">
+        {items.map(item => {
+          const variant = selection(item.sizes[0])!.product;
+          return <button key={item.id} type="button" onClick={() => onPick(item)}>
+            <ProductPicture kind={variant.kind} frame={variant.frame} color={variant.color ?? "white"}
+              landscape={!state.paper.endsWith("portrait")} preview={{ poster: capture.image }} />
+            <strong>{item.name}</strong><span>{item.priceLabel}</span>
+          </button>;
+        })}
+      </div>
+    </>}
+    <Link href="/produkter">Läs mer om produkterna →</Link>
+  </section>;
 }
 
 type Proof = { id: string; images: string[]; approval: string };
@@ -212,6 +254,8 @@ function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
 }
 
 export default function PosterPanel({
+  initialSize,
+  directPick,
   offer,
   cart,
   setCart,
@@ -220,6 +264,8 @@ export default function PosterPanel({
   onClose,
 }: {
   offer: PosterOffer;
+  initialSize?: string;
+  directPick?: boolean;
   cart: CartLine[];
   setCart: (lines: CartLine[]) => void;
   state: SheetState;
@@ -272,8 +318,9 @@ export default function PosterPanel({
     });
     return () => { active = false; };
   }, [pending, state.paper]);
-  const [size, setSize] = useState("a3");
-  const [kind, setKind] = useState<Kind>("poster");
+  const initial = offer.find(o => o.size === initialSize);
+  const [size, setSize] = useState(initial?.kind === "poster" ? initial.size : "a3");
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? "poster");
   const [bagColor, setBagColor] = useState<Color>("natural");
   const [cut, setCut] = useState<Cut>("kids");
   const [color, setColor] = useState<Color>("white");
@@ -291,7 +338,7 @@ export default function PosterPanel({
     return variants.includes(o) && o.name === garment;
   }) ?? variants.find(o => o.name === "M") ?? options[0];
   const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
-  const [showCart, setShowCart] = useState(cart.length > 0);
+  const [showCart, setShowCart] = useState(cart.length > 0 && !directPick);
   const dialog = useRef<HTMLDivElement>(null);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
   const total = cart.reduce((sum, line) => sum + offer.find(o => o.size === line.size)!.price * line.quantity, 0);

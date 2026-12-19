@@ -9,7 +9,7 @@
 // carrying a child's name, class, school and daily movements, the cheapest way
 // to look after it is not to have it.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,7 +34,8 @@ import {
   ShareIcon,
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
-import PosterPanel from "@/components/PosterPanel";
+import PosterPanel, { PersonalProducts } from "@/components/PosterPanel";
+import { shopItem, type ShopItem } from "@/lib/storefront";
 import { kronor, type PosterOffer, type CartLine } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -235,6 +236,11 @@ export default function SchedulerApp({
   const [cart, setCart] = useState<CartLine[]>([]);
   const cartLabel = cart.length ? `Varukorg (${cart.reduce((sum, line) => sum + line.quantity, 0)})` : "Beställ tryck";
   const [ordering, setOrdering] = useState(false);
+  const [product, setProduct] = useState<ShopItem>();
+  const [directPick, setDirectPick] = useState(false);
+  const printState = useMemo(() => schedule && ({
+    schedule, glossary, theme, paper, ink, icons, illustration, caps, details,
+  }), [schedule, glossary, theme, paper, ink, icons, illustration, caps, details]);
   /** A PDF is being drawn. It takes a second or two, and a second press would start another. */
   const [makingPdf, setMakingPdf] = useState(false);
   // A schedule that arrived in a link while this browser already holds one.
@@ -346,9 +352,7 @@ export default function SchedulerApp({
   }, []);
 
   /** Everything a save sends, as text — also what "has it changed since?" compares. */
-  const sheetNow = schedule
-    ? JSON.stringify({ schedule, glossary, theme, paper, ink, icons, illustration, caps, details } satisfies SheetState)
-    : null;
+  const sheetNow = printState ? JSON.stringify(printState) : null;
   const unsaved = sheetNow !== null && sheetNow !== savedAs;
 
   useEffect(() => {
@@ -670,6 +674,7 @@ export default function SchedulerApp({
   // Arriving at the editor straight from a read: pick up the photograph.
   // Arriving at the start page from a link that could not be read: say so.
   useEffect(() => {
+    setProduct(shopItem(new URLSearchParams(window.location.search).get("produkt")));
     if (view === "editor") {
       if (heldSource) setSource(heldSource);
       heldSource = null;
@@ -740,7 +745,7 @@ export default function SchedulerApp({
           /* no storage: the editor will find nothing and send them back here */
         }
         leaving = true;
-        router.push("/schema");
+        router.push(product ? "/schema?produkt=" + product.slug : "/schema");
       }
     } catch {
       setError("Vi når inte fram just nu. Kolla internetuppkopplingen och försök igen.");
@@ -1151,6 +1156,8 @@ export default function SchedulerApp({
 
       {view === "start" && (
         <Landing
+          product={product}
+          hasSchedule={!!schedule}
           busy={busy}
           phase={phase}
           error={error}
@@ -1251,6 +1258,9 @@ export default function SchedulerApp({
             )}
           </div>
 
+          {editing && posters && product && <p className="shop-selection no-print">
+            Du har valt <strong>{product.name}</strong>. Kontrollera schemat och gå vidare till Skriv ut för att välja tryck.
+          </p>}
           {/* In the order the job is done: what the sheet looks like first,
               then the buttons. Print used to sit above the settings, which is
               pressing the button before choosing what it prints. Back is on
@@ -1462,8 +1472,8 @@ export default function SchedulerApp({
                       <button type="button" className="linklike" onClick={() => setOrdering(true)}>
                         {cartLabel}
                       </button>{" "}
-                      – med frakt,{" "}
-                      <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span>
+                      {product && !cart.length ? <>– {product.name} · {product.priceLabel}</> :
+                        <>– med frakt, <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span></>}
                     </p>
                   )}
                 </>
@@ -1602,6 +1612,8 @@ export default function SchedulerApp({
               />
             </div>
           </FitToWidth>
+          {!editing && posters && printState && <PersonalProducts state={printState} selected={product}
+            onPick={item => { setProduct(item); setDirectPick(true); setOrdering(true); }} />}
 
           {openLesson && (
             <LessonEditor
@@ -1612,14 +1624,16 @@ export default function SchedulerApp({
             />
           )}
 
-          {ordering && posters && schedule && (
+          {ordering && posters && printState && (
             <PosterPanel
+              initialSize={product?.sizes[0]}
+              directPick={directPick}
               offer={posters}
               cart={cart}
               setCart={setCart}
-              state={{ schedule, glossary, theme, paper, ink, icons, illustration, caps, details }}
+              state={printState}
               triedStyle={trying?.name ?? null}
-              onClose={() => setOrdering(false)}
+              onClose={() => { setDirectPick(false); setOrdering(false); }}
             />
           )}
 

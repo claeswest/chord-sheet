@@ -20,6 +20,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import ProductShowcase from "./ProductShowcase";
+import type { ShopItem } from "@/lib/storefront";
 import ScheduleSheet from "./ScheduleSheet";
 import FitToWidth from "./FitToWidth";
 import Check from "./Check";
@@ -416,6 +418,8 @@ const SPECIMENS: {
 ];
 
 export default function Landing({
+  product,
+  hasSchedule,
   busy,
   phase,
   error,
@@ -442,6 +446,8 @@ export default function Landing({
   google = false,
 }: {
   busy: boolean;
+  product?: ShopItem;
+  hasSchedule: boolean;
   phase: null | "open" | "shrink" | "read";
   error: string | null;
   onPhoto: (file: File) => void;
@@ -638,15 +644,18 @@ export default function Landing({
             Ett skolschema som barnen <span className="hl">faktiskt kan läsa</span>
           </h1>
           <p className="lead">
-            Fota schemat som kom hem från skolan. Efter några minuter har du ett tydligt,
-            färgglatt schema där det står Matematik och Karin i stället för MA och KRN – redo
-            för kylskåpet.
+            Fota skolans schema och byt koder mot tydliga namn och färger. Skriv ut gratis
+            eller få schemat tryckt på en affisch, T-shirt eller tygkasse och levererat hem.
           </p>
 
-          <div className="upload-panel" ref={panel}>
+          <div className="upload-panel" ref={panel} id="skapa">
             {/* The whole job, before it starts: this is step one of three. */}
             <Stepper current={1} />
-            <h2>Börja här</h2>
+            <h2>{product ? product.title : "Börja här"}</h2>
+            {product && <p className="shop-selection">
+              Du har valt <strong>{product.name}</strong>. Valet följer med till Beställ tryck.
+              {hasSchedule && <> <Link href={"/schema?produkt=" + product.slug}>Använd mitt befintliga schema →</Link></>}
+            </p>}
             <p className="upload-hint">Ett vanligt mobilfoto funkar fint – lite snett är helt okej.</p>
             <div className="start">
               {/* The input is transparent and laid over the label rather than
@@ -684,6 +693,7 @@ export default function Landing({
               <p className="free-line">
                 Gratis <span aria-hidden>·</span> Inget konto behövs
               </p>
+              {!working && <Link className="shop-secondary" href="/produkter">Se produkter</Link>}
               <p className="or" role="status">
                 {working ? (
                   waiting
@@ -1038,6 +1048,7 @@ export default function Landing({
         </figure>
       </section>
 
+      <ProductShowcase />
       <section className="steps" aria-labelledby="steps-heading">
         <h2 id="steps-heading">Från foto till kylskåp i tre steg</h2>
         <p className="lead">Det tar några minuter, och du behöver inget konto.</p>
@@ -1169,6 +1180,8 @@ export default function Landing({
           Ett skolschema säger var ett barn är varje timme. Därför är appen byggd så att vi har så
           lite av det som möjligt.
         </p>
+        <p>Produktbilderna i redigeraren skapas i din webbläsare. När du förhandsgranskar
+          varukorgen skickas tryckfilerna till Gelato. <Link href="/integritet">Så hanterar vi dina uppgifter</Link></p>
         <dl className="keeps">
           <div>
             <dt>Inget konto behövs</dt>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lexend, Lora, Caveat, Shrikhand, Bebas_Neue, Pixelify_Sans, Oxanium, Inter, Fredoka, Chewy, Berkshire_Swash } from "next/font/google";
 import "./globals.css";
+import "./storefront.css";
 import { SITE_URL } from "@/lib/site";
 
 const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });

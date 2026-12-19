@@ -83,6 +83,7 @@ export default async function PosterPage({
         ) : (
           <section>
             <h1>Beställ ditt schema i tryck</h1>
+            <p><Link href="/produkter">Se bilder och välj produkt →</Link></p>
             <p className="lead">
               Gör schemat färdigt här på sidan och välj sedan <strong>Beställ tryck</strong> i sista
               steget. Lägg en eller flera produkter i varukorgen. När du har godkänt förhandsbilderna från Gelato går du vidare till betalning.

@@ -92,7 +92,7 @@ export default function SiteHeader({
    * things to do are left out where they would lead to where you are: "Nytt
    * schema" on "start", "Logga in" on "login" (two pages).
    */
-  current: "start" | "editor" | "saved" | "admin" | "login" | "other";
+  current: "start" | "editor" | "saved" | "admin" | "login" | "other" | "products";
   /**
    * In the editor, which of the two things is being done: making a schedule
    * ("new") or working on one opened from the list ("saved"). For a saved one
@@ -188,6 +188,7 @@ export default function SiteHeader({
       </div>
 
       <nav className="site-nav" aria-label="Sidor">
+        <Link href="/produkter" aria-current={here("products")}>Produkter</Link>
         {/* The start page is where a new schedule begins, so there this is
             left out. From the editor it does not cost the schedule that is
             open: that stays until a new one is uploaded in its place. */}
