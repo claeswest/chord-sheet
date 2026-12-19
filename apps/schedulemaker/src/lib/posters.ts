@@ -94,7 +94,8 @@ export function posterPaper(size: PosterSize, paper: string): string {
   return `${size}-${paper.endsWith("portrait") ? "portrait" : "landscape"}`;
 }
 
-export function orientationOf(paper: string): "portrait" | "landscape" {
+export type Orientation = "portrait" | "landscape";
+export function orientationOf(paper: string): Orientation {
   return paper.endsWith("portrait") ? "portrait" : "landscape";
 }
 
@@ -183,6 +184,7 @@ export type Product = {
   color?: Color;
   frame?: Frame;
   hanger?: Hanger;
+  cover?: Orientation;
   back?: boolean;
   productUid: { portrait: string; landscape: string };
 };
@@ -249,8 +251,15 @@ for (const color of Object.keys(colors) as Color[]) {
     }
   }
 }
-add({ kind: "notebook", size: "notebook-a5", name: "A5", label: "Spiralbunden anteckningsbok A5", price: 34900 },
-  "wire-o-multi-page-brochures_pf_a5_pt_90-gsm-uncoated_cl_4-4_bt_wire-o-left_cpt_300-gsm-uncoated_ver");
+// Older carts use the editor's orientation. New covers keep their own layout
+// even if the customer later changes the paper for the rest of the cart.
+const notebook = { kind: "notebook", name: "A5", label: "Spiralbunden anteckningsbok A5", price: 34900 } as const;
+const notebookUid = "wire-o-multi-page-brochures_pf_a5_pt_90-gsm-uncoated_cl_4-4_bt_wire-o-left_cpt_300-gsm-uncoated_ver";
+add({ ...notebook, size: "notebook-a5" }, notebookUid);
+for (const cover of ["portrait", "landscape"] as const) {
+  add({ ...notebook, size: "notebook-a5-" + cover, cover,
+    label: notebook.label + (cover === "portrait" ? " · stående schema" : " · liggande schema") }, notebookUid);
+}
 
 export function selection(size: unknown, quantity: unknown = 1) {
   const product = typeof size === "string" && products.get(size);
@@ -301,7 +310,8 @@ export type PosterOffer = Omit<Product, "productUid">[];
 
 export function posterOffer(): PosterOffer | null {
   if (!postersEnabled()) return null;
-  return Array.from(products.values(), ({ productUid: _uid, ...offer }) => offer);
+  return Array.from(products.values()).filter(p => p.kind !== "notebook" || p.cover)
+    .map(({ productUid: _uid, ...offer }) => offer);
 }
 
 /** "149 kr". */

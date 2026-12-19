@@ -67,11 +67,11 @@ const entries = [
   },
   {
     id: "notebook", slug: "personlig-anteckningsbok", name: "Anteckningsbok", title: "Personlig anteckningsbok med skolschema",
-    sizes: ["notebook-a5"], alt: "Elins stående skolschema på omslaget till en anteckningsbok i A5",
+    sizes: ["notebook-a5-portrait"], alt: "Elins stående skolschema på omslaget till en anteckningsbok i A5",
     intro: "Samla läxor, provdatum och kom ihåg-listor i en bok med schemat på omslaget. Du ser nästa lektion utan att öppna boken.",
     detail: "Spiralbunden A5 med 28 linjerade sidor för anteckningar. Schemat trycks på framsidan.",
-    question: "Vad händer med ett liggande schema?",
-    answer: "Vi vrider det ett kvarts varv för att utnyttja omslaget. Vill du läsa schemat med spiralen till vänster väljer du stående format.",
+    question: "Kan jag välja ett liggande schema?",
+    answer: "Ja. Stående är förvalt så att du kan läsa schemat med spiralen till vänster. Välj Liggande under Beställ tryck om du hellre vill vrida boken ett kvarts varv för att läsa schemat.",
   },
 ] as const;
 

@@ -36,7 +36,7 @@ import {
 import SharePanel from "@/components/SharePanel";
 import PosterPanel, { PersonalProducts } from "@/components/PosterPanel";
 import { shopItem, type ShopItem } from "@/lib/storefront";
-import { kronor, type PosterOffer, type CartLine } from "@/lib/posters";
+import { kronor, orientationOf, type Orientation, type PosterOffer, type CartLine } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ChoicesPanel, { type Decision } from "@/components/ChoicesPanel";
@@ -234,6 +234,7 @@ export default function SchedulerApp({
   /** The dialog that makes a link for the class. See lib/share.ts. */
   const [sharing, setSharing] = useState(false);
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [cover, setCover] = useState<Orientation>("portrait");
   const cartLabel = cart.length ? `Varukorg (${cart.reduce((sum, line) => sum + line.quantity, 0)})` : "Beställ tryck";
   const [ordering, setOrdering] = useState(false);
   const [product, setProduct] = useState<ShopItem>();
@@ -578,6 +579,7 @@ export default function SchedulerApp({
   /** Make a schedule from a link the one this browser holds. */
   function adopt(got: { schedule: Schedule; glossary: Glossary }) {
     setCart([]);
+    setCover("portrait");
     setSchedule(got.schedule);
     setGlossary(got.glossary);
     setColorsBefore([]);
@@ -706,6 +708,7 @@ export default function SchedulerApp({
         return;
       }
       setCart([]);
+      setCover("portrait");
       setSchedule(data.schedule);
       setFromLink(false);
       // A fresh read is a new schedule, not a new version of a saved one.
@@ -727,7 +730,7 @@ export default function SchedulerApp({
         const themeForUpload = account?.posters || account?.plan === "plus"
           ? previewTheme ?? sample.theme
           : isPlusTheme(sample.theme) ? DEFAULTS.theme : sample.theme;
-        const look = { ...sample, theme: themeForUpload, paper: DEFAULTS.paper };
+        const look = { ...sample, theme: themeForUpload, paper: product?.id === "notebook" ? "a4-portrait" : DEFAULTS.paper };
         setTheme(look.theme);
         setPaper(look.paper);
         setInk(look.ink);
@@ -874,6 +877,7 @@ export default function SchedulerApp({
    */
   function startOver() {
     setCart([]);
+    setCover("portrait");
     setSchedule(null);
     setSource(null);
     setGlossary(EMPTY_GLOSSARY);
@@ -1338,7 +1342,10 @@ export default function SchedulerApp({
                   <span className="setlabel">Format</span>
                   <select
                     value={paper}
-                    onChange={(e) => setPaper(e.target.value)}
+                    onChange={(e) => {
+                      setPaper(e.target.value);
+                      if (product?.id === "notebook") setCover(orientationOf(e.target.value));
+                    }}
                     aria-label="Pappersformat"
                   >
                     {PAPERS.map((p) => (
@@ -1612,7 +1619,7 @@ export default function SchedulerApp({
               />
             </div>
           </FitToWidth>
-          {!editing && posters && printState && <PersonalProducts state={printState} selected={product}
+          {!editing && posters && printState && <PersonalProducts state={printState} selected={product} cover={cover}
             onPick={item => { setProduct(item); setDirectPick(true); setOrdering(true); }} />}
 
           {openLesson && (
@@ -1627,6 +1634,8 @@ export default function SchedulerApp({
           {ordering && posters && printState && (
             <PosterPanel
               initialSize={product?.sizes[0]}
+              cover={cover}
+              setCover={setCover}
               directPick={directPick}
               offer={posters}
               cart={cart}

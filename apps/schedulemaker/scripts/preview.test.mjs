@@ -74,7 +74,7 @@ function fixture(t, lines = [{ size: "hoodie-kids-black-xs", quantity: 2 }]) {
     wrongAddress: () => { wrongAddress = true; },
     expire: () => { row.createdAt = new Date(0); },
     reprice: () => { row.amount += 100; },
-    begin: () => api.beginPreview({ paper: "a3-landscape" }, item, null),
+    begin: (paper = "a3-landscape") => api.beginPreview({ paper }, item, null),
     draft: () => draft,
     checkout: () => session,
     show: (i = 0) => { draft.items[i].previews = [{ type: "preview_default", url: "https://example.test/art" + i }]; },
@@ -181,6 +181,33 @@ test("A2, mounted A4 and both print sides keep distinct files through checkout",
   const lines = f.checkout().line_items;
   assert.deepEqual(lines.slice(0, 4).map(l => l.price_data.unit_amount), [32900, 49900, 44900, 44900]);
   assert.match(lines[3].price_data.product_data.description, /ryggen/);
+});
+
+for (const orientation of ["landscape", "portrait"]) {
+  test(`notebook covers keep their own layout beside a ${orientation} poster`, async t => {
+    const sizes = ["notebook-a5-portrait", "a3", "notebook-a5-landscape"];
+    const f = fixture(t, sizes.map(size => ({ size, quantity: 1 })));
+    const id = await f.begin("a4-" + orientation);
+    const items = f.draft().items;
+    const files = await Promise.all(items.map(i => f.api.printable(i.files[0].url.split("/").pop())));
+    assert.deepEqual(files.map(p => p.state.paper), ["a4-portrait", "a3-" + orientation, "a4-landscape"]);
+    assert.equal(items[0].productUid, items[2].productUid);
+    assert.equal(items[0].pageCount, 32);
+    assert.ok(items[1].productUid.endsWith(orientation === "portrait" ? "_ver" : "_hor"));
+    items.forEach((_, i) => f.show(i));
+    const proof = await f.api.review(id);
+    await f.api.start(id, proof.approval);
+    const lines = f.checkout().line_items;
+    assert.match(lines[0].price_data.product_data.name, /stående schema/);
+    assert.match(lines[2].price_data.product_data.name, /liggande schema/);
+  });
+}
+
+test("previous notebook orders still use the original sheet orientation", async t => {
+  const f = fixture(t, [{ size: "notebook-a5", quantity: 1 }]);
+  await f.begin();
+  const file = await f.api.printable(f.draft().items[0].files[0].url.split("/").pop());
+  assert.equal(file.state.paper, "a4-landscape");
 });
 
 test("one checkout covers shirt, tote and poster with their own approved files", async t => {

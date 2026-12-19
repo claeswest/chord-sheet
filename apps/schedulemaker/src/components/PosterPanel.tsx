@@ -6,7 +6,7 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, selection, type CartLine, type PosterOffer, colors, frames, type Frame, hangers, type Hanger, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { kronor, selection, orientationOf, type Orientation, type CartLine, type PosterOffer, colors, frames, type Frame, hangers, type Hanger, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import { paperOf, type SheetState } from "@/lib/sheetState";
 import { storefront, type ShopItem } from "@/lib/storefront";
 
@@ -18,9 +18,10 @@ for (const item of storefront) {
 }
 
 // Undefined while rendering, null if capture failed.
-type Preview = Partial<Record<Kind, string | null>>;
+type Preview = Partial<Record<Kind | Orientation, string | null>>;
 
-function previewArt(preview: Preview, kind: Kind) {
+function previewArt(preview: Preview, kind: Kind, landscape: boolean) {
+  if (kind === "notebook") return preview[landscape ? "landscape" : "portrait"];
   // Use the customer's paper layout until the textile layout is ready.
   return preview[kind] ?? preview.poster;
 }
@@ -39,7 +40,7 @@ function ProductPicture({ kind, color, preview, landscape, frame, hanger, back }
   preview: Preview;
   landscape: boolean;
 }) {
-  const art = previewArt(preview, kind);
+  const art = previewArt(preview, kind, landscape);
   return (
     <span aria-hidden data-frame={frame} data-hanger={hanger} data-back={back || undefined} className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
       {kind === "sweatshirt" || back ? (
@@ -64,38 +65,85 @@ function ProductPicture({ kind, color, preview, landscape, frame, hanger, back }
   );
 }
 
-// A single small, local capture for the strip. Only the order dialog needs
-// the individually fitted textile layouts. Nothing is sent to Gelato here.
-export function PersonalProducts({ state, selected, onPick }: {
-  state: SheetState; selected?: ShopItem; onPick: (item: ShopItem) => void;
+// Lay out the opposite orientation separately so the timetable fills the
+// cover without stretching the editor's image or changing the other prints.
+function usePaperPreviews(state: SheetState, enabled: boolean, needOther: boolean) {
+  const [capture, setCapture] = useState<{ state: SheetState; images: Preview }>();
+  const otherSource = useRef<HTMLDivElement>(null);
+  const orientation = orientationOf(state.paper);
+  const other = orientation === "portrait" ? "landscape" : "portrait";
+  const otherPaper = paperOf("a4-" + other);
+  const images = capture?.state === state ? capture.images : {};
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    const paper = paperOf(state.paper);
+    sheetCanvas({ wMm: parseInt(paper.w), hMm: parseInt(paper.h) }, 180_000)
+      .then(({ canvas }) => canvas.toDataURL("image/png"))
+      .catch(() => null)
+      .then(image => {
+        if (active) setCapture({ state, images: { poster: image, [orientation]: image } });
+      });
+    return () => { active = false; };
+  }, [enabled, state, orientation]);
+
+  const renderOther = enabled && needOther && images.poster !== undefined && images[other] === undefined;
+  useEffect(() => {
+    if (!renderOther) return;
+    let active = true;
+    async function captureOther() {
+      await document.fonts.ready;
+      for (let i = 0; i < 6 && active; i++) await new Promise(requestAnimationFrame);
+      if (!active || !otherSource.current) return;
+      const { canvas } = await sheetCanvas({ wMm: parseInt(otherPaper.w), hMm: parseInt(otherPaper.h) }, 180_000, otherSource.current);
+      return canvas.toDataURL("image/png");
+    }
+    captureOther().catch(() => null).then(image => {
+      if (active) setCapture(prev => prev && { ...prev, images: { ...prev.images, [other]: image } });
+    });
+    return () => { active = false; };
+  }, [renderOther, other, otherPaper, state]);
+
+  const source = renderOther && (
+    <div className="pdf-capture no-print" aria-hidden inert>
+      <div ref={otherSource} className="sheet-theme textile-source"
+        style={{ width: otherPaper.w, minHeight: otherPaper.h }}
+        data-theme={state.theme || undefined} data-ink={state.ink ? "save" : undefined}>
+        <ScheduleSheet schedule={state.schedule} glossary={state.glossary} icons={state.icons}
+          theme={state.theme} illustration={state.illustration} caps={state.caps} details={state.details} />
+      </div>
+    </div>
+  );
+  return { images, source };
+}
+
+export function PersonalProducts({ state, selected, onPick, cover }: {
+  state: SheetState; selected?: ShopItem; onPick: (item: ShopItem) => void; cover: Orientation;
 }) {
-  const [capture, setCapture] = useState<{ state: SheetState; image: string }>();
+  const [visible, setVisible] = useState(false);
+  const { images, source } = usePaperPreviews(state, visible, cover !== orientationOf(state.paper));
   const section = useRef<HTMLElement>(null);
   useEffect(() => {
-    let active = true;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      const paper = paperOf(state.paper);
-      sheetCanvas({ wMm: parseInt(paper.w), hMm: parseInt(paper.h) }, 160_000)
-        .then(({ canvas }) => {
-          if (active) setCapture({ state, image: canvas.toDataURL("image/png") });
-        }).catch(() => { /* Keep the catalogue link if this browser cannot capture the sheet. */ });
+      setVisible(true);
     }, { rootMargin: "200px" });
     observer.observe(section.current!);
-    return () => { active = false; observer.disconnect(); };
-  }, [state]);
+    return () => observer.disconnect();
+  }, []);
   const items = selected ? [selected, ...storefront.filter(item => item !== selected)] : storefront;
   return <section ref={section} className="personal-products no-print">
     <h2>Ditt schema i tryck</h2>
-    {capture?.state === state && <>
+    {source}
+    {images.poster && <>
       <p>Välj en produkt för att se fler alternativ. Bilderna visar ungefär hur trycket blir.</p>
       <div className="personal-row">
         {items.map(item => {
           const variant = selection(item.sizes[0])!.product;
           return <button key={item.id} type="button" onClick={() => onPick(item)}>
             <ProductPicture kind={variant.kind} frame={variant.frame} hanger={variant.hanger} color={variant.color ?? "white"}
-              landscape={!state.paper.endsWith("portrait")} preview={{ poster: capture.image }} />
+              landscape={(variant.kind === "notebook" ? cover : orientationOf(state.paper)) === "landscape"} preview={images} />
             <strong>{item.name}</strong><span>{item.priceLabel}</span>
           </button>;
         })}
@@ -119,10 +167,10 @@ async function printRequest(payload: object) {
   return result as Partial<Proof> & { url?: string };
 }
 
-function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
+function GelatoReview({ id, descriptions, format, total, onBack, onClose }: {
   id: string;
   descriptions: string[];
-  landscape: boolean;
+  format: string;
   total: number;
   onBack: () => void;
   onClose: () => void;
@@ -194,7 +242,7 @@ function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
       <div className="dialog poster gelato-review" role="dialog" aria-modal="true" aria-labelledby="review-title"
         onClick={e => e.stopPropagation()}>
         <h2 id="review-title" ref={heading} tabIndex={-1} className="panel-title">Granska trycket från Gelato</h2>
-        <p>{landscape ? "Liggande" : "Stående"} schema · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
+        <p>{format} · <strong>{kronor(total)}</strong> inklusive moms och frakt</p>
         {!loaded && !error && (
           <p className="gelato-loading" role="status">
             <span className="spinner" aria-hidden />
@@ -269,6 +317,8 @@ function GelatoReview({ id, descriptions, landscape, total, onBack, onClose }: {
 export default function PosterPanel({
   initialSize,
   directPick,
+  cover,
+  setCover,
   offer,
   cart,
   setCart,
@@ -279,6 +329,8 @@ export default function PosterPanel({
   offer: PosterOffer;
   initialSize?: string;
   directPick?: boolean;
+  cover: Orientation;
+  setCover: (value: Orientation) => void;
   cart: CartLine[];
   setCart: (lines: CartLine[]) => void;
   state: SheetState;
@@ -286,24 +338,18 @@ export default function PosterPanel({
   triedStyle: string | null;
   onClose: () => void;
 }) {
-  const landscape = !state.paper.endsWith("portrait");
-  const [preview, setPreview] = useState<Preview>({});
+  const orientation = orientationOf(state.paper);
+  const landscape = orientation === "landscape";
+  const lines = cart.map(line => ({ ...line, product: offer.find(o => o.size === line.size)! }));
+  const formats = new Set(lines.map(({ product }) => product.cover ?? orientation));
+  const format = formats.size > 1 ? "Stående och liggande schema" : formats.has("portrait") ? "Stående schema" : "Liggande schema";
+  const { images, source: coverSource } = usePaperPreviews(state, true, cover !== orientation ||
+    lines.some(({ product }) => product.cover && product.cover !== orientation));
+  const [textiles, setPreview] = useState<Preview>({});
+  const preview = { ...images, ...textiles };
   const [pending, setPending] = useState<Textile | null>("shirt");
   const layout = pending && textileLayout(pending, state.paper);
   const source = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    const paper = landscape ? { wMm: 297, hMm: 210 } : { wMm: 210, hMm: 297 };
-    sheetCanvas(paper, 180_000).then(({ canvas }) => {
-      if (!active) return;
-      const image = canvas.toDataURL("image/jpeg", 0.9);
-      setPreview(p => ({ ...p, poster: image, notebook: image }));
-    }).catch(() => {
-      if (active) setPreview(p => ({ ...p, poster: null, notebook: null }));
-    });
-    return () => { active = false; };
-  }, [landscape]);
 
   // Render each layout once, one at a time to limit memory on phones.
   useEffect(() => {
@@ -347,15 +393,18 @@ export default function PosterPanel({
   const chosen = options.find(o => {
     if (kind === "poster") return o.size === size;
     if (kind === "bag") return o.color === selectedColor;
-    if (kind === "notebook" || kind === "canvas") return true;
+    if (kind === "canvas") return true;
     if (kind === "hanger") return o.hanger === hanger;
+    if (kind === "notebook") return o.cover === cover;
     return variants.includes(o) && o.name === garment;
   }) ?? variants.find(o => o.name === "M") ?? options[0];
   const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
   const [showCart, setShowCart] = useState(cart.length > 0 && !directPick);
   const dialog = useRef<HTMLDivElement>(null);
   const count = cart.reduce((sum, line) => sum + line.quantity, 0);
-  const total = cart.reduce((sum, line) => sum + offer.find(o => o.size === line.size)!.price * line.quantity, 0);
+  const total = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
+  const chosenLandscape = (chosen.cover ?? orientation) === "landscape";
+  const art = previewArt(preview, kind, chosenLandscape);
   const existing = cart.find(line => line.size === chosen.size)?.quantity ?? 0;
 
   function switchView(show: boolean) {
@@ -404,12 +453,13 @@ export default function PosterPanel({
 
   if (draft) return (
     <GelatoReview id={draft} total={total} onClose={onClose} onBack={() => setDraft(null)}
-      descriptions={cart.map(line => line.quantity + " × " + offer.find(o => o.size === line.size)!.label)}
-      landscape={landscape} />
+      descriptions={lines.map(line => line.quantity + " × " + line.product.label)}
+      format={format} />
   );
 
   return (
     <div className="overlay no-print" onClick={() => !busy && onClose()}>
+      {coverSource}
       {pending && layout && (
         <div className="pdf-capture" aria-hidden inert>
           <div key={pending} ref={source} className="sheet-theme textile-source"
@@ -438,13 +488,14 @@ export default function PosterPanel({
           <>
             {cart.length > 0 ? (
               <>
-                <p className="hint">Alla produkter trycks med ditt nuvarande schema i {landscape ? "liggande" : "stående"} format.</p>
+                <p className="hint">{formats.size > 1
+                  ? "Anteckningsboken har ett eget format. Övriga produkter följer schemat i redigeraren."
+                  : `Alla produkter trycks med ditt nuvarande schema i ${formats.has("portrait") ? "stående" : "liggande"} format.`}</p>
                 <ul className="print-cart">
-                  {cart.map(({ size, quantity }) => {
-                    const product = offer.find(o => o.size === size)!;
+                  {lines.map(({ size, quantity, product }) => {
                     return (
                       <li key={size}>
-                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} back={product.back} frame={product.frame} hanger={product.hanger} />
+                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={(product.cover ?? orientation) === "landscape"} back={product.back} frame={product.frame} hanger={product.hanger} />
                         <div>
                           <strong>{product.label}</strong>
                           <div className="hint">{kronor(product.price)} per styck</div>
@@ -486,23 +537,33 @@ export default function PosterPanel({
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
               onClick={() => { setKind(id); setError(null); }}>
-              <ProductPicture kind={id} color={productColors[id] ?? "white"} hanger={id === "hanger" ? hanger : undefined} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
+              <ProductPicture kind={id} color={productColors[id] ?? "white"} hanger={id === "hanger" ? hanger : undefined} preview={preview} landscape={id === "notebook" ? cover === "landscape" : landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
               <span>{kinds[id]}</span>
             </button>
           ))}
         </div>
         <div className="product-config">
           <figure>
-            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} back={chosen.back} frame={chosen.frame} hanger={chosen.hanger} />
+            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={chosenLandscape} back={chosen.back} frame={chosen.frame} hanger={chosen.hanger} />
             <figcaption aria-live="polite">
-              {previewArt(preview, kind) ? "Ungefärlig förhandsvisning"
-                : preview[kind] === null && preview.poster === null ? "Förhandsvisningen kunde inte skapas."
+              {art ? "Ungefärlig förhandsvisning"
+                : art === null ? "Förhandsvisningen kunde inte skapas."
                 : "Skapar förhandsvisning av ditt schema…"}
             </figcaption>
           </figure>
           <div>
         {kind === "notebook" ? (
-          <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
+          <>
+            <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar.</p>
+            <strong>Schema på omslaget</strong>
+            <div className="shirt-fields" role="group" aria-label="Schema på omslaget">
+              <button type="button" disabled={busy} aria-pressed={cover === "portrait"} onClick={() => setCover("portrait")}>Stående</button>
+              <button type="button" disabled={busy} aria-pressed={cover === "landscape"} onClick={() => setCover("landscape")}>Liggande</button>
+            </div>
+            <p className="hint" aria-live="polite">{chosenLandscape
+              ? "Vrid boken ett kvarts varv för att läsa schemat."
+              : "Läs schemat med spiralen till vänster."}</p>
+          </>
         ) : kind === "hanger" ? (
           <>
             <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på matt affischpapper i A3 (30 × 42 cm) och hängs upp mellan två trälister med ett snöre.

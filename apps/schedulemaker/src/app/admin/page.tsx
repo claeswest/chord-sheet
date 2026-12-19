@@ -31,7 +31,9 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 function orderLabel(size: string, paper: string) {
   const item = readCart(size);
   if (!item) return size;
-  return item.items.map(i => i.quantity + " × " + i.product.label).join(", ") + " · " + (paper.endsWith("portrait") ? "portrait" : "landscape");
+  const orientation = paper.endsWith("portrait") ? "stående" : "liggande";
+  return item.items.map(({ product, quantity }) =>
+    quantity + " × " + product.label + (product.cover ? "" : " · " + orientation)).join(", ");
 }
 
 function PosterRows({ rows }: { rows: PosterRow[] }) {

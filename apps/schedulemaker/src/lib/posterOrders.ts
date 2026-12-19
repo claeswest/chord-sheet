@@ -272,7 +272,7 @@ export async function printable(token: string): Promise<{ state: SheetState; kin
   const state = cleanState(order.state);
   const product = readCart(order.size)?.items[index]?.product;
   return state && product ? {
-    state: { ...state, paper: itemPaper(product.size, state.paper) }, kind: product.kind,
+    state: { ...state, paper: itemPaper(product.size, product.cover ?? state.paper) }, kind: product.kind,
   } : null;
 }
 

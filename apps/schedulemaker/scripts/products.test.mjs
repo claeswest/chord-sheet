@@ -11,7 +11,8 @@ test("catalogue, totals and stored order selections", () => {
     process.env[key] = "test";
   }
   const offer = posterOffer();
-  assert.equal(offer.length, 241);
+  assert.equal(offer.length, 242);
+  assert.deepEqual(offer.filter(p => p.kind === "notebook").map(p => p.cover), ["portrait", "landscape"]);
   assert.equal(new Set(offer.map(o => o.size)).size, offer.length);
   for (const variant of offer) {
     for (const n of [1, 3, 10]) {
