@@ -2189,7 +2189,11 @@ from `/api/poster/file/<token>`.
 - `/api/gelato/webhook` checks Gelato's HMAC signature, records the status
   and tracking link, and deletes the stored schedule once the poster has
   shipped. Unpaid orders lose theirs after a day, all after 30 days. The
-  address is never stored here. `/admin` lists the orders; `/affisch` has the
+  address is never stored here. `/admin` sums the orders up and flags the ones
+  that need the owner; `/admin/orders` lists them all with links to Gelato and
+  Stripe (lib/posterAdmin.ts; refunds are asked of Stripe when the page is
+  drawn, since they are made in Stripe's dashboard). A paid order Gelato
+  cancels or fails is recorded even before it was sent. `/affisch` has the
   terms (no right of withdrawal for goods made to the buyer's specification,
   reprint or refund if it arrives damaged); the privacy page has a section 6
   for it.

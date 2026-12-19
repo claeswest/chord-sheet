@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { getAttention, getOverview, getPosters, recentUsers, type Person, type PosterRow } from "@/lib/adminData";
-import { readCart, kronor, postersEnabled } from "@/lib/posters";
+import { getAttention, getOverview, recentUsers, type Person } from "@/lib/adminData";
+import { kronor, postersEnabled } from "@/lib/posters";
+import { attentionFor, getPosterSales } from "@/lib/posterAdmin";
+import { OrderTable } from "./PosterOrders";
 import { ago, billingLabel, day } from "@/lib/adminFormat";
 import { plusPrice, priceInWords } from "@/lib/stripe";
 
@@ -28,38 +30,6 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 }
 
 /** One of the attention lists. Draws nothing when the list is empty. */
-function orderLabel(size: string, paper: string) {
-  const item = readCart(size);
-  if (!item) return size;
-  const orientation = paper.endsWith("portrait") ? "stående" : "liggande";
-  return item.items.map(({ product, quantity }) =>
-    quantity + " × " + product.label + (product.cover ? "" : " · " + orientation)).join(", ");
-}
-
-function PosterRows({ rows }: { rows: PosterRow[] }) {
-  return (
-    <ul className="admin-rows admin-rows-wide">
-      {rows.map((p) => (
-        <li key={p.id}>
-          <span>
-            {orderLabel(p.size, p.paper)} · {kronor(p.amount)} · <strong>{p.status}</strong>
-            {p.trackingUrl && (
-              <>
-                {" "}
-                · <a href={p.trackingUrl}>tracking</a>
-              </>
-            )}
-          </span>
-          <span className="admin-aside">
-            {p.error ? p.error.slice(0, 240) + " · " : ""}
-            {ago(p.paidAt ?? p.createdAt)} · {p.id.slice(-8)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Group({
   title,
   why,
@@ -97,14 +67,18 @@ export default async function AdminOverview() {
     recentUsers(10),
     getAttention(),
     plusPrice(),
-    getPosters(),
+    getPosterSales(),
   ]);
 
+  const attentionOrders = posters?.orders.filter(o => attentionFor(o)) ?? [];
+  // The rest, newest first: an order needing a look is in its own list above.
+  const latestOrders = posters?.orders.filter(o => !attentionOrders.includes(o)).slice(0, 5) ?? [];
   const nothingToDo =
     attention.paymentProblems.length +
       attention.leaving.length +
       attention.interested.length +
-      attention.neverStarted.length ===
+      attention.neverStarted.length +
+      attentionOrders.length ===
     0;
 
   return (
@@ -161,10 +135,21 @@ export default async function AdminOverview() {
       {nothingToDo ? (
         <p className="admin-empty">
           Nobody right now: no failed payment, nobody leaving, nobody waiting to hear about Plus,
-          nobody stuck at the start.
+          nobody stuck at the start, no print order stuck.
         </p>
       ) : (
         <div className="admin-groups">
+          {attentionOrders.length > 0 && (
+            <div className="admin-card admin-card-alert">
+              <p className="admin-card-title">
+                Print orders <span className="admin-faint">{attentionOrders.length}</span>
+              </p>
+              <p className="admin-hint">
+                Paid and not taken by Gelato, failed there, or cancelled without a refund.{" "}
+                <a href="#print-orders">See below ↓</a>
+              </p>
+            </div>
+          )}
           <Group
             title="Payment failed"
             why="Stripe is retrying. A note from you often gets the card fixed."
@@ -188,30 +173,45 @@ export default async function AdminOverview() {
         </div>
       )}
 
-      <h2>Print orders</h2>
+      <div className="admin-head" id="print-orders">
+        <h2>Print orders</h2>
+        <Link href="/admin/orders" className="admin-more">all orders →</Link>
+      </div>
       {!posters ? (
-        <p className="admin-empty">
-          The poster table is not in this database yet (npx prisma db push).
-        </p>
+        <p className="admin-empty">The poster table could not be read (is it in this database? npx prisma db push).</p>
       ) : (
         <>
-          <p className="admin-note">
-            {posters.paid} paid · {posters.paid7} in the last 7 days ·{" "}
-            {postersEnabled() ? "on sale" : "not on sale: a setting or a product at Gelato is missing"}
-          </p>
-          {posters.stuck.length > 0 && (
-            <>
-              <p className="admin-note">
-                <strong>Needs a look:</strong> paid and not taken by Gelato after 15 minutes, or
-                failed. The Stripe webhook keeps trying for three days; the error is Gelato&apos;s answer.
+          <section className="admin-stats admin-stats-tight">
+            <Stat label="Orders" value={posters.paid} hint={`${posters.paid7} in the last 7 days`} />
+            <Stat
+              label="Sales"
+              value={kronor(posters.sales)}
+              hint={posters.stripe
+                ? `${kronor(Math.round(posters.sales * 0.8))} excl. VAT${posters.refunded ? ` · ${kronor(posters.refunded)} refunded` : ""}`
+                : "refunds unknown: Stripe could not be asked"}
+            />
+            <Stat label="On the way" value={posters.open} hint="waiting, printing or shipped" />
+            <Stat
+              label="Delivered"
+              value={posters.delivered}
+              hint={`${posters.canceled} cancelled · ${postersEnabled() ? "on sale" : "not on sale: a setting is missing"}`}
+            />
+          </section>
+          {attentionOrders.length > 0 && (
+            <div className="admin-alert">
+              <p className="admin-card-title">
+                Needs a look <span className="admin-faint">{attentionOrders.length}</span>
               </p>
-              <PosterRows rows={posters.stuck} />
-            </>
+              <OrderTable orders={attentionOrders} why />
+            </div>
           )}
-          {posters.recent.length === 0 ? (
-            <p className="admin-empty">No paid print orders yet.</p>
-          ) : (
-            <PosterRows rows={posters.recent} />
+          {posters.orders.length === 0 ? (
+            <p className="admin-empty admin-gap">No paid print orders yet.</p>
+          ) : latestOrders.length > 0 && (
+            <>
+              <p className="admin-label admin-gap">Latest</p>
+              <OrderTable orders={latestOrders} />
+            </>
           )}
         </>
       )}

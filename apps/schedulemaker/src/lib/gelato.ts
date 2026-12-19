@@ -154,15 +154,16 @@ export async function inspectPrint(id: string, expected: ExpectedPrint) {
   // One fixed-length fingerprint in Stripe, while keeping legacy approvals valid.
   const fileId = !ids.every(Boolean) ? "" : ids.length === 1 ? ids[0] :
     createHash("sha256").update(JSON.stringify(ids)).digest("hex");
-  return { type: order.orderType, images: proofs.map(p => p.image), fileId };
+  return { type: order.orderType, status: order.fulfillmentStatus, images: proofs.map(p => p.image), fileId };
 }
 
 // Update only the address. Omitting items in PATCH keeps the approved print file.
 export async function submitDraft(id: string, expected: ExpectedPrint, fileId: string, address: GelatoAddress) {
   const current = await inspectPrint(id, expected);
   if (!fileId || fileId !== current.fileId) throw new Error("Gelato artwork changed");
-  // A prior PATCH may have succeeded even if its response was lost.
-  if (current.type === "order") return { id };
+  // A prior PATCH may have succeeded even if its response was lost. It may
+  // also have been cancelled at Gelato since, and then it is not on its way.
+  if (current.type === "order") return { id, canceled: current.status === "canceled" };
   if (current.type !== "draft" || address.country !== "SE") throw new Error("Invalid draft");
   const updated = await request<{ orderId: string; postCode: string; country: string }>(
     id, "PUT", address, "/shipping-address",

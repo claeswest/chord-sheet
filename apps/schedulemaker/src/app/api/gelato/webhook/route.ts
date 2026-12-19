@@ -44,7 +44,13 @@ export async function POST(req: NextRequest) {
     where: { id: event.orderReferenceId },
     select: { id: true, status: true, userId: true, size: true },
   });
-  if (!order || ["preview", "discarding", "unpaid", "paid", "sending"].includes(order.status) || event.fulfillmentStatus === "draft") return NextResponse.json({ received: true });
+  if (!order || event.fulfillmentStatus === "draft") return NextResponse.json({ received: true });
+  // Before the order is ours to follow, only an end is news: a paid order
+  // Gelato failed or someone cancelled there must not wait as paid for ever.
+  if (["preview", "discarding", "unpaid"].includes(order.status)) return NextResponse.json({ received: true });
+  if (["paid", "sending"].includes(order.status) && !["canceled", "failed"].includes(event.fulfillmentStatus)) {
+    return NextResponse.json({ received: true });
+  }
 
   const status = event.fulfillmentStatus;
   // A retry can arrive after a newer event. Once an order is over, an older

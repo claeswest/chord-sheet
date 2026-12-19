@@ -37,6 +37,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <span className="admin-mark">Admin</span>
         <Link href="/admin">Overview</Link>
         <Link href="/admin/users">People</Link>
+        <Link href="/admin/orders">Orders</Link>
         <Link href="/admin/activity">Activity</Link>
       </nav>
       {children}

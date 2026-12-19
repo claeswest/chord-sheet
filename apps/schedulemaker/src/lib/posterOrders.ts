@@ -238,6 +238,11 @@ export async function fulfil(sessionId: string): Promise<Fulfilled> {
     const placed = order.gelatoOrderId
       ? await submitDraft(order.gelatoOrderId, spec, session.metadata?.fileId ?? "", address)
       : await placeOrder({ ...spec, address });
+    if ("canceled" in placed && placed.canceled) {
+      // Cancelled by hand at Gelato after an earlier try: nothing more to send.
+      await prisma.posterOrder.update({ where: { id }, data: { status: "canceled", error: null } });
+      return { ok: true, size, status: "canceled" };
+    }
     await prisma.posterOrder.update({
       where: { id },
       data: { status: "sent", gelatoOrderId: placed.id, sentAt: new Date(), error: null },

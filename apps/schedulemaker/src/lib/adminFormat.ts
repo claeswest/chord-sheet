@@ -9,8 +9,11 @@
 
 import { cancellationPending } from "@clavos/core/billing";
 
+/** The owner's clock, not the server's: Vercel runs on UTC. */
+const TZ = "Europe/Stockholm";
+
 export const day = (d: Date) =>
-  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
 
 export const when = (d: Date) =>
   d.toLocaleString("en-GB", {
@@ -18,6 +21,7 @@ export const when = (d: Date) =>
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: TZ,
   });
 
 /** "3 days ago". Past a month the date itself says more than a count does. */

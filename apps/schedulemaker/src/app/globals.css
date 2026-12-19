@@ -2776,6 +2776,39 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .admin-sorted { color: #1a1a1a; }
 .admin-pages { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 14px; }
 
+/* Print orders: a status as a coloured badge, the order's links, and the
+   orders that need the owner in a card that stands out. */
+.admin-stats-tight { margin-top: 14px; }
+.admin-gap { margin-top: 18px; margin-bottom: 8px; }
+.admin-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-table th.admin-num { text-align: right; }
+.admin-nowrap { white-space: nowrap; }
+.admin-orders td { vertical-align: top; }
+.admin-line { display: block; }
+.admin-badges { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.admin-badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  white-space: nowrap; background: #eef0f4; color: #45454f;
+}
+.admin-badge.stage-waiting { background: #fff3d6; color: #8a5a00; }
+.admin-badge.stage-printer { background: #e6ecff; color: #3346a8; }
+.admin-badge.stage-shipped { background: #efe6ff; color: #6233b8; }
+.admin-badge.stage-delivered { background: #e3f5e9; color: #1f7a44; }
+.admin-badge.stage-canceled { background: #eef0f4; color: #5b5865; }
+.admin-badge.stage-problem { background: #ffe5e5; color: #b42323; }
+.admin-badge.stage-refunded { background: #fff; color: #5b5865; border: 1px solid #d6d6de; }
+.admin-why { margin-top: 5px; color: #8a5a00; max-width: 34ch; }
+.admin-error { margin-top: 3px; color: #b42323; max-width: 34ch; overflow-wrap: anywhere; }
+.admin-links { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; white-space: nowrap; }
+.admin .admin-links a { color: #3b3bd1; }
+.admin-alert {
+  margin-top: 16px; padding: 14px 16px 16px; border-radius: 14px;
+  background: #fffaf0; border: 1px solid #f1dfb4;
+}
+.admin-alert .admin-scroll { margin-top: 10px; }
+.admin-card-alert { background: #fffaf0; border-color: #f1dfb4; }
+.admin .admin-card-alert a { color: #8a5a00; text-decoration: underline; }
+
 .admin-back { margin: 22px 0 0; font-size: 14px; color: #6b6b76; }
 .admin-person h2 { margin: 12px 0 4px; font-size: 24px; overflow-wrap: anywhere; }
 .admin-person p { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-size: 14px; color: #5b5865; }
