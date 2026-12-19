@@ -14,7 +14,7 @@ export function orderLines(size: string, paper: string): string[] {
 }
 
 export function StatusBadge({ order }: { order: PosterRow }) {
-  const stage = stageOf(order.status);
+  const stage = stageOf(order);
   const refund = order.refunded >= order.amount ? "Refunded" : order.refunded > 0 ? `Refunded ${kronor(order.refunded)}` : null;
   return (
     <span className="admin-badges">
@@ -68,7 +68,7 @@ export function OrderTable({ orders, why }: { orders: PosterRow[]; why?: boolean
                 <td>
                   <StatusBadge order={o} />
                   {note && <span className="admin-sub admin-why">{note}</span>}
-                  {o.error && stageOf(o.status) === "waiting" && (
+                  {o.error && stageOf(o) === "waiting" && (
                     <span className="admin-sub admin-error">{o.error.slice(0, 240)}</span>
                   )}
                 </td>

@@ -28,8 +28,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   const pick = {
     all: data.orders,
     attention: data.orders.filter(o => attentionFor(o)),
-    open: data.orders.filter(o => OPEN.includes(stageOf(o.status))),
-    done: data.orders.filter(o => !OPEN.includes(stageOf(o.status))),
+    open: data.orders.filter(o => OPEN.includes(stageOf(o))),
+    done: data.orders.filter(o => !OPEN.includes(stageOf(o))),
   };
   const rows = pick[show];
 

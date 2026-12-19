@@ -29,8 +29,18 @@ export type PosterRow = {
 
 export type Stage = "waiting" | "printer" | "shipped" | "delivered" | "canceled" | "problem";
 
-/** Gelato's statuses and ours, in the few stages the owner cares about. */
-export function stageOf(status: string): Stage {
+/**
+ * Where an order is, in the few stages the owner cares about. Paid back in
+ * full before it shipped, it is over, whatever was last heard from Gelato: a
+ * draft deleted there sends no webhook, so the database still says sent.
+ */
+export function stageOf(o: { status: string; amount: number; refunded: number }): Stage {
+  const stage = statusStage(o.status);
+  if (o.amount > 0 && o.refunded >= o.amount && (stage === "waiting" || stage === "printer")) return "canceled";
+  return stage;
+}
+
+function statusStage(status: string): Stage {
   if (status === "paid" || status === "sending") return "waiting";
   if (status === "shipped" || status === "in_transit") return "shipped";
   if (status === "delivered") return "delivered";
@@ -50,7 +60,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
 
 /** Why an order needs the owner, or null if it does not. */
 export function attentionFor(o: PosterRow, now = Date.now()): string | null {
-  const stage = stageOf(o.status);
+  const stage = stageOf(o);
   if (stage === "waiting" && (o.paidAt?.getTime() ?? now) < now - 15 * 60_000) {
     return "Paid, but Gelato has not taken it. Stripe retries for three days; the error is Gelato's answer.";
   }
@@ -130,7 +140,7 @@ export async function getPosterSales(take = 100): Promise<PosterSales | null> {
       refunded: pay?.get(r.id)?.refunded ?? 0,
     }));
     const refunded = orders.reduce((sum, o) => sum + o.refunded, 0);
-    const count = (stages: Stage[]) => orders.filter(o => stages.includes(stageOf(o.status))).length;
+    const count = (stages: Stage[]) => orders.filter(o => stages.includes(stageOf(o))).length;
     return {
       orders, paid, paid7,
       sales: (money._sum.amount ?? 0) - refunded,
