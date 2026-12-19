@@ -1,10 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductPhoto } from "@/components/ProductShowcase";
-import { shopItem, storefront } from "@/lib/storefront";
-import { kronor, selection, postersEnabled } from "@/lib/posters";
+import ProductGallery from "@/components/ProductGallery";
+import { stories } from "@/lib/inspiration";
+import { ProductGrid, ProductPhoto } from "@/components/ProductShowcase";
+import { productById, shopItem, storefront, type ShopItem } from "@/lib/storefront";
+import { kronor, selection, postersEnabled, POSTER_COUNTRIES } from "@/lib/posters";
 import { SITE_URL } from "@/lib/site";
+
+type ProductId = ShopItem["id"];
+const related: Record<ProductId, ProductId[]> = {
+  poster: ["frame", "hanger", "canvas"],
+  hanger: ["poster", "frame", "canvas"],
+  canvas: ["frame", "hanger", "poster"],
+  frame: ["poster", "hanger", "canvas"],
+  shirt: ["hoodie", "sweatshirt", "bag"],
+  hoodie: ["shirt", "sweatshirt", "bag"],
+  sweatshirt: ["hoodie", "shirt", "bag"],
+  notebook: ["bag", "poster", "shirt"],
+  bag: ["notebook", "shirt", "hoodie"],
+};
+
+const delivery = "Leverans inom cirka 2–3 veckor.";
+const shippingDetails = POSTER_COUNTRIES.map(addressCountry => ({
+  "@type": "OfferShippingDetails",
+  shippingDestination: { "@type": "DefinedRegion", addressCountry },
+  shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "SEK" },
+  // Our estimate covers the entire order. No separate production or transit estimates.
+  deliveryTime: { "@type": "ShippingDeliveryTime", description: delivery },
+  shippingSettingsLink: SITE_URL + "/affisch#villkor",
+}));
 
 type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => storefront.map(({ slug }) => ({ slug }));
@@ -24,21 +49,45 @@ export default async function ProductPage({ params }: Props) {
   const available = postersEnabled();
   const url = SITE_URL + item.href;
   const variants = item.sizes.map(size => selection(size)!.product);
+  const scene = ["poster", "frame", "hanger", "canvas"].includes(item.id) ? "wall" : "desk";
+  const reading = stories.filter(story => story.products.includes(item.id));
+  const crumbs = [
+    { name: "Start", href: "/" },
+    { name: "Produkter", href: "/produkter" },
+    { name: item.name, href: item.href },
+  ];
+  const breadcrumb = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: crumbs.map(({ name, href }, index) => ({
+      "@type": "ListItem", position: index + 1, name, item: SITE_URL + href,
+    })),
+  };
   const schema = {
     "@context": "https://schema.org", "@type": "Product", name: item.title,
     image: SITE_URL + item.image, description: item.intro, url,
     brand: { "@type": "Brand", name: "Fixa schemat" },
     offers: variants.map(v => ({
       "@type": "Offer", url, name: v.cut ? (v.cut === "kids" ? "Barn" : "Vuxen") : v.label,
-      priceCurrency: "SEK", price: v.price / 100,
+      priceCurrency: "SEK", price: v.price / 100, shippingDetails,
       availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     })),
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-    <Link href="/produkter" className="shop-more">← Alla produkter</Link>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
+    <nav aria-label="Brödsmulor">
+      <ol className="shop-crumbs">
+        {crumbs.map(({ name, href }, index) => (
+          <li key={href}>
+            {index === crumbs.length - 1 ? <span aria-current="page">{name}</span> : <Link href={href}>{name}</Link>}
+          </li>
+        ))}
+      </ol>
+    </nav>
     <article className="shop-detail">
-      <ProductPhoto item={item} large />
+      <ProductGallery key={item.id} scene={scene}>
+        <ProductPhoto item={item} large eager />
+      </ProductGallery>
       <div>
         <h1>{item.title}</h1>
         <p className="lead">{item.intro}</p>
@@ -46,12 +95,16 @@ export default async function ProductPage({ params }: Props) {
         <div className="shop-prices">{variants.map(v => (
           <strong key={v.size}>{variants.length > 1 && (v.cut ? v.cut === "kids" ? "Barn " : "Vuxen " : v.name + " ")}{kronor(v.price)}</strong>
         ))}</div>
-        <p className="hint">Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.</p>
+        <p className="hint">Moms och frakt inom Sverige ingår. {delivery}</p>
         {available ? <Link className="shop-cta" href={"/?produkt=" + item.slug + "#skapa"}>Skapa ditt schema →</Link>
           : <p>Beställning är tillfälligt stängd. <Link href="/">Skapa ett schema gratis</Link></p>}
         <p>Alla stilar ingår. Du granskar trycket innan du betalar.</p>
       </div>
     </article>
+    <section className="shop-related">
+      <h2>Fler produkter med ditt schema</h2>
+      <ProductGrid items={related[item.id].map(productById)} />
+    </section>
     <section className="shop-help">
       <h2>Vanliga frågor om {item.name.toLowerCase()}</h2>
       <details open><summary>{item.question}</summary><p>{item.answer}</p></details>
@@ -59,5 +112,16 @@ export default async function ProductPage({ params }: Props) {
       <details><summary>Vilka uppgifter syns på trycket?</summary><p>Det du ser på schemat följer med. Ta bort namn du vill hålla privata och dölj salar och lärare vid behov. Granska den större förhandsbilden från Gelato innan du godkänner.</p></details>
       <p><Link href="/affisch">Leverans och köpvillkor</Link> · <Link href="/produkter">Se hela sortimentet</Link></p>
     </section>
+    {reading.length > 0 && (
+      <section className="shop-help shop-reading">
+        <h2>Inspiration och tips</h2>
+        <ul>
+          {reading.map(story => (
+            <li key={story.slug}><Link href={"/" + story.slug}>{story.title} →</Link></li>
+          ))}
+        </ul>
+        <Link href="/inspiration">All inspiration</Link>
+      </section>
+    )}
   </>;
 }

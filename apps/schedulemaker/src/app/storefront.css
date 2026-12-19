@@ -122,3 +122,46 @@
   .story-card h2 { font-size: 18px; }
   .story-card p, .guide-tip p { font-size: 14px; }
 }
+
+/* Product details. Keep the original print and binding in both views. */
+.shop-crumbs {
+  list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap;
+  gap: 4px 10px; font-size: 14px; color: #585568;
+}
+.shop-crumbs a { color: var(--brand); text-underline-offset: 3px; }
+.shop-crumbs li + li::before { content: "›"; margin-right: 10px; color: #78758a; }
+.gallery-stage { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; }
+.gallery-stage[data-scene] { background-size: cover; background-position: center; }
+.gallery-stage[data-scene="wall"] { background-image: url("/produkter/studieplats.webp"); }
+.gallery-stage[data-scene="desk"] { background-image: url("/produkter/skrivbord.webp"); }
+.gallery-stage[data-scene] .shop-photo {
+  position: absolute; background: transparent; --photo-padding: 0%;
+  filter: drop-shadow(3px 6px 5px #361f1244);
+}
+.gallery-stage[data-scene] .shop-photo img { filter: none; }
+.gallery-stage[data-scene="wall"] .shop-photo { width: 61%; left: 20%; top: 10%; }
+.gallery-stage[data-scene="wall"] .shop-frame { width: 44%; top: 18%; left: 28%; }
+.gallery-stage[data-scene="wall"] .shop-poster { filter: drop-shadow(1px 2px 2px #31241c55); }
+.gallery-stage[data-scene="desk"] .shop-photo { width: 77%; inset: 12% auto auto 11%; transform: rotate(-6deg); }
+.gallery-stage[data-scene="desk"] .shop-notebook { width: 60%; inset: 20%; transform: rotate(9deg); }
+.gallery-switch {
+  display: flex; width: fit-content; margin: 12px auto 0; gap: 2px; padding: 4px;
+  background: #e9e7f0; border-radius: 30px;
+}
+.gallery-switch button { background: transparent; border: 0; color: #514e60; padding: 10px 15px; }
+.gallery-switch button[aria-pressed="true"] { background: white; color: var(--brand); box-shadow: 0 1px 4px #27165320; }
+.gallery-switch button:focus-visible { outline: 2px solid var(--brand); }
+.shop-related { margin-top: 48px; }
+.shop-reading ul { list-style: none; margin: 18px 0; padding: 0; }
+.shop-reading li a { display: block; padding: 14px 18px; background: white; border-radius: 12px; text-decoration: none; }
+.shop-reading li a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .gallery-stage { width: min(100%, 36dvh); margin: auto; }
+  .shop-detail .gallery-stage .shop-photo { max-height: none; }
+  .gallery-switch button { font-size: 13px; padding-inline: 12px; }
+  .shop-related .shop-grid { grid-template-columns: 1fr; }
+  .shop-related .shop-card { display: grid; grid-template-columns: 90px 1fr; padding: 8px; align-items: center; }
+  .shop-related .shop-photo { grid-row: span 2; }
+  .shop-related .shop-name { align-self: end; padding: 0 12px; }
+  .shop-related .shop-price { align-self: start; padding: 0 12px; margin: 0; }
+}
