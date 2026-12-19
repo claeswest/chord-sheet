@@ -37,6 +37,7 @@ export type GelatoAddress = {
 };
 
 type PrintLine = {
+  back?: boolean;
   productUid: string;
   quantity: number;
   fit: boolean;
@@ -65,7 +66,7 @@ export async function placeOrder(order: {
       items: order.lines.map((line, i) => ({
         itemReferenceId: `${order.reference}-${i + 1}`,
         productUid: line.productUid,
-        files: [{ type: "default", url: line.fileUrl, ...(line.fit ? { fitMethod: "meet" } : {}) }],
+        files: [{ type: line.back ? "back" : "default", url: line.fileUrl, ...(line.fit ? { fitMethod: "meet" } : {}) }],
         quantity: line.quantity,
         pageCount: line.pageCount,
       })),
@@ -91,7 +92,7 @@ type GelatoOrder = {
     itemReferenceId: string;
     productUid: string;
     quantity: number;
-    files: { id: string; fitMethod?: string }[];
+    files: { id: string; type: string; fitMethod?: string }[];
     previews?: { type: string; url: string }[];
     refusalReason?: string;
   }[];
@@ -130,10 +131,12 @@ export async function inspectPrint(id: string, expected: ExpectedPrint) {
     const item = order.items.find(i => i.itemReferenceId === expected.reference + "-" + (index + 1));
     const file = item?.files?.[0];
     if (!item || item.productUid !== line.productUid || item.quantity !== line.quantity ||
-        item.files.length !== 1 || !file || (line.fit && file.fitMethod !== "meet") || item.refusalReason) {
+        item.files.length !== 1 || !file || (line.back ? file.type !== "back" : file.type === "back") ||
+        (line.fit && file.fitMethod !== "meet") || item.refusalReason) {
       throw new Error("Unexpected Gelato print");
     }
-    const image = item.previews?.find(p => p.type === "preview_default")?.url;
+    const rear = line.back && item.previews?.find(p => p.type === "preview_back");
+    const image = (rear || item.previews?.find(p => p.type === "preview_default"))?.url;
     if (image && new URL(image).protocol !== "https:") throw new Error("Invalid preview URL");
     return { image, fileId: file.id };
   });

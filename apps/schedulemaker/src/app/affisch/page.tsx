@@ -94,13 +94,16 @@ export default async function PosterPage({
                   {kronor(POSTERS[s].price)}
                 </li>
               ))}
+              <li>A4 med färdigmonterad träram – {kronor(selection("a4-frame-black")!.product.price)}</li>
               <li>T-shirt för barn (XS–XL) – {kronor(selection("shirt-kids-white-m")!.product.price)}</li>
               <li>T-shirt för vuxna (unisex S–3XL) – {kronor(selection("shirt-unisex-white-m")!.product.price)}</li>
               <li>Hoodie för barn (XS–XL) – {kronor(selection("hoodie-kids-white-m")!.product.price)}</li>
               <li>Hoodie för vuxna (unisex S–3XL) – {kronor(selection("hoodie-unisex-white-m")!.product.price)}</li>
+              <li>Sweatshirt för vuxna (unisex S–3XL) – {kronor(selection("sweatshirt-unisex-white-m")!.product.price)}</li>
               <li>Tygkasse – {kronor(selection("bag-natural")!.product.price)}</li>
               <li>Anteckningsbok A5 – {kronor(selection("notebook-a5")!.product.price)}</li>
             </ul>
+            <p>På T-shirt, hoodie och sweatshirt kan du välja tryck på framsidan eller ryggen till samma pris.</p>
             <p>Priset gäller med moms och frakt inom Sverige. Varan kommer fram inom cirka 2–3 veckor.</p>
             {!postersEnabled() && (
               <p>

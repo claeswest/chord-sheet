@@ -18,6 +18,9 @@ export const PAPERS = [
 ];
 
 export function paperOf(id: string | undefined) {
+  // A2 is offered for print orders only.
+  if (id === "a2-landscape") return { id, name: "A2 liggande", css: "594mm 420mm", w: "594mm", h: "420mm" };
+  if (id === "a2-portrait") return { id, name: "A2 stående", css: "420mm 594mm", w: "420mm", h: "594mm" };
   return PAPERS.find((p) => p.id === id) ?? PAPERS[0];
 }
 

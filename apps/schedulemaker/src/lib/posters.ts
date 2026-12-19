@@ -14,7 +14,7 @@
 //
 // A paid poster includes all styles. PDF export still follows the user plan.
 
-export type PosterSize = "a4" | "a3";
+export type PosterSize = "a4" | "a3" | "a2";
 
 export type PosterProduct = {
   size: PosterSize;
@@ -58,9 +58,16 @@ export const POSTERS: Record<PosterSize, PosterProduct> = {
       landscape: "flat_product_pf_a3_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_hor",
     },
   },
+  a2: {
+    size: "a2", name: "A2", price: 32900, w: 420, h: 594,
+    productUid: {
+      portrait: "flat_product_pf_a2_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_ver",
+      landscape: "flat_product_pf_a2_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_sft_none_set_none_hor",
+    },
+  },
 };
 
-export const POSTER_SIZES: PosterSize[] = ["a4", "a3"];
+export const POSTER_SIZES: PosterSize[] = ["a4", "a3", "a2"];
 
 /** Where a poster can be sent. Sweden only, to begin with. */
 export const POSTER_COUNTRIES = ["SE"] as const;
@@ -79,7 +86,7 @@ export const POSTER_DPI = 300;
 export const KEEP_DAYS = 30;
 
 export function isPosterSize(v: unknown): v is PosterSize {
-  return v === "a4" || v === "a3";
+  return v === "a4" || v === "a3" || v === "a2";
 }
 
 /** The sheet's paper for a poster of this size, keeping its orientation. */
@@ -116,7 +123,9 @@ const measurements = {
   kids: { xs: [406,521], s: [432,559], m: [457,597], l: [483,635], xl: [508,673] },
   unisex: { s: [460,710], m: [510,740], l: [560,760], xl: [610,790], "2xl": [660,810], "3xl": [710,850] },
 };
-export const kinds = { poster: "Affisch", shirt: "T-shirt", hoodie: "Hoodie", bag: "Tygkasse", notebook: "Anteckningsbok" };
+export const kinds = { poster: "Affisch", shirt: "T-shirt", hoodie: "Hoodie", sweatshirt: "Sweatshirt", bag: "Tygkasse", notebook: "Anteckningsbok" };
+export const frames = { black: "Svart", white: "Vit", "dark-wood": "Mörkt trä" };
+export type Frame = keyof typeof frames;
 export type Kind = keyof typeof kinds;
 export const colors = { white: "Vit", black: "Svart", navy: "Marinblå", red: "Röd", natural: "Natur" };
 export type Color = keyof typeof colors;
@@ -132,6 +141,8 @@ export type Product = {
   h?: number;
   cut?: Cut;
   color?: Color;
+  frame?: Frame;
+  back?: boolean;
   productUid: { portrait: string; landscape: string };
 };
 
@@ -143,6 +154,12 @@ for (const size of POSTER_SIZES) {
   const p = POSTERS[size];
   products.set(size, { ...p, kind: "poster", label: "Affisch " + p.name });
 }
+for (const frame of Object.keys(frames) as Frame[]) {
+  const uid = `frame_and_poster_mounted_product_frs_210x297mm_frc_${frame}_frm_wood_frp_w12xt22-mm_gt_plexiglass__pf_a4_pt_200-gsm-uncoated_cl_4-0_ct_none_prt_none_`;
+  const size = "a4-frame-" + frame;
+  products.set(size, { ...POSTERS.a4, size, kind: "poster", frame, price: 49900,
+    label: "Inramad affisch A4 · " + frames[frame], productUid: { portrait: uid + "ver", landscape: uid + "hor" } });
+}
 const hoodie = {
   kids: { xs: [406,502], s: [432,540], m: [457,572], l: [483,610], xl: [508,648] },
   unisex: { s: [508,686], m: [559,711], l: [610,737], xl: [660,762], "2xl": [711,787], "3xl": [762,813] },
@@ -151,17 +168,21 @@ for (const color of Object.keys(colors) as Color[]) {
   add({ kind: "bag", size: "bag-" + color, color, name: "Tygkasse", label: "Tygkasse, " + colors[color], price: 32900 },
     `bag_product_bsc_tote-bag_bqa_clc_bsi_std-t_bco_${color}_bpr_4-0`);
   if (color === "natural") continue;
-  for (const kind of ["shirt", "hoodie"] as const) {
-    const model = kind === "shirt" ? "t-shirt_gsc_crewneck" : "hoodie_gsc_pullover";
+  for (const kind of ["shirt", "hoodie", "sweatshirt"] as const) {
+    const model = kind === "shirt" ? "t-shirt_gsc_crewneck" : kind === "hoodie" ? "hoodie_gsc_pullover" : "sweatshirt_gsc_crewneck";
     const sizes = kind === "shirt" ? measurements : hoodie;
     for (const cut of ["kids", "unisex"] as const) {
-      const price = kind === "shirt" ? (cut === "kids" ? 24900 : 29900) : (cut === "kids" ? 49900 : 54900);
+      if (kind === "sweatshirt" && cut === "kids") continue;
+      const price = kind === "sweatshirt" ? 44900 : kind === "shirt" ? (cut === "kids" ? 24900 : 29900) : (cut === "kids" ? 49900 : 54900);
       for (const [id, [w, h]] of Object.entries(sizes[cut])) {
         const size = `${kind}-${cut}-${color}-${id}`;
         const name = id.toUpperCase();
         const label = `${colors[color]} ${kinds[kind].toLowerCase()}, ${cut === "kids" ? "barn" : "vuxen (unisex)"} ${name}`;
-        add({ kind, size, cut, color, name, label, w, h, price },
-          `apparel_product_gca_${model}_gcu_${cut}_gqa_classic_gsi_${id}_gco_${color}_gpr_4-0`);
+        const uid = `apparel_product_gca_${model}_gcu_${cut}_gqa_classic_gsi_${id}_gco_${color}_gpr_`;
+        const dimensions = kind === "sweatshirt" ? {} : { w, h };
+        const base = { kind, cut, color, name, price, ...dimensions };
+        add({ ...base, size, label: label + " · framtryck" }, uid + "4-0");
+        add({ ...base, size: size + "-back", label: label + " · ryggtryck", back: true }, uid + "0-4");
       }
     }
   }
@@ -218,8 +239,7 @@ export type PosterOffer = Omit<Product, "productUid">[];
 
 export function posterOffer(): PosterOffer | null {
   if (!postersEnabled()) return null;
-  return Array.from(products.values(), ({ kind, size, name, label, price, w, h, cut, color }) =>
-    ({ kind, size, name, label, price, w, h, cut, color }));
+  return Array.from(products.values(), ({ productUid: _uid, ...offer }) => offer);
 }
 
 /** "149 kr". */

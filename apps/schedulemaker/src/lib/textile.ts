@@ -1,7 +1,9 @@
 // Virtual layout dimensions, not garment measurements. Gelato's "meet"
 // scales the whole design uniformly into the available front print area.
+const crewneck = { landscape: { wMm: 264, hMm: 228 }, portrait: { wMm: 250, hMm: 320 } };
 const textileLayouts = {
-  shirt: { landscape: { wMm: 264, hMm: 228 }, portrait: { wMm: 250, hMm: 320 } },
+  shirt: crewneck,
+  sweatshirt: crewneck,
   hoodie: { landscape: { wMm: 264, hMm: 220 }, portrait: { wMm: 250, hMm: 288 } },
   bag: { landscape: { wMm: 270, hMm: 236 }, portrait: { wMm: 250, hMm: 294 } },
 } as const;

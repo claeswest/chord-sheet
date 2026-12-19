@@ -152,6 +152,35 @@ test("unconfirmed delivery address never reaches production", async t => {
   assert.ok(!f.calls.includes("PATCH"));
 });
 
+test("A2, mounted A4 and both print sides keep distinct files through checkout", async t => {
+  const f = fixture(t, ["a2", "a4-frame-dark-wood", "sweatshirt-unisex-red-xl",
+    "sweatshirt-unisex-red-xl-back", "shirt-kids-black-xs-back", "hoodie-unisex-navy-m-back"]
+    .map(size => ({ size, quantity: 1 })));
+  const id = await f.begin();
+  const items = f.draft().items;
+  assert.match(items[0].productUid, /_pf_a2_.*_hor$/);
+  assert.match(items[1].productUid, /mounted_product_.*_dark-wood_.*_pf_a4_.*_hor$/);
+  assert.deepEqual(items.map(i => i.files[0].type), ["default", "default", "default", "back", "back", "back"]);
+  const files = await Promise.all(items.map(i => f.api.printable(i.files[0].url.split("/").pop())));
+  assert.equal(files[0].state.paper, "a2-landscape");
+  assert.equal(files[1].state.paper, "a4-landscape");
+  for (const [index, item] of items.entries()) {
+    f.show(index);
+    if (index >= 3) assert.match(item.productUid, /_gpr_0-4$/);
+  }
+  items[3].previews.push({ type: "preview_back", url: "https://example.test/back" });
+  const proof = await f.api.review(id);
+  assert.equal(proof.images[3], "https://example.test/back");
+  assert.equal(proof.images[4], "https://example.test/art4");
+  items[3].files[0].type = "default";
+  await assert.rejects(f.api.review(id), /Unexpected Gelato print/);
+  items[3].files[0].type = "back";
+  await f.api.start(id, proof.approval);
+  const lines = f.checkout().line_items;
+  assert.deepEqual(lines.slice(0, 4).map(l => l.price_data.unit_amount), [32900, 49900, 44900, 44900]);
+  assert.match(lines[3].price_data.product_data.description, /ryggen/);
+});
+
 test("one checkout covers shirt, tote and poster with their own approved files", async t => {
   const lines = [
     { size: "shirt-unisex-white-m", quantity: 1 },

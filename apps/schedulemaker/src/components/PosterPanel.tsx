@@ -6,7 +6,7 @@ import { clearTextileBackground, textileLayout, type Textile } from "@/lib/texti
 import Image from "next/image";
 import { sheetCanvas } from "@/lib/sheetPdf";
 import Link from "next/link";
-import { kronor, type CartLine, type PosterOffer, colors, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
+import { kronor, type CartLine, type PosterOffer, colors, frames, type Frame, MAX_QUANTITY, type Cut, type Color, kinds, type Kind, NOTEBOOK_PAGES } from "@/lib/posters";
 import type { SheetState } from "@/lib/sheetState";
 
 // Undefined while rendering, null if capture failed.
@@ -17,7 +17,9 @@ function previewArt(preview: Preview, kind: Kind) {
   return preview[kind] ?? preview.poster;
 }
 
-function ProductPicture({ kind, color, preview, landscape }: {
+function ProductPicture({ kind, color, preview, landscape, frame, back }: {
+  frame?: Frame;
+  back?: boolean;
   kind: Kind;
   color: Color;
   preview: Preview;
@@ -25,13 +27,22 @@ function ProductPicture({ kind, color, preview, landscape }: {
 }) {
   const art = previewArt(preview, kind);
   return (
-    <span aria-hidden className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
-      {kind !== "poster" && (
+    <span aria-hidden data-frame={frame} data-back={back || undefined} className={`product-picture ${kind} ${landscape ? "wide" : "tall"}`}>
+      {kind === "sweatshirt" || back ? (
+        <svg viewBox="0 0 100 100" className="garment-shape" data-color={color}>
+          <path fill="#fdfdfd" stroke="#cbcbd3" d={kind === "shirt"
+            ? "M39 9 23 14 5 37 21 47 27 39 25 91 Q50 94 75 91 L73 39 79 47 95 37 77 14 61 9Z"
+            : "M39 9 22 15 Q15 18 13 32 L3 83 16 86 26 48 25 92 Q50 95 75 92 L74 48 84 86 97 83 87 32 Q85 18 78 15 L61 9Z"} />
+          <path fill="#e1e1e7" d={back ? "M38 9 Q50 17 62 9Z" : "M38 9 Q50 28 62 9Z"} />
+          <path fill="none" stroke="#d4d4da" d="M26 87 Q50 90 74 87 M23 15 Q30 28 26 48 M77 15 Q70 28 74 48" />
+          {kind === "hoodie" && <path fill="#eeeef2" stroke="#c7c7cf" d="M34 14 Q32 1 50 2 Q68 1 66 14 L62 24 50 30 38 24Z" />}
+        </svg>
+      ) : kind !== "poster" && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base" data-color={kind === "notebook" ? "white" : color} />
       )}
       {art && <span className="product-art" style={{ backgroundImage: `url("${art}")` }} />}
-      {kind === "hoodie" && (
+      {kind === "hoodie" && !back && (
         <Image src="/tryck.png" alt="" width={1254} height={1254} sizes="480px"
           className="product-base hoodie-cords" data-color={color} />
       )}
@@ -252,10 +263,10 @@ export default function PosterPanel({
         ctx.putImageData(image, 0, 0);
       }
       const url = canvas.toDataURL("image/png");
-      setPreview(p => ({ ...p, [id]: url }));
+      setPreview(p => ({ ...p, [id]: url, ...(id === "shirt" && { sweatshirt: url }) }));
     }
     capture(pending).catch(() => {
-      if (active) setPreview(p => ({ ...p, [pending]: null }));
+      if (active) setPreview(p => ({ ...p, [pending]: null, ...(pending === "shirt" && { sweatshirt: null }) }));
     }).finally(() => {
       if (active) setPending(pending === "shirt" ? "hoodie" : pending === "hoodie" ? "bag" : null);
     });
@@ -267,16 +278,18 @@ export default function PosterPanel({
   const [cut, setCut] = useState<Cut>("kids");
   const [color, setColor] = useState<Color>("white");
   const [garment, setGarment] = useState("M");
+  const [back, setBack] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const options = offer.filter(o => o.kind === kind);
   const selectedColor = kind === "bag" ? bagColor : color;
-  const variants = options.filter(o => o.cut === cut && o.color === selectedColor);
+  const model = kind === "sweatshirt" ? "unisex" : cut;
+  const variants = options.filter(o => o.cut === model && o.color === selectedColor && !!o.back === back);
   const chosen = options.find(o => {
     if (kind === "poster") return o.size === size;
     if (kind === "bag") return o.color === bagColor;
     if (kind === "notebook") return true;
-    return o.cut === cut && o.color === color && o.name === garment;
-  }) ?? options[0];
+    return variants.includes(o) && o.name === garment;
+  }) ?? variants.find(o => o.name === "M") ?? options[0];
   const availableColors = [...new Set(options.map(o => o.color).filter((c): c is Color => !!c))];
   const [showCart, setShowCart] = useState(cart.length > 0);
   const dialog = useRef<HTMLDivElement>(null);
@@ -370,7 +383,7 @@ export default function PosterPanel({
                     const product = offer.find(o => o.size === size)!;
                     return (
                       <li key={size}>
-                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} />
+                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={preview} landscape={landscape} back={product.back} frame={product.frame} />
                         <div>
                           <strong>{product.label}</strong>
                           <div className="hint">{kronor(product.price)} per styck</div>
@@ -412,14 +425,14 @@ export default function PosterPanel({
           {(Object.keys(kinds) as Kind[]).map(id => (
             <button type="button" key={id} aria-pressed={kind === id} disabled={busy}
               onClick={() => { setKind(id); setError(null); }}>
-              <ProductPicture kind={id} color={id === "bag" ? bagColor : color} preview={preview} landscape={landscape} />
+              <ProductPicture kind={id} color={id === "bag" ? bagColor : color} preview={preview} landscape={landscape} back={back && ["shirt", "sweatshirt", "hoodie"].includes(id)} />
               <span>{kinds[id]}</span>
             </button>
           ))}
         </div>
         <div className="product-config">
           <figure>
-            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} />
+            <ProductPicture kind={kind} color={selectedColor} preview={preview} landscape={landscape} back={chosen.back} frame={chosen.frame} />
             <figcaption aria-live="polite">
               {previewArt(preview, kind) ? "Ungefärlig förhandsvisning"
                 : preview[kind] === null && preview.poster === null ? "Förhandsvisningen kunde inte skapas."
@@ -431,26 +444,30 @@ export default function PosterPanel({
           <p className="share-lead">Spiralbunden A5 med schemat på framsidan och {NOTEBOOK_PAGES - 4} linjerade sidor för anteckningar. {landscape && "Vrid boken ett kvarts varv för att läsa ditt liggande schema."}</p>
         ) : kind !== "poster" ? (
           <>
-            <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på framsidan. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>
+            <p className="share-lead">Schemat trycks {landscape ? "liggande" : "stående"} på {chosen.back ? "ryggen" : "framsidan"}. Kontrollera gärna att du vill visa alla uppgifter på {kind === "bag" ? "kassen" : "tröjan"}.</p>
             {chosen.cut && (<>
+            <div className="shirt-fields" role="group" aria-label="Placering av tryck">
+              <button type="button" disabled={busy} aria-pressed={!back} onClick={() => setBack(false)}>Framsida</button>
+              <button type="button" disabled={busy} aria-pressed={back} onClick={() => setBack(true)}>Rygg</button>
+            </div>
             <div className="shirt-fields">
               <label>Modell
-                <select value={cut} disabled={busy} onChange={(e) => {
+                <select value={model} disabled={busy || kind === "sweatshirt"} onChange={(e) => {
                   const next = e.target.value as Cut;
                   setCut(next);
                   if (!options.some(o => o.cut === next && o.name === garment)) setGarment("M");
                 }}>
-                  <option value="kids">Barn</option>
+                  {kind !== "sweatshirt" && <option value="kids">Barn</option>}
                   <option value="unisex">Vuxen (unisex)</option>
                 </select>
               </label>
               <label>Storlek
-                <select value={garment} disabled={busy} onChange={e => setGarment(e.target.value)}>
+                <select value={chosen.name} disabled={busy} onChange={e => setGarment(e.target.value)}>
                   {variants.map(o => <option key={o.size}>{o.name}</option>)}
                 </select>
               </label>
             </div>
-            <p className="hint">Plaggets bredd × längd i cm: {(chosen.w! / 10).toLocaleString("sv-SE")} × {(chosen.h! / 10).toLocaleString("sv-SE")}</p>
+            {chosen.w && chosen.h && <p className="hint">Plaggets bredd × längd i cm: {(chosen.w / 10).toLocaleString("sv-SE")} × {(chosen.h / 10).toLocaleString("sv-SE")}</p>}
             </>)}
             <div className="shirt-colors" role="group" aria-label="Färg">
               {availableColors.map(id => (
@@ -464,17 +481,22 @@ export default function PosterPanel({
           <>
             <p className="share-lead">Vi trycker schemat på tjockt affischpapper och skickar hem det.</p>
             <div className="poster-sizes-pick" role="group" aria-label="Storlek">
-              {options.map(o => (
+              {options.filter(o => !o.frame || o.frame === (chosen.frame ?? "black")).map(o => (
                 <button key={o.size} type="button" disabled={busy} aria-pressed={size === o.size}
                   className="poster-size" onClick={() => setSize(o.size)}>
-                  <span className={`poster-shape ${o.size}${landscape ? " landscape" : ""}`} aria-hidden />
-                  <span className="poster-size-name">{o.name}</span>
-                  <span className="poster-size-dim">{o.size === "a3" ? "30 × 42 cm" : "21 × 30 cm"}
+                  <span className={`poster-shape ${o.frame ? "a4 framed" : o.size}${landscape ? " landscape" : ""}`} aria-hidden />
+                  <span className="poster-size-name">{o.frame ? "A4 med ram" : o.name}</span>
+                  <span className="poster-size-dim">{o.size === "a2" ? "42 × 59,4 cm" : o.size === "a3" ? "30 × 42 cm" : "21 × 30 cm"}
                     {landscape ? ", liggande" : ", stående"}</span>
                   <span className="poster-size-price">{kronor(o.price)}</span>
                 </button>
               ))}
             </div>
+            {chosen.frame && <label className="frame-choice">Träram med plexiglas, färdigmonterad
+              <select value={size} disabled={busy} onChange={e => setSize(e.target.value)}>
+                {options.map(o => o.frame && <option key={o.size} value={o.size}>{frames[o.frame]}</option>)}
+              </select>
+            </label>}
           </>
         )}
           </div>

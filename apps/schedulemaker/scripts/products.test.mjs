@@ -11,8 +11,8 @@ test("catalogue, totals and stored order selections", () => {
     process.env[key] = "test";
   }
   const offer = posterOffer();
-  assert.equal(offer.length, 96);
-  assert.equal(new Set(offer.map(o => o.size)).size, 96);
+  assert.equal(offer.length, 236);
+  assert.equal(new Set(offer.map(o => o.size)).size, offer.length);
   for (const variant of offer) {
     for (const n of [1, 3, 10]) {
       const item = selection(variant.size, n);
@@ -108,7 +108,7 @@ test("tinted paper and artwork extending to the edges stay intact", () => {
 
 test("every textile respects the selected orientation for A3 and A4", () => {
   for (const kind of ["poster", "notebook"]) assert.equal(isTextile(kind), false);
-  for (const kind of ["shirt", "hoodie", "bag"]) {
+  for (const kind of ["shirt", "hoodie", "sweatshirt", "bag"]) {
     assert.ok(isTextile(kind));
     for (const size of ["a3", "a4"]) {
       const portrait = textileLayout(kind, size + "-portrait");

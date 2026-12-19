@@ -50,6 +50,7 @@ function printSpec(reference: string, paper: string, cart: Cart, token: string) 
     lines: cart.items.map(({ product, quantity }, index) => ({
       quantity,
       productUid: product.productUid[orientationOf(paper)],
+      back: product.back,
       fit: product.kind !== "poster" && product.kind !== "notebook",
       pageCount: product.kind === "notebook" ? NOTEBOOK_PAGES : undefined,
       fileUrl: fileUrl(index === 0 ? token : token + "." + index),
@@ -133,7 +134,7 @@ export async function start(id: string, approval: string, email: string | null, 
         tax_behavior: "inclusive",
         product_data: {
           name: `Schemat – ${product.label}`,
-          description: product.kind === "notebook" ? "Schemat på omslaget, linjerade sidor. Frakt ingår." : product.kind !== "poster" ? "Schemat trycks på framsidan. Frakt ingår." : `Tryckt på affischpapper, ${orientationOf(paper) === "portrait" ? "stående" : "liggande"}. Frakt ingår.`,
+          description: product.kind === "notebook" ? "Schemat på omslaget, linjerade sidor. Frakt ingår." : product.kind !== "poster" ? `Schemat trycks på ${product.back ? "ryggen" : "framsidan"}. Frakt ingår.` : `${product.frame ? "Inramad affisch" : "Tryckt på affischpapper"}, ${orientationOf(paper) === "portrait" ? "stående" : "liggande"}. Frakt ingår.`,
         },
       },
     })),
