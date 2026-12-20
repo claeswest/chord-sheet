@@ -2450,11 +2450,28 @@ button.stepper-item:focus-visible { outline: 2px solid var(--brand); outline-off
 .toolbar.is-final .settings { border: 0; border-radius: 0; background: none; padding: 10px 6px; }
 .toolbar.is-final .actions { border-top: 1px solid #ececf2; padding: 10px 14px; }
 .toolbar.is-final .actions-hint { text-align: left; padding-left: 4px; }
-/* The poster (17 Dec 2026): one line under the step's buttons, ending where
-   they end. A link and a price, not a fifth thing to press among the four. */
-.poster-offer { flex-basis: 100%; margin: 0; text-align: right; font-size: 13px; line-height: 1.45; color: #6b6878; }
-@media (max-width: 760px) { .poster-offer { order: 4; text-align: left; } }
-.poster-offer .nowrap { white-space: nowrap; }
+.print-purchase { display: grid; gap: 4px; max-width: 210px; text-align: center; }
+.print-purchase button {
+  justify-content: center; background: var(--brand); color: white; border-color: transparent;
+  white-space: nowrap; font-weight: 700;
+}
+.print-purchase button:hover { background: #392bbf; }
+.print-purchase span { font-size: 13px; line-height: 1.35; color: #58546a; }
+@media (min-width: 641px) {
+  .actions:has(.print-purchase), .actions-buttons:has(.print-purchase) { align-items: flex-start; }
+  .toolbar.is-final .actions:has(.print-purchase) .actions-hint { padding-top: 10px; }
+}
+@media (min-width: 641px) and (max-width: 980px) {
+  .actions:has(.print-purchase) .actions-hint { order: 3; flex-basis: 100%; }
+  .actions-buttons:has(.print-purchase) > button { padding-inline: 12px; }
+  .actions-buttons:has(.print-purchase) .wide { display: none; }
+}
+@media (max-width: 640px) {
+  .app.has-bar:has(.print-purchase) { padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+  .actions-buttons:has(.print-purchase) { flex-wrap: wrap; }
+  .print-purchase { flex: 0 0 100%; max-width: none; }
+  .print-purchase button { min-height: 44px; font-size: 15px; }
+}
 .linklike {
   padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-weight: 650; color: var(--brand); text-decoration: underline; text-underline-offset: 2px;

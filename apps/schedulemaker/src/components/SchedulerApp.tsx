@@ -32,6 +32,7 @@ import {
   RestartIcon,
   SaveIcon,
   ShareIcon,
+  ShoppingBagIcon,
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import PosterPanel, { PersonalProducts } from "@/components/PosterPanel";
@@ -1423,23 +1424,9 @@ export default function SchedulerApp({
                   <button className="back" onClick={() => setMode("edit")}>
                     ← Redigera
                   </button>
-                  {/* Beside the back button and read from the left, like the
-                      row it is in. It used to be centred in whatever was left
-                      between the buttons, where it broke into a line and a
-                      half with "PDF." alone on the second. Short enough now to
-                      stay on one. */}
                   <p className="hint actions-hint">
-                    Snyggt! Kolla tiderna en sista gång innan du skriver ut.
+                    Kolla tiderna en sista gång innan du skriver ut.
                   </p>
-                  {/* The three things to do with a finished sheet. Sharing is
-                      only here, on step three: a link made halfway through
-                      naming the teachers hands the class the half that is
-                      left. The PDF is a file in one press — the print dialog
-                      can save one too, but it is a different dialog in every
-                      browser and on a phone most people never find it.
-
-                      The words in .wide are dropped on a phone, where these
-                      three share one bar across the bottom of the screen. */}
                   <div className="actions-buttons">
                     <button className="with-icon" onClick={() => setSharing(true)}>
                       <ShareIcon />
@@ -1468,20 +1455,21 @@ export default function SchedulerApp({
                       <PrintIcon />
                       Skriv ut
                     </button>
+                    {posters && posters.length > 0 && (
+                      <div className="print-purchase">
+                        <button type="button" className="with-icon" onClick={() => setOrdering(true)}
+                          aria-haspopup="dialog" aria-describedby="print-price">
+                          <ShoppingBagIcon />
+                          {cartLabel}
+                        </button>
+                        <span id="print-price">
+                          {!cart.length && (product ? product.name + " · " + product.priceLabel + " · " :
+                            "Från " + kronor(Math.min(...posters.map(p => p.price))) + " · ")}
+                          Fri frakt
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  {/* The poster (17 Dec 2026): a line under the three, not a
-                      fourth button among them. Printing at home is what most
-                      people came for; this is for whoever wants it on good
-                      paper, and on a phone the bar has no room for four. */}
-                  {posters && posters.length > 0 && (
-                    <p className="poster-offer">
-                      <button type="button" className="linklike" onClick={() => setOrdering(true)}>
-                        {cartLabel}
-                      </button>{" "}
-                      {product && !cart.length ? <>– {product.name} · {product.priceLabel}</> :
-                        <>– med frakt, <span className="nowrap">från {kronor(Math.min(...posters.map((p) => p.price)))}</span></>}
-                    </p>
-                  )}
                 </>
               )}
             </div>

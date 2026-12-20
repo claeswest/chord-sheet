@@ -14,6 +14,15 @@ const base = {
   focusable: "false" as const,
 };
 
+export function ShoppingBagIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 8h14l1.5 13h-17L5 8Z" />
+      <path d="M8.5 11V6a3.5 3.5 0 0 1 7 0v5" />
+    </svg>
+  );
+}
+
 /** A printer: paper in, paper out. */
 export function PrintIcon() {
   return (
