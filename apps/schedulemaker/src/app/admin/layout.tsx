@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import { isAdmin } from "@/lib/admin";
+import AdminNav from "./AdminNav";
 
 // The admin chrome, and the first of two gates.
 //
@@ -33,13 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <SiteHeader current="admin" />
       <main className="admin">
-      <nav className="admin-nav" aria-label="Admin">
-        <span className="admin-mark">Admin</span>
-        <Link href="/admin">Overview</Link>
-        <Link href="/admin/users">People</Link>
-        <Link href="/admin/orders">Orders</Link>
-        <Link href="/admin/activity">Activity</Link>
-      </nav>
+      <AdminNav />
       {children}
       </main>
     </>
