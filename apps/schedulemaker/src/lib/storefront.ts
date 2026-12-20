@@ -87,6 +87,22 @@ export type ShopItem = Omit<typeof storefront[number], "sizes" | "name"> & {
   variant?: string;
 };
 
+export const galleryViews = {
+  poster: ["wall", "fridge"],
+  frame: ["wall"],
+  canvas: ["wall"],
+  hanger: ["wall"],
+  shirt: ["rail", "desk"],
+  hoodie: ["rail", "desk"],
+  sweatshirt: ["rail", "desk"],
+  notebook: ["desk"],
+  bag: ["hall", "desk"],
+} as const satisfies Record<ShopItem["id"], readonly string[]>;
+
+export function sceneFile(id: ShopItem["id"], view: string) {
+  return id + "-" + view + ".jpg";
+}
+
 export function shoppingSizes(item: ShopItem) {
   return item.sizes.flatMap(matchingSizes);
 }

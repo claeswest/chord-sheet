@@ -1,5 +1,5 @@
 import { colors, frames, hangers, selection } from "./posters";
-import { shoppingSizes, storefront, variantPath } from "./storefront";
+import { galleryViews, sceneFile, shoppingSizes, storefront, variantPath } from "./storefront";
 import { SITE_URL } from "./site";
 
 function xml(text: string) {
@@ -30,6 +30,7 @@ export function shoppingFeed(available: boolean) {
         structured("description", item.intro + " " + item.detail),
         field("link", SITE_URL + variantPath(item, size)),
         field("image_link", SITE_URL + item.image),
+        ...galleryViews[item.id].map(view => field("additional_image_link", SITE_URL + "/miljo/" + sceneFile(item.id, view))),
         field("product_type", "Personliga skolscheman > " + item.name),
         field("price", (v.price / 100).toFixed(2) + " SEK"),
         field("availability", available ? "in_stock" : "out_of_stock"),

@@ -2,24 +2,14 @@
 
 import Image from "next/image";
 import { useId, useRef, useState, type ReactNode } from "react";
-import type { ShopItem } from "@/lib/storefront";
+import { galleryViews, type ShopItem } from "@/lib/storefront";
 
 const labels = {
   product: "Produktbild", wall: "På väggen", desk: "På skrivbordet",
   rail: "På galge", hall: "I hallen", fridge: "På kylskåpet",
 };
 type View = keyof typeof labels;
-const views: Record<ShopItem["id"], View[]> = {
-  poster: ["wall", "fridge"],
-  frame: ["wall"],
-  canvas: ["wall"],
-  hanger: ["wall"],
-  shirt: ["rail", "desk"],
-  hoodie: ["rail", "desk"],
-  sweatshirt: ["rail", "desk"],
-  notebook: ["desk"],
-  bag: ["hall", "desk"],
-};
+
 
 type Props = {
   item: Pick<ShopItem, "id" | "image" | "alt" | "name">;
@@ -33,7 +23,7 @@ export default function ProductGallery({ item, children }: Props) {
   const viewer = useRef<HTMLDialogElement>(null);
   const title = useId();
   const scene = view === "product" ? undefined : view;
-  const options: View[] = ["product", ...views[item.id]];
+  const options: View[] = ["product", ...galleryViews[item.id]];
 
   return (
     <div className="product-gallery">

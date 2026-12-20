@@ -30,6 +30,10 @@ test("Shopping links keep the pictured variant and exact price through the edito
       assert.ok(!v.back);
       assert.ok(entry.includes("<g:price>" + (v.price / 100).toFixed(2) + " SEK</g:price>"));
       assert.ok(entry.includes("<g:image_link>https://fixaschemat.se" + product.image + "</g:image_link>"));
+      const extras = [...entry.matchAll(/<g:additional_image_link>([^<]+)<\/g:additional_image_link>/g)].map(m => m[1]);
+      const views = { poster: ["wall", "fridge"], bag: ["hall", "desk"], notebook: ["desk"] }[product.id]
+        ?? (v.cut ? ["rail", "desk"] : ["wall"]);
+      assert.deepEqual(extras, views.map(view => "https://fixaschemat.se/miljo/" + product.id + "-" + view + ".jpg"));
       if (v.cut) assert.ok(entry.includes("<g:size>" + v.name + "</g:size>") && entry.includes("<g:age_group>"));
       const url = new URL(entry.match(/<g:link>([^<]+)/)[1]);
       assert.equal(url.pathname, product.href);

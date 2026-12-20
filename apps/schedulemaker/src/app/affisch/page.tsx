@@ -1,10 +1,13 @@
 import { ClearPaidCart } from "@/components/PrintCart";
 import type { Metadata } from "next";
+import Image from "next/image";
+import { storefront, sceneFile } from "@/lib/storefront";
+import styles from "./page.module.css";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountsEnabled } from "@/lib/auth";
 import { CONTACT } from "@/lib/site";
-import { POSTERS, POSTER_SIZES, kronor, readCart, selection, postersEnabled } from "@/lib/posters";
+import { POSTERS, isPosterSize, kronor, readCart, selection, postersEnabled } from "@/lib/posters";
 import { fulfil } from "@/lib/posterOrders";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -86,7 +89,7 @@ export default async function PosterPage({
     <>
       <SiteHeader current="other" />
       {tack && <ClearPaidCart receipt={tack} />}
-      <main className="legal poster-page">
+      <main className={tack || vantar ? "legal poster-page" : styles.page}>
         {tack ? (
           <section className="poster-thanks">
             <div className="thanks-card">
@@ -149,39 +152,24 @@ export default async function PosterPage({
             </p>
           </section>
         ) : (
-          <section>
-            <h1>Beställ ditt schema i tryck</h1>
-            <p><Link href="/produkter">Se bilder och välj produkt →</Link></p>
-            <p className="lead">
-              Gör schemat färdigt här på sidan och välj sedan <strong>Beställ tryck</strong> i sista
-              steget. Lägg en eller flera produkter i varukorgen. När du har godkänt förhandsbilderna från Gelato går du vidare till betalning.
-            </p>
-            <ul className="poster-sizes">
-              {POSTER_SIZES.map((s) => (
-                <li key={s}>
-                  <strong>{POSTERS[s].name}</strong> ({POSTERS[s].w} × {POSTERS[s].h} mm) –{" "}
-                  {kronor(POSTERS[s].price)}
-                </li>
-              ))}
-              <li>A4 med färdigmonterad träram – {kronor(selection("a4-frame-black")!.product.price)}</li>
-              <li>A3 med upphängare i trä – {kronor(selection("hanger-a3-natural-wood")!.product.price)}</li>
-              <li>Canvastavla 30 × 45 cm – {kronor(selection("canvas-30x45")!.product.price)}</li>
-              <li>T-shirt för barn (XS–XL) – {kronor(selection("shirt-kids-white-m")!.product.price)}</li>
-              <li>T-shirt för vuxna (unisex S–3XL) – {kronor(selection("shirt-unisex-white-m")!.product.price)}</li>
-              <li>Hoodie för barn (XS–XL) – {kronor(selection("hoodie-kids-white-m")!.product.price)}</li>
-              <li>Hoodie för vuxna (unisex S–3XL) – {kronor(selection("hoodie-unisex-white-m")!.product.price)}</li>
-              <li>Sweatshirt för vuxna (unisex S–3XL) – {kronor(selection("sweatshirt-unisex-white-m")!.product.price)}</li>
-              <li>Tygkasse – {kronor(selection("bag-natural")!.product.price)}</li>
-              <li>Anteckningsbok A5 – {kronor(selection("notebook-a5")!.product.price)}</li>
-            </ul>
-            <p>På T-shirt, hoodie och sweatshirt kan du välja tryck på framsidan eller ryggen till samma pris.</p>
-            <p>Priset gäller med moms och frakt inom Sverige. Varan kommer fram inom cirka 2–3 veckor.</p>
+          <header className={styles.hero}>
+            <div>
+              <h1>Ditt schema i tryck</h1>
+              <p>Välj en produkt och gör klart ditt schema. I sista steget väljer du <strong>Beställ tryck</strong> och lägger produkterna i varukorgen. Du får se och godkänna Gelatos förhandsbilder innan du betalar.</p>
+              <nav aria-label="Beställ tryck">
+                <Link href="/produkter">Välj produkt →</Link>
+                <a href="#priser">Se priser</a>
+                <a href="#villkor">Köpvillkor</a>
+              </nav>
             {!postersEnabled() && (
               <p>
                 <strong>Det går inte att beställa tryck än.</strong> Det kommer snart.
               </p>
             )}
-          </section>
+            </div>
+            <Image src={"/miljo/" + sceneFile("hanger", "wall")} width={400} height={400}
+              alt="Skolschema med trälister ovanför skrivbordet" unoptimized />
+          </header>
         )}
 
         {tack ? (
@@ -190,6 +178,38 @@ export default async function PosterPage({
             <summary>Villkor för tryck</summary>
             {terms}
           </details>
+        ) : !vantar ? (
+          <>
+            <section id="villkor" className={styles.terms}>
+              <div>
+                <h2>Köpvillkor</h2>
+                <p>Frågor om din beställning?</p>
+                <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+              </div>
+              {terms}
+            </section>
+            <section id="priser" className={styles.prices}>
+              <h2>Priser för tryck</h2>
+              <p>Moms och frakt inom Sverige ingår. På alla plagg kostar framtryck och ryggtryck lika mycket.</p>
+              <div className={styles.list}>
+                {storefront.map(item => (
+                  <Link key={item.id} href={item.href}>
+                    <Image src={item.image} alt="" width={68} height={68} />
+                    <div>
+                      <h3>{item.name}</h3>
+                      {item.sizes.map(size => {
+                        const v = selection(size)!.product;
+                        const label = isPosterSize(size) ? v.name + " (" + POSTERS[size].w + " × " + POSTERS[size].h + " mm)"
+                          : v.cut ? v.cut === "kids" ? "Barn XS–XL" : "Vuxen unisex S–3XL"
+                          : v.kind === "bag" ? "Natur" : v.name;
+                        return <span key={size}>{label}<b>{kronor(v.price)}</b></span>;
+                      })}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </>
         ) : (
           <section id="villkor">
             <h2>Villkor för tryck</h2>
