@@ -57,7 +57,11 @@ export default function Stepper({
                   n
                 )}
               </span>
-              <span className="stepper-label">{n === 3 && canOrder ? "Skriv ut & beställ" : label}</span>
+              <span className="stepper-label">
+                {/* "& beställ" is the part that can go: a card too narrow for it
+                    keeps the step's plain name (see .stepper-more). */}
+                {n === 3 && canOrder ? <>Skriv ut<span className="stepper-more"> &amp; beställ</span></> : label}
+              </span>
             </>
           );
           return (
