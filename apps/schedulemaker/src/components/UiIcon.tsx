@@ -14,6 +14,15 @@ const base = {
   focusable: "false" as const,
 };
 
+export function AdminIcon() {
+  return (
+    <svg {...base} width={18} height={18}>
+      <path d="M12 2 3.5 5.5V11c0 5.2 3.7 8.7 8.5 11 4.8-2.3 8.5-5.8 8.5-11V5.5Z" />
+      <path d="m8.5 12 2.4 2.4 4.8-5" />
+    </svg>
+  );
+}
+
 export function ShoppingBagIcon() {
   return (
     <svg {...base}>

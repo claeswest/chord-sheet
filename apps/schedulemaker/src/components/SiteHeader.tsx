@@ -42,7 +42,7 @@
 // "Logga in" there, and nothing else.
 
 import { useEffect, useState } from "react";
-import { ShoppingBagIcon } from "./UiIcon";
+import { AdminIcon, ShoppingBagIcon } from "./UiIcon";
 import { useCartCount } from "./PrintCart";
 import Link from "next/link";
 import { LogoMark, SITE_NAME, Wordmark } from "@/components/Logo";
@@ -215,8 +215,8 @@ export default function SiteHeader({
         {/* For whoever runs the site, and nobody else is told it exists: the
             server says `admin` only to an address on its list. */}
         {account?.admin && (
-          <Link href="/admin" aria-current={here("admin")}>
-            Admin
+          <Link href="/admin" className="site-admin" aria-label="Admin" title="Admin" aria-current={here("admin")}>
+            <AdminIcon />
           </Link>
         )}
         {/* Who is signed in, and the way out, on every page. They were on

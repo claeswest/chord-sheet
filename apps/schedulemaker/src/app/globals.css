@@ -3009,6 +3009,11 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .gelato-review .controls { margin: 18px 0 0; gap: 8px; flex-wrap: wrap; }
 .gelato-review button:disabled { opacity: .5; cursor: default; }
 
+.site-nav a.site-admin { width: 40px; padding: 0; justify-content: center; }
+@media (max-width: 520px) {
+  .site-header-in:has(.site-admin) .site-brand { flex: 0 0 28px; }
+  .site-header-in:has(.site-admin) .site-nav { flex: 1 1 0; }
+}
 .site-nav .header-cart {
   gap: 5px; background: #f0ebff; color: var(--brand); padding: 0 10px;
   margin-left: 4px; border-radius: 999px;
