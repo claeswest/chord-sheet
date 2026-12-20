@@ -24,12 +24,14 @@ export default function SavedBar({
   mode,
   onMode,
   blocked,
+  canOrder,
 }: {
   name: string;
   mode: "edit" | "view";
   onMode: (mode: "edit" | "view") => void;
   /** Why the finished sheet can't be gone to yet, when it can't. The same rule the stepper follows. */
   blocked?: string;
+  canOrder: boolean;
 }) {
   // Two things side by side in the editor's row, not one box holding both:
   // on a phone the first takes a line to itself and the second shares its
@@ -57,7 +59,7 @@ export default function SavedBar({
           className={blocked ? "blocked" : undefined}
           onClick={() => !blocked && onMode("view")}
         >
-          Skriv ut
+          {canOrder ? "Skriv ut & beställ" : "Skriv ut"}
           {/* Said, not just hovered: there is no hover on a phone. */}
           {blocked && <span className="visually-hidden"> — {blocked}</span>}
         </button>

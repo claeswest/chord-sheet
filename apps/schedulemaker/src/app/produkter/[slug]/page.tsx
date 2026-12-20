@@ -115,7 +115,7 @@ export default async function ProductPage(props: Props) {
     <section className="shop-help">
       <h2>Vanliga frågor om {item.name.toLowerCase()}</h2>
       <details open><summary>{item.question}</summary><p>{item.answer}</p></details>
-      <details><summary>Hur beställer jag med mitt eget schema?</summary><p>Ladda upp schemat, kontrollera lektionerna och välj stil. I steget Skriv ut väljer du Beställ tryck. Produkten är redan förvald och du kan lägga till fler produkter i samma varukorg.</p></details>
+      <details><summary>Hur beställer jag med mitt eget schema?</summary><p>Ladda upp schemat, kontrollera lektionerna och välj stil. Välj Beställ tryck direkt i redigeraren eller i steget Skriv ut &amp; beställ. Produkten är redan förvald och du kan lägga till fler produkter i samma varukorg.</p></details>
       <details><summary>Vilka uppgifter syns på trycket?</summary><p>Det du ser på schemat följer med. Ta bort namn du vill hålla privata och dölj salar och lärare vid behov. Granska den större förhandsbilden från Gelato innan du godkänner.</p></details>
       <p><Link href="/affisch">Leverans och köpvillkor</Link> · <Link href="/produkter">Se hela sortimentet</Link></p>
     </section>

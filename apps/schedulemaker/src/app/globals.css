@@ -2451,11 +2451,11 @@ button.stepper-item:focus-visible { outline: 2px solid var(--brand); outline-off
 .toolbar.is-final .actions { border-top: 1px solid #ececf2; padding: 10px 14px; }
 .toolbar.is-final .actions-hint { text-align: left; padding-left: 4px; }
 .print-purchase { display: grid; gap: 4px; max-width: 210px; text-align: center; }
-.print-purchase button {
+.print-purchase button, button.edit-order {
   justify-content: center; background: var(--brand); color: white; border-color: transparent;
   white-space: nowrap; font-weight: 700;
 }
-.print-purchase button:hover { background: #392bbf; }
+.print-purchase button:hover, button.edit-order:hover:not(:disabled) { background: #392bbf; }
 .print-purchase span { font-size: 13px; line-height: 1.35; color: #58546a; }
 @media (min-width: 641px) {
   .actions:has(.print-purchase), .actions-buttons:has(.print-purchase) { align-items: flex-start; }
@@ -2598,6 +2598,29 @@ button.stepper-item:focus-visible { outline: 2px solid var(--brand); outline-off
   .actions .wide { display: none; }
   .actions .back { display: none; }
   .actions-hint { flex-basis: 100%; text-align: left; }
+}
+.edit-actions { justify-content: flex-end; max-width: min(100%, 540px); }
+.edit-order-info { flex-basis: 100%; text-align: right; line-height: 1.4; }
+@media (max-width: 860px) {
+  .actions:has(.edit-actions) .actions-hint { flex-basis: 100%; }
+}
+@media (max-width: 640px) {
+  .edit-actions { max-width: none; flex-wrap: wrap; }
+  .edit-actions > button.primary { flex-grow: 1; }
+  .edit-actions > button.edit-share { flex: 0 0 40px; }
+  .edit-share span { display: none; }
+  .edit-actions > button { padding-inline: 4px; font-size: 14px; }
+  .edit-order-info { text-align: center; }
+  .app.has-bar:has(.edit-actions) { padding-bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 380px) {
+  .edit-actions .edit-order svg { display: none; }
+}
+@media (max-width: 520px) {
+  .stepper[data-order] ol { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; }
+  .stepper[data-order] .stepper-item { flex-direction: column; font-size: 13px; gap: 4px; }
+  .stepper[data-order] .stepper-step + .stepper-step::before { display: none; }
+  .flowbar .stepper[data-order] { flex-basis: 100%; }
 }
 /* The step's hint, centred in the space between back and onwards. When that
    space is too narrow for it to read as a sentence, it takes a line of its own

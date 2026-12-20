@@ -650,7 +650,7 @@ export default function Landing({
 
           <div className="upload-panel" ref={panel} id="skapa">
             {/* The whole job, before it starts: this is step one of three. */}
-            <Stepper current={1} />
+            <Stepper current={1} canOrder={postersAvailable} />
             <h2>{product ? product.title : "Börja här"}</h2>
             {product && <p className="shop-selection">
               Du har valt <strong>{product.name}</strong>. Valet följer med till Beställ tryck.

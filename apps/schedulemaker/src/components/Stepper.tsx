@@ -28,17 +28,19 @@ const STEPS: { n: StepNo; label: string }[] = [
 
 export default function Stepper({
   current,
+  canOrder,
   onGo,
   blocked,
 }: {
   current: StepNo;
+  canOrder: boolean;
   /** Omitted where the steps are only shown, not used (the front page). */
   onGo?: (step: StepNo) => void;
   /** A step that can't be reached yet, and why. */
   blocked?: { step: StepNo; reason: string };
 }) {
   return (
-    <nav className="stepper no-print" aria-label="Steg">
+    <nav className="stepper no-print" data-order={canOrder || undefined} aria-label="Steg">
       <ol>
         {STEPS.map(({ n, label }) => {
           const state = n < current ? "done" : n === current ? "current" : "todo";
@@ -55,7 +57,7 @@ export default function Stepper({
                   n
                 )}
               </span>
-              <span className="stepper-label">{label}</span>
+              <span className="stepper-label">{n === 3 && canOrder ? "Skriv ut & beställ" : label}</span>
             </>
           );
           return (

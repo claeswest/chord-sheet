@@ -1077,6 +1077,7 @@ export default function SchedulerApp({
   // wears: the size written into the page below is for every sheet on it, and
   // an open schedule on A3 or on portrait used to lay the example out on that.
   const sheetPaper = paperOf(view === "start" ? DEFAULTS.paper : paper);
+  const canOrder = Boolean(posters?.length);
   const openChoices = schedule ? unresolvedChoices(schedule) : 0;
   /** Why the finished sheet cannot be gone to while a choice is open. */
   const choicesFirst =
@@ -1201,6 +1202,7 @@ export default function SchedulerApp({
                 opened again has the list it came from and two tabs. */}
             {savedMode ? (
               <SavedBar
+                canOrder={canOrder}
                 name={scheduleName(schedule) || "Namnlöst schema"}
                 mode={editing ? "edit" : "view"}
                 onMode={setMode}
@@ -1208,6 +1210,7 @@ export default function SchedulerApp({
               />
             ) : (
               <Stepper
+                canOrder={canOrder}
                 current={editing ? 2 : 3}
                 onGo={(step) => setMode(step === 3 ? "view" : "edit")}
                 blocked={openChoices > 0 ? { step: 3, reason: choicesFirst } : undefined}
@@ -1264,7 +1267,7 @@ export default function SchedulerApp({
           </div>
 
           {editing && posters && product && <p className="shop-selection no-print">
-            Du har valt <strong>{product.name}</strong>. Kontrollera schemat och gå vidare till Skriv ut för att välja tryck.
+            Du har valt <strong>{product.name}</strong>. Kontrollera schemat och välj Beställ tryck.
           </p>}
           {/* In the order the job is done: what the sheet looks like first,
               then the buttons. Print used to sit above the settings, which is
@@ -1392,17 +1395,9 @@ export default function SchedulerApp({
                       </>
                     )}
                   </p>
-                  {/* The one way onwards, and it is refused while a choice is
-                      open. Disabling it with a reason beside it beats letting
-                      someone print a sheet that offers five languages at once.
-                      A saved schedule can be shared from here too (13 Dec
-                      2026): it was finished the day it was saved, and is
-                      often opened only to be sent to someone. A new one is
-                      not, and sharing waits for step three, where it is
-                      done — see the note there. */}
-                  <div className="actions-buttons">
+                  <div className={canOrder ? "actions-buttons edit-actions" : "actions-buttons"}>
                     {savedMode && (
-                      <button className="with-icon" onClick={() => setSharing(true)} disabled={openChoices > 0}>
+                      <button className="with-icon edit-share" aria-label="Dela schemat" onClick={() => setSharing(true)} disabled={openChoices > 0}>
                         <ShareIcon />
                         <span>
                           Dela<span className="wide"> schemat</span>
@@ -1414,9 +1409,26 @@ export default function SchedulerApp({
                       onClick={() => setMode("view")}
                       disabled={openChoices > 0}
                     >
-                      {/* "Nästa" is a word for steps. */}
-                      {savedMode ? "Skriv ut →" : "Nästa: Skriv ut →"}
+                      Skriv ut / PDF →
                     </button>
+                    {canOrder && (
+                      <>
+                        <button type="button" className="with-icon edit-order" aria-haspopup="dialog"
+                          disabled={openChoices > 0}
+                          onClick={() => {
+                            setMode("view");
+                            setDirectPick(true);
+                            setOrdering(true);
+                          }}>
+                          <ShoppingBagIcon />
+                          Beställ tryck →
+                        </button>
+                        <span className="hint edit-order-info">
+                          Beställ ditt schema som affisch, T-shirt, hoodie och mycket mer.
+                          {account?.enabled && " Alla Plus-stilar ingår."}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </>
               ) : (
