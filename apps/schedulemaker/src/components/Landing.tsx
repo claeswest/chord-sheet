@@ -920,7 +920,7 @@ export default function Landing({
                 )}
                 {isPlus && !work && more && (
                   <p className="style-group">
-                    Ingår i Plus
+                    {postersAvailable ? "Alla Plus-stilar ingår vid beställning av tryck" : "Ingår i Plus"}
                     {!plus && <Link href="/plus">Läs om Plus →</Link>}
                   </p>
                 )}

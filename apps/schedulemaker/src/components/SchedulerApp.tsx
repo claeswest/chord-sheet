@@ -1097,6 +1097,7 @@ export default function SchedulerApp({
     <>
       <SiteHeader
         current={view}
+        onOpenCart={view === "editor" && !editing && cart.length ? () => { setDirectPick(false); setOrdering(true); } : undefined}
         section={view === "editor" && schedule ? (savedMode ? "saved" : "new") : undefined}
         account={account}
         // The header has taken the saved schedule out of the browser's
@@ -1313,6 +1314,10 @@ export default function SchedulerApp({
                   {/* Named, because eight dots cannot say which is which. */}
                   <span className="setvalue">{THEMES.find((t) => t.id === theme)?.name}</span>
                 </div>
+
+                {posters?.length && account?.enabled && account.plan !== "plus" ? (
+                  <span className="print-styles">Alla Plus-stilar ingår när du beställer tryck.</span>
+                ) : null}
 
                 {/* Next to the styles, because it is the other half of how the
                     sheet looks: the style sets paper and type, this sets the

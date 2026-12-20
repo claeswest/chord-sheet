@@ -9,10 +9,35 @@ export type CartLine = { size: string; quantity: number; state: SheetState; imag
 const storageKey = "fixaschemat.printCart";
 const pendingKey = storageKey + ".checkout";
 
+const cartChanged = "fixaschemat:cart-changed";
+
+export function useCartCount() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    function refresh() {
+      try {
+        const lines = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
+        setCount(lines.reduce((sum: number, line: CartLine) =>
+          sum + (selection(line.size, line.quantity) ? Number(line.quantity) : 0), 0));
+      } catch { setCount(0); }
+    }
+    refresh();
+    window.addEventListener(cartChanged, refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener(cartChanged, refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, []);
+  return count;
+}
+
 // The editor and upload page mount independently. Keep private copies in this tab only.
 export function usePrintCart(offer: PosterOffer | null) {
+  const [ready, setReady] = useState(false);
   const [cart, setLines] = useState<CartLine[]>([]);
   useEffect(() => {
+    setReady(true);
     if (!offer) return;
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
@@ -44,9 +69,10 @@ export function usePrintCart(offer: PosterOffer | null) {
       }
     } catch { return false; }
     setLines(lines);
+    window.dispatchEvent(new Event(cartChanged));
     return true;
   }
-  return { cart, setCart };
+  return { cart, setCart, ready };
 }
 
 export function markCheckout(key: string) {
@@ -60,6 +86,7 @@ export function ClearPaidCart({ receipt }: { receipt: string }) {
       if (pending && (pending === receipt || receipt === "1")) {
         sessionStorage.removeItem(storageKey);
         sessionStorage.removeItem(pendingKey);
+        window.dispatchEvent(new Event(cartChanged));
       }
     } catch { /* Storage may be disabled. */ }
   }, [receipt]);

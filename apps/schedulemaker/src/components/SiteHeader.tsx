@@ -42,6 +42,8 @@
 // "Logga in" there, and nothing else.
 
 import { useEffect, useState } from "react";
+import { ShoppingBagIcon } from "./UiIcon";
+import { useCartCount } from "./PrintCart";
 import Link from "next/link";
 import { LogoMark, SITE_NAME, Wordmark } from "@/components/Logo";
 import { signOutAction } from "@/app/actions";
@@ -86,6 +88,7 @@ export default function SiteHeader({
   section,
   account: given,
   onSignOut,
+  onOpenCart,
 }: {
   /**
    * Which page this is. A place's link is marked, not left out; the two
@@ -109,7 +112,11 @@ export default function SiteHeader({
    * memory and would otherwise go on showing it.
    */
   onSignOut?: () => void;
+  onOpenCart?: () => void;
 }) {
+  const count = useCartCount();
+  const bag = <><ShoppingBagIcon /><span>{count}</span></>;
+  const cartName = "Varukorg (" + count + ")";
   const [found, setFound] = useState<Account | null>(null);
   /** Set while "Logga ut" is waiting for an answer: the schedule whose changes would go. */
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -236,6 +243,11 @@ export default function SiteHeader({
             Logga in
           </Link>
         )}
+        {count > 0 && (onOpenCart ? (
+          <button type="button" className="header-cart" aria-label={cartName} aria-haspopup="dialog" onClick={onOpenCart}>{bag}</button>
+        ) : (
+          <Link className="header-cart" aria-label={cartName} href="/varukorg" prefetch={false}>{bag}</Link>
+        ))}
       </nav>
       </div>
       {/* Under the bar and as wide as it, not in the row: on a phone the row

@@ -307,7 +307,16 @@ function GelatoReview({ cartKey, id, descriptions, format, total, onBack, onClos
   );
 }
 
+function PurchaseInfo() {
+  return <div className="purchase-info">
+    <span><svg viewBox="0 0 24 24" aria-hidden><path d="M2 17V5h13v12H9m6-9h4l3 5v4h-1M2 17h2m11 0h2"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/></svg>Fri frakt i Sverige</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>Säker betalning via Stripe</span>
+    <span><svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Godkänn trycket före betalning</span>
+  </div>;
+}
+
 export default function PosterPanel({
+  standalone = false,
   initialSize,
   directPick,
   cover,
@@ -320,6 +329,7 @@ export default function PosterPanel({
   onClose,
 }: {
   offer: PosterOffer;
+  standalone?: boolean;
   initialSize?: string;
   directPick?: boolean;
   cover: Orientation;
@@ -342,10 +352,10 @@ export default function PosterPanel({
   });
   const formats = new Set(lines.map(line => line.layout));
   const format = formats.size > 1 ? "Stående och liggande schema" : formats.has("portrait") ? "Stående schema" : "Liggande schema";
-  const { images, source: coverSource } = usePaperPreviews(state, true, cover !== orientation);
+  const { images, source: coverSource } = usePaperPreviews(state, !standalone, cover !== orientation);
   const [textiles, setPreview] = useState<Preview>({});
   const preview = { ...images, ...textiles };
-  const [pending, setPending] = useState<Textile | null>("shirt");
+  const [pending, setPending] = useState<Textile | null>(standalone ? null : "shirt");
   const layout = pending && textileLayout(pending, state.paper);
   const source = useRef<HTMLDivElement>(null);
 
@@ -440,11 +450,11 @@ export default function PosterPanel({
   const [draft, setDraft] = useState<string | null>(null);
 
   useEffect(() => {
-    if (draft) return;
+    if (draft || standalone) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, busy, draft]);
+  }, [onClose, busy, draft, standalone]);
 
   async function order() {
     setBusy(true);
@@ -468,7 +478,7 @@ export default function PosterPanel({
   );
 
   return (
-    <div className="overlay no-print" onClick={() => !busy && onClose()}>
+    <div className={standalone ? "no-print" : "overlay no-print"} onClick={() => !standalone && !busy && onClose()}>
       {coverSource}
       {pending && layout && (
         <div className="pdf-capture" aria-hidden inert>
@@ -483,13 +493,13 @@ export default function PosterPanel({
       <div
         ref={dialog}
         className="dialog poster"
-        role="dialog"
-        aria-modal="true"
+        role={standalone ? "region" : "dialog"}
+        aria-modal={standalone ? undefined : true}
         aria-labelledby="poster-title"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="cart-heading">
-          <p className="panel-title" id="poster-title">{showCart ? "Din varukorg" : "Beställ ditt schema"}</p>
+          <h1 className="panel-title" id="poster-title">{showCart ? "Din varukorg" : "Beställ ditt schema"}</h1>
           {!showCart && count > 0 && (
             <button type="button" onClick={() => switchView(true)}>Varukorg ({count})</button>
           )}
@@ -504,7 +514,7 @@ export default function PosterPanel({
                   {lines.map(({ quantity, product, image, layout, caption }, index) => {
                     return (
                       <li key={index}>
-                        <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={{ [product.kind]: image, [layout]: image }} landscape={layout === "landscape"} back={product.back} frame={product.frame} hanger={product.hanger} />
+                        {image ? <ProductPicture kind={product.kind} color={product.color ?? "white"} preview={{ [product.kind]: image, [layout]: image }} landscape={layout === "landscape"} back={product.back} frame={product.frame} hanger={product.hanger} /> : <span className="cart-missing">Bild visas vid granskning</span>}
                         <div>
                           <strong>{product.label}</strong>
                           <div className="hint">{caption}</div>
@@ -521,23 +531,25 @@ export default function PosterPanel({
                     );
                   })}
                 </ul>
-                <div className="cart-heading" aria-live="polite">
-                  <strong>Totalt ({count} st)</strong><strong>{kronor(total)}</strong>
+                <div className="cart-summary" aria-live="polite">
+                  <div className="cart-heading"><strong>Totalt ({count} st)</strong><strong>{kronor(total)}</strong></div>
+                  <span>Inklusive moms · Leverans om cirka 2–3 veckor</span>
                 </div>
-                <p className="hint">Moms och frakt inom Sverige ingår. Leverans inom cirka 2–3 veckor.
-                  Produkterna kan komma i olika paket. När du förhandsgranskar skickas varje schema till Gelato.
-                  Du godkänner trycken innan du betalar. Vi trycker efter ditt schema, så ångerrätt gäller inte.
+                <PurchaseInfo />
+                <p className="hint">Produkterna kan komma i olika paket. När du förhandsgranskar skickas varje schema till Gelato.
+                  Vi trycker efter ditt schema, så ångerrätt gäller inte.
                   Blir något fel trycker vi på nytt. <Link href="/affisch#villkor" target="_blank">Villkor</Link>
                 </p>
               </>
             ) : <p>Varukorgen är tom.</p>}
             {error && <p className="error" role="alert">{error}</p>}
             <div className="controls cart-actions">
-              <button type="button" disabled={busy} onClick={() => switchView(false)}>Fortsätt handla</button>
+              {standalone ? <button disabled={busy} onClick={onClose}>Se fler produkter</button> :
+                <button type="button" disabled={busy} onClick={() => switchView(false)}>Fortsätt handla</button>}
               {cart.length > 0 && <button className="primary" onClick={order} disabled={busy}>
                 {busy ? "Skapar utkast…" : count === 1 ? "Förhandsgranska trycket" : "Förhandsgranska trycken"}
               </button>}
-              <button disabled={busy} onClick={onClose}>Stäng</button>
+              {!standalone && <button disabled={busy} onClick={onClose}>Stäng</button>}
             </div>
           </>
         ) : (
@@ -656,8 +668,9 @@ export default function PosterPanel({
           </label>
           <strong aria-live="polite">{quantity} × {kronor(chosen.price)} = {kronor(quantity * chosen.price)}</strong>
         </div>
-        <p className="hint">Moms och frakt inom Sverige ingår. {triedStyle && `Stilen ${triedStyle} ingår i beställningen.`}</p>
+        <p className="hint">Moms ingår. {triedStyle && `Stilen ${triedStyle} ingår i beställningen.`}</p>
         {error && <p className="error" role="alert">{error}</p>}
+        <PurchaseInfo />
         {existing > 0 && <p className="hint" role="status">{existing} st med det här schemat i varukorgen. Högst {MAX_QUANTITY} st per variant och schema.</p>}
         <div className="controls cart-actions">
           <button type="button" className="primary" onClick={addToCart} disabled={art === undefined || existing + quantity > MAX_QUANTITY}>
