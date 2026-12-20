@@ -21,7 +21,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import ProductShowcase from "./ProductShowcase";
-import type { ShopItem } from "@/lib/storefront";
+import { productQuery, type ShopItem } from "@/lib/storefront";
 import ScheduleSheet from "./ScheduleSheet";
 import FitToWidth from "./FitToWidth";
 import Check from "./Check";
@@ -654,7 +654,7 @@ export default function Landing({
             <h2>{product ? product.title : "Börja här"}</h2>
             {product && <p className="shop-selection">
               Du har valt <strong>{product.name}</strong>. Valet följer med till Beställ tryck.
-              {hasSchedule && <> <Link href={"/schema?produkt=" + product.slug}>Använd mitt befintliga schema →</Link></>}
+              {hasSchedule && <> <Link href={"/schema" + productQuery(product)}>Använd mitt befintliga schema →</Link></>}
             </p>}
             <p className="upload-hint">Ett vanligt mobilfoto funkar fint – lite snett är helt okej.</p>
             <div className="start">

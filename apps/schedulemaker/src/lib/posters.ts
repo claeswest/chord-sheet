@@ -261,6 +261,14 @@ for (const cover of ["portrait", "landscape"] as const) {
     label: notebook.label + (cover === "portrait" ? " · stående schema" : " · liggande schema") }, notebookUid);
 }
 
+// Only sell variants represented by the storefront photo (same cut, colour and print side).
+export function matchingSizes(size: string): string[] {
+  const sample = products.get(size);
+  if (!sample?.cut) return [size];
+  return Array.from(products.values()).filter(p => p.kind === sample.kind && p.cut === sample.cut &&
+    p.color === sample.color && p.back === sample.back).map(p => p.size);
+}
+
 export function selection(size: unknown, quantity: unknown = 1) {
   const product = typeof size === "string" && products.get(size);
   if (!product || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) return null;

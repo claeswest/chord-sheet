@@ -1,4 +1,4 @@
-import { kronor, selection } from "./posters";
+import { kronor, matchingSizes, selection } from "./posters";
 
 const entries = [
   {
@@ -81,6 +81,28 @@ export const storefront = entries.map(entry => {
   return { ...entry, href: "/produkter/" + entry.slug, image: "/produkter/" + entry.id + ".png",
     priceLabel: (variants.length > 1 ? "Från " : "") + kronor(price) };
 });
-export type ShopItem = typeof storefront[number];
+export type ShopItem = Omit<typeof storefront[number], "sizes" | "name"> & {
+  sizes: readonly string[];
+  name: string;
+  variant?: string;
+};
+
+export function shoppingSizes(item: ShopItem) {
+  return item.sizes.flatMap(matchingSizes);
+}
+
+export function productQuery(item: ShopItem) {
+  return "?produkt=" + item.slug + (item.variant ? "&variant=" + item.variant : "");
+}
+
+export function variantPath(item: ShopItem, size: string) {
+  return item.href + "?variant=" + size;
+}
 export const productById = (id: ShopItem["id"]) => storefront.find(item => item.id === id)!;
-export const shopItem = (slug: string | null) => storefront.find(p => p.slug === slug);
+export function shopItem(slug: string | null, variant?: unknown): ShopItem | undefined {
+  const item = storefront.find(p => p.slug === slug);
+  if (!item || variant == null) return item;
+  if (typeof variant !== "string" || !shoppingSizes(item).includes(variant)) return undefined;
+  const v = selection(variant)!.product;
+  return { ...item, variant, sizes: [variant], name: v.label, priceLabel: kronor(v.price) };
+}

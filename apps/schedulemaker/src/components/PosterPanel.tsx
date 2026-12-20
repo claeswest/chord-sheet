@@ -123,7 +123,7 @@ export function PersonalProducts({ state, selected, onPick, cover }: {
     observer.observe(section.current!);
     return () => observer.disconnect();
   }, []);
-  const items = selected ? [selected, ...storefront.filter(item => item !== selected)] : storefront;
+  const items = selected ? [selected, ...storefront.filter(item => item.id !== selected.id)] : storefront;
   return <section ref={section} className="personal-products no-print">
     <h2>Ditt schema i tryck</h2>
     {source}
@@ -380,8 +380,8 @@ export default function PosterPanel({
   const [kind, setKind] = useState<Kind>(initial?.kind ?? "poster");
   const [productColors, setProductColors] = useState(defaultColors);
   const [hanger, setHanger] = useState<Hanger>("natural-wood");
-  const [cut, setCut] = useState<Cut>("kids");
-  const [garment, setGarment] = useState("M");
+  const [cut, setCut] = useState<Cut>(initial?.cut ?? "kids");
+  const [garment, setGarment] = useState(initial?.cut ? initial.name : "M");
   const [back, setBack] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const options = offer.filter(o => o.kind === kind);

@@ -35,7 +35,7 @@ import {
 } from "@/components/UiIcon";
 import SharePanel from "@/components/SharePanel";
 import PosterPanel, { PersonalProducts } from "@/components/PosterPanel";
-import { shopItem, type ShopItem } from "@/lib/storefront";
+import { productQuery, shopItem, type ShopItem } from "@/lib/storefront";
 import { usePrintCart } from "@/components/PrintCart";
 import { kronor, orientationOf, type Orientation, type PosterOffer } from "@/lib/posters";
 import SiteHeader, { scheduleName, type Account } from "@/components/SiteHeader";
@@ -676,7 +676,8 @@ export default function SchedulerApp({
   // Arriving at the editor straight from a read: pick up the photograph.
   // Arriving at the start page from a link that could not be read: say so.
   useEffect(() => {
-    setProduct(shopItem(new URLSearchParams(window.location.search).get("produkt")));
+    const query = new URLSearchParams(window.location.search);
+    setProduct(shopItem(query.get("produkt"), query.get("variant")));
     if (view === "editor") {
       if (heldSource) setSource(heldSource);
       heldSource = null;
@@ -747,7 +748,7 @@ export default function SchedulerApp({
           /* no storage: the editor will find nothing and send them back here */
         }
         leaving = true;
-        router.push(product ? "/schema?produkt=" + product.slug : "/schema");
+        router.push(product ? "/schema" + productQuery(product) : "/schema");
       }
     } catch {
       setError("Vi når inte fram just nu. Kolla internetuppkopplingen och försök igen.");

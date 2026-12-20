@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import ProductGallery from "@/components/ProductGallery";
 import { stories } from "@/lib/inspiration";
 import { ProductGrid, ProductPhoto } from "@/components/ProductShowcase";
-import { productById, shopItem, storefront, type ShopItem } from "@/lib/storefront";
-import { kronor, selection, postersEnabled, POSTER_COUNTRIES } from "@/lib/posters";
+import { productById, shopItem, productQuery, variantPath, type ShopItem } from "@/lib/storefront";
+import { colors, kronor, selection, postersEnabled, POSTER_COUNTRIES } from "@/lib/posters";
 import { SITE_URL } from "@/lib/site";
 
 type ProductId = ShopItem["id"];
@@ -31,24 +31,28 @@ const shippingDetails = POSTER_COUNTRIES.map(addressCountry => ({
   shippingSettingsLink: SITE_URL + "/affisch#villkor",
 }));
 
-type Props = { params: Promise<{ slug: string }> };
-export const generateStaticParams = () => storefront.map(({ slug }) => ({ slug }));
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ variant?: string | string[] }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const item = shopItem((await params).slug);
+async function resolveItem({ params, searchParams }: Props) {
+  const item = shopItem((await params).slug, (await searchParams).variant);
   if (!item) notFound();
-  const title = item.title + " – Fixa schemat";
+  return item;
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const item = await resolveItem(props);
+  const title = item.title + (item.variant ? " – " + item.name : "") + " – Fixa schemat";
   const description = item.intro + " " + item.priceLabel + " med frakt inom Sverige.";
   return { title, description, alternates: { canonical: item.href },
     openGraph: { title, description, url: item.href, images: [{ url: item.image, alt: item.alt }] } };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const item = shopItem((await params).slug);
-  if (!item) notFound();
+export default async function ProductPage(props: Props) {
+  const item = await resolveItem(props);
   const available = postersEnabled();
-  const url = SITE_URL + item.href;
+  const url = SITE_URL + (item.variant ? variantPath(item, item.variant) : item.href);
   const variants = item.sizes.map(size => selection(size)!.product);
+  const selected = item.variant ? variants[0] : undefined;
   const reading = stories.filter(story => story.products.includes(item.id));
   const crumbs = [
     { name: "Start", href: "/" },
@@ -62,11 +66,14 @@ export default async function ProductPage({ params }: Props) {
     })),
   };
   const schema = {
-    "@context": "https://schema.org", "@type": "Product", name: item.title,
+    "@context": "https://schema.org", "@type": "Product", name: selected ? item.title + " – " + selected.label : item.title,
+    sku: selected?.size, size: selected && selected.kind !== "bag" ? selected.name : undefined,
+    color: selected?.color && colors[selected.color],
     image: SITE_URL + item.image, description: item.intro, url,
     brand: { "@type": "Brand", name: "Fixa schemat" },
     offers: variants.map(v => ({
-      "@type": "Offer", url, name: v.cut ? (v.cut === "kids" ? "Barn" : "Vuxen") : v.label,
+      "@type": "Offer", url: SITE_URL + variantPath(item, v.size), name: v.label,
+      itemCondition: "https://schema.org/NewCondition",
       priceCurrency: "SEK", price: v.price / 100, shippingDetails,
       availability: available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     })),
@@ -91,11 +98,12 @@ export default async function ProductPage({ params }: Props) {
         <h1>{item.title}</h1>
         <p className="lead">{item.intro}</p>
         <p>{item.detail}</p>
+        {selected && <p>Vald variant: <strong>{selected.label}</strong> · <Link href={item.href}>Visa produkten utan förval</Link></p>}
         <div className="shop-prices">{variants.map(v => (
           <strong key={v.size}>{variants.length > 1 && (v.cut ? v.cut === "kids" ? "Barn " : "Vuxen " : v.name + " ")}{kronor(v.price)}</strong>
         ))}</div>
         <p className="hint">Moms och frakt inom Sverige ingår. {delivery}</p>
-        {available ? <Link className="shop-cta" href={"/?produkt=" + item.slug + "#skapa"}>Skapa ditt schema →</Link>
+        {available ? <Link className="shop-cta" href={"/" + productQuery(item) + "#skapa"}>{selected ? "Anpassa och beställ →" : "Skapa ditt schema →"}</Link>
           : <p>Beställning är tillfälligt stängd. <Link href="/">Skapa ett schema gratis</Link></p>}
         <p>Alla stilar ingår. Du granskar trycket innan du betalar.</p>
       </div>

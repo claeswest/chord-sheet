@@ -48,6 +48,7 @@ export default function SiteFooter({
               <Link href="/">Gör ett schema</Link>
             </li>
             <li><Link href="/produkter">Produkter</Link></li>
+            <li><Link href="/affisch#villkor">Kontakt och köpvillkor</Link></li>
             <li><Link href="/inspiration">Inspiration</Link></li>
             {accounts && (
               <li>
