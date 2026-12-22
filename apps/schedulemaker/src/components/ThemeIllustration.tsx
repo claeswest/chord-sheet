@@ -3,95 +3,189 @@
 // corner of the header, absolutely positioned, so it takes nothing from the
 // schedule, and it can be switched off.
 //
-// One drawing language for all eight, on a 64 grid: round strokes in the
-// style's accent, one soft fill in its accent-soft, and at most one colour of
-// the thing's own (a daisy's yellow heart, a moon's pale light). Colours are
-// classes, not values, so the stylesheet decides them — which is what lets
-// each drawing follow its style, and ink-saving turn every one of them into a
-// clean black outline. Fills become paper there rather than nothing: a shape in
-// front has to go on hiding what is behind it, or a daisy's petals show
-// straight through its centre.
+// ── The language ─────────────────────────────────────────────────────────────
+// The same as the subjects' symbols (SubjectIcon.tsx): solid shapes in clear
+// colours with no line round them, and a darker side where the light does not
+// reach. Until 22 Dec 2026 they were outlines in the style's accent with pale
+// fills; the owner asked for the symbols and the drawings to look more
+// professional, and a coloured line round everything was what made them look
+// like a colouring book. The style still decides the colours: Hav is teal and
+// coral, Kommun wine red, Minimal black.
 //
-// Two rounds went into these. A second set was drawn elsewhere from the same
-// brief, and both were rendered side by side on every style's paper and in
-// ink-saving, at print size and at 40px. The plane, slate, sweet and sun came
-// from that set — the slate reads as a school chalkboard where the first read
-// as a screen, and the sweet keeps its stripes in black and white. The moon,
-// daisy, book and quill stayed: that set's daisy had four petals and read as a
-// clover, its quill had no nib and read as a leaf. What the second set got
-// right everywhere was weight, so all eight share its heavier stroke now
-// (2.8, in the stylesheet); mixed weights would not have looked like a family.
+// Light comes from the left in all of them, so the tone is on the right.
 //
-// A third round, 5 Dec 2026. The owner looked at them and found them "lite
-// grova och ogenomtänkta", and asked for charming, neat and clean. Both
-// halves were fair. The heavy stroke that round two settled on was heavy: it
-// is 2.1 now, and what it gave up in weight the drawings get back in colour —
-// each has a few colours of its own (`c`, written on the shape), where they
-// had the style's accent and one tint. And several were the first thing that
-// came to mind rather than the thing that belonged: Lavendel was a butterfly
-// and is sprigs of lavender, Skolbok an open book like the Svenska symbol and
-// is two books with an apple on them, Godis one sweet and is a lollipop with
-// a sweet beside it. Three more classes came with it, all in the stylesheet:
-// `ch` is a white line drawn on a colour (chalk on the board, the shine on
-// the apple), `s` a small solid shape with no line of its own, and `k` a
-// line only the ink-saving sheet draws.
+// ── Ink-saving ───────────────────────────────────────────────────────────────
+// Made by the stylesheet (globals.css, "Drawings") out of the same shapes: a
+// fill turns white with a black line round it, a line turns black, and
+//
+//   "t"  a tone, only light and shade: gone
+//   "d"  a part that is dark in itself: solid black
+//   "b"  a band of a rainbow: gone, and
+//   "k"  the lines that say where the bands were: only drawn there
+//   "px" a pixel (sprite(), below)
+//
+// So a shape that is needed to understand the drawing must not be a "t", and
+// two shapes that only differ in colour need an edge between them.
 //
 // The markup is static and written here, never built from input, which is why
 // it is set as HTML rather than spelled out as JSX.
 
 /**
  * A style's drawing. Most are one, 64 by 64, in the header's right corner.
- *
- * Regnbåge is the exception the others were waiting for: its drawings are
- * the point of it, so it has a wider one in that corner and a second in the
- * left — `wide` and `left`, both on an 88 by 64 grid.
- *
- * Its colours are its own and not the style's, so they are written on the
- * shapes: `c` is a shape filled with a colour of its own, `b` a band of the
- * rainbow, and `k` a line that is only drawn on the ink-saving sheet, where
- * the bands are gone and something has to say there were four of them. The
- * stylesheet knows all three by those names.
+ * In the playful styles the drawings are the point of the style, so those
+ * have a wider one in that corner (`wide`) and some a second in the left
+ * (`left`), both on an 88 by 64 grid.
  */
-type Drawing = { svg: string; pop: string; wide?: boolean; left?: string };
+type Drawing = { svg: string; wide?: boolean; left?: string };
+
+// ── The shapes ───────────────────────────────────────────────────────────────
+
+const cls = (c?: string) => (c ? ` class="${c}"` : "");
+/** A filled path. */
+const p = (d: string, fill: string, c?: string) => `<path${cls(c)} d="${d}" fill="${fill}"/>`;
+/** A line. */
+const l = (d: string, stroke: string, width: number, c?: string, more = "") =>
+  `<path${cls(c)} d="${d}" stroke="${stroke}" stroke-width="${width}"${more}/>`;
+const circle = (x: number, y: number, r: number, fill: string, c?: string) =>
+  `<circle${cls(c)} cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+const rect = (x: number, y: number, w: number, h: number, r: number, fill: string, c?: string) =>
+  `<rect${cls(c)} x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+const ellipse = (x: number, y: number, rx: number, ry: number, turn: number, fill: string, c?: string) =>
+  `<ellipse${cls(c)} cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${turn} ${x} ${y})" fill="${fill}"/>`;
+
+const n = (v: number) => +v.toFixed(2);
+/** A point at `r` from (x, y), `deg` clockwise from three o'clock. */
+const at = (x: number, y: number, r: number, deg: number) =>
+  `${n(x + r * Math.cos((deg * Math.PI) / 180))} ${n(y + r * Math.sin((deg * Math.PI) / 180))}`;
+
+/** A glint: four points with hollow sides. */
+function spark(x: number, y: number, r: number, fill: string): string {
+  const k = r * 0.2;
+  return p(
+    `M${x} ${n(y - r)}Q${n(x + k)} ${n(y - k)} ${n(x + r)} ${y}Q${n(x + k)} ${n(y + k)} ${x} ${n(y + r)}Q${n(x - k)} ${n(y + k)} ${n(x - r)} ${y}Q${n(x - k)} ${n(y - k)} ${x} ${n(y - r)}Z`,
+    fill,
+  );
+}
+/** A heart, 2r wide, with its right half in the shade. */
+function heart(x: number, y: number, r: number, fill: string, shade: string): string {
+  const q = (a: number, b: number) => `${n(x + a * r)} ${n(y + b * r)}`;
+  const right = `C${q(0.1, -0.7)} ${q(0.3, -0.85)} ${q(0.52, -0.85)}C${q(1.1, -0.85)} ${q(1.25, 0.05)} ${q(0, 0.95)}`;
+  return (
+    p(`M${q(0, -0.45)}${right}C${q(-1.25, 0.05)} ${q(-1.1, -0.85)} ${q(-0.52, -0.85)}C${q(-0.3, -0.85)} ${q(-0.1, -0.7)} ${q(0, -0.45)}Z`, fill) +
+    p(`M${q(0, -0.45)}${right}Z`, shade, "t")
+  );
+}
+/** A five-pointed star with softened points. */
+function star(x: number, y: number, r: number, fill: string): string {
+  let d = "";
+  for (let i = 0; i < 5; i++) {
+    const a = i * 72 - 90;
+    d += `${i ? "L" : "M"}${at(x, y, r * 0.93, a - 5)}Q${at(x, y, r * 1.02, a)} ${at(x, y, r * 0.93, a + 5)}L${at(x, y, r * 0.5, a + 36)}`;
+  }
+  return p(`${d}Z`, fill);
+}
+/** A cloud 24 wide on a flat foot, its left end at (x, y). */
+const cloud = (x: number, y: number, fill: string, shade: string) =>
+  p(`M${x + 5} ${y}a5 5 0 0 1-.4-10 7.5 7.5 0 0 1 14.2-1.6A5.9 5.9 0 0 1 ${x + 19.5} ${y}Z`, fill) +
+  p(`M${x + 5} ${y}a5 5 0 0 1-4.6-3.2h23.6A5.5 5.5 0 0 1 ${x + 19.5} ${y}Z`, shade, "t");
+/** The sun of Lekfull and Regnbåge: rays long and short, and a face. */
+function sun(x: number, y: number, r: number, face = "#8a4b16"): string {
+  let rays = "";
+  for (let i = 0; i < 16; i++) {
+    const a = i * 22.5;
+    const out = i % 2 ? 1.55 : 1.86;
+    const w = i % 2 ? 6 : 8;
+    rays += `M${at(x, y, r * 1.2, a - w)}L${at(x, y, r * out, a)}L${at(x, y, r * 1.2, a + w)}Z`;
+  }
+  const q = (a: number, b: number) => `${n(x + a * r)} ${n(y + b * r)}`;
+  return (
+    `<path d="${rays}" fill="#f58a2c" stroke="#f58a2c" stroke-width="1.4"/>` +
+    circle(x, y, r, "#ffc93c") +
+    p(`M${at(x, y, r, -50)}A${r} ${r} 0 0 1 ${at(x, y, r, 140)}A${n(r * 1.25)} ${n(r * 1.25)} 0 0 0 ${at(x, y, r, -50)}Z`, "#f7ad24", "t") +
+    circle(n(x - r * 0.52), n(y + r * 0.22), n(r * 0.17), "#f58f7c", "t") +
+    circle(n(x + r * 0.52), n(y + r * 0.22), n(r * 0.17), "#f58f7c", "t") +
+    circle(n(x - r * 0.34), n(y - r * 0.1), n(r * 0.1), face, "d") +
+    circle(n(x + r * 0.34), n(y - r * 0.1), n(r * 0.1), face, "d") +
+    l(`M${q(-0.3, 0.26)}Q${q(0, 0.62)} ${q(0.3, 0.26)}`, face, 1.7)
+  );
+}
+/** A planet with its ring passing behind it and in front of it. */
+function planet(x: number, y: number, r: number, fill: string, shade: string, ring: string): string {
+  const [rx, ry, turn] = [n(r * 1.8), n(r * 0.48), -18];
+  const [a, b] = [at(x, y, rx, turn + 180), at(x, y, rx, turn)];
+  return (
+    l(`M${a}A${rx} ${ry} ${turn} 0 1 ${b}`, ring, 2.6) +
+    circle(x, y, r, fill) +
+    p(`M${at(x, y, r, -55)}A${r} ${r} 0 0 1 ${at(x, y, r, 140)}A${n(r * 1.25)} ${n(r * 1.25)} 0 0 0 ${at(x, y, r, -55)}Z`, shade, "t") +
+    circle(n(x - r * 0.4), n(y - r * 0.45), n(r * 0.2), shade, "t") +
+    l(`M${a}A${rx} ${ry} ${turn} 0 0 ${b}`, ring, 2.6)
+  );
+}
+/** A rocket 44 long round (x, y), pointing up before it is turned. */
+const rocket = (x: number, y: number, turn: number, fins: string, finShade: string) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn})">` +
+  p("M-4 11h8c.5 5-1.7 8.5-4 12-2.3-3.5-4.5-7-4-12Z", "#ff9d2e") +
+  p("M-2 11h4c.2 3-.8 5-2 7-1.2-2-2.2-4-2-7Z", "#ffe07a", "t") +
+  p("M-7 0c-4 2.5-6 6.5-6 12.5l7-2.5Z", fins) +
+  p("M7 0c4 2.5 6 6.5 6 12.5l-7-2.5Z", finShade) +
+  p("M0-21c7 5 9.5 14 8.5 23-.4 3.7-1.3 7-2.5 10H-6c-1.2-3-2.1-6.3-2.5-10-1-9 1.5-18 8.5-23Z", "#f6f8ff") +
+  p("M0-21c7 5 9.5 14 8.5 23-.4 3.7-1.3 7-2.5 10H1.5C4 2 4.5-11 0-21Z", "#c9d2ec", "t") +
+  p("M0-21c3.3 2.4 5.6 5.7 7 9.5H-7c1.4-3.8 3.7-7.1 7-9.5Z", fins) +
+  circle(0, -3.5, 4.3, "#5a6a94") +
+  circle(0, -3.5, 2.8, "#6fd0ff", "t") +
+  "</g>";
+/** A sprig of lavender: buds in pairs up a stem, smaller towards the tip. */
+function sprig(x: number, y: number, turn: number): string {
+  let out = "";
+  for (let i = 0; i < 6; i++) {
+    const s = 1 - i * 0.075;
+    const h = -i * 4.4;
+    out += ellipse(n(-2.7 * s), n(h), n(2.3 * s), n(3.5 * s), -28, "#9b7bea") + ellipse(n(2.7 * s), n(h), n(2.3 * s), n(3.5 * s), 28, "#7450cf");
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${turn})">${out}${ellipse(0, -26.5, 1.9, 3.2, 0, "#9b7bea")}</g>`;
+}
 
 /**
  * A drawing made of squares, for TV-spel: each letter in `rows` is one
  * pixel, a full stop is none.
  *
- * These have no line round them, which is the one thing every other drawing
- * here relies on to survive the ink-saving sheet. So each colour says whether
- * it is one of the dark ones: those print black there and the rest print as
- * paper, and every sprite is drawn with a dark outline or in a dark colour so
- * that its shape is still all there (`px` and `d` in the stylesheet).
+ * A line round each square would be a grid, so on the ink-saving sheet each
+ * colour says instead whether it is one of the dark ones: those print black
+ * and the rest as paper, and every sprite is drawn with a dark outline or in
+ * a dark colour so that its shape is still all there.
  */
 const PIXEL: Record<string, { fill: string; dark?: boolean }> = {
   X: { fill: "#1c2340", dark: true },
   N: { fill: "#2f9e5b", dark: true },
-  R: { fill: "#e0483e" },
+  R: { fill: "#e8505b" },
+  M: { fill: "#c23645" },
   Y: { fill: "#ffd23f" },
+  O: { fill: "#f2a11f" },
   W: { fill: "#ffffff" },
-  G: { fill: "#c9d3e6" },
+  G: { fill: "#d5deee" },
+  S: { fill: "#a9b7d3" },
+  B: { fill: "#3f86e6" },
 };
 function sprite(rows: string[], x: number, y: number, size: number): string {
   let out = "";
   rows.forEach((row, r) => {
     [...row].forEach((ch, c) => {
-      const p = PIXEL[ch];
-      if (!p) return;
-      out += `<rect class="${p.dark ? "px d" : "px"}" style="fill:${p.fill}" shape-rendering="crispEdges" x="${
+      const px = PIXEL[ch];
+      if (!px) return;
+      out += `<rect class="${px.dark ? "px d" : "px"}" fill="${px.fill}" shape-rendering="crispEdges" x="${
         x + c * size
       }" y="${y + r * size}" width="${size}" height="${size}"/>`;
     });
   });
   return out;
 }
-const HEART = [".XX.XX.", "XRRXRRX", "XRRRRRX", "XRRRRRX", ".XRRRX.", "..XRX..", "...X..."];
-const COIN = ["..XXXX..", ".XYYYYX.", "XYYWYYYX", "XYYWYYYX", "XYYWYYYX", "XYYWYYYX", ".XYYYYX.", "..XXXX.."];
+const HEART = [".XX.XX.", "XRRXRRX", "XRWRRMX", "XRRRRMX", ".XRRMX.", "..XMX..", "...X..."];
+const COIN = ["..XXXX..", ".XYYYYX.", "XYYWOYOX", "XYYWOYOX", "XYYWOYOX", "XYYWOYOX", ".XYYOOX.", "..XXXX.."];
 const INVADER = [
   "..N.....N..",
   "...N...N...",
   "..NNNNNNN..",
-  ".NN.NNN.NN.",
+  ".NNWNNNWNN.",
   "NNNNNNNNNNN",
   "N.NNNNNNN.N",
   "N.N.....N.N",
@@ -101,398 +195,422 @@ const GAMEPAD = [
   ".XXXXXXXXXXXXX.",
   "XGGGGGGGGGGGGGX",
   "XGGXGGGGGGGRGGX",
-  "XGXXXGGGGGRGRGX",
-  "XGGXGGGGGGGRGGX",
-  "XGGGGXXXXXGGGGX",
-  "XGGGX.....XGGGX",
+  "XGXXXGGGGGBGYGX",
+  "XGGXGGGGGGGNGGX",
+  "XSSSSXXXXXSSSSX",
+  "XSSSX.....XSSSX",
   ".XXX.......XXX.",
 ];
 
-/**
- * Eight pointed rays round a sun, as one path: for Lekfull.
- *
- * Each ray is a triangle with its base on a circle of radius `inner` and its
- * point on one of radius `outer`.
- */
-function rays(cx: number, cy: number, inner: number, outer: number, halfWidthDeg: number): string {
-  const at = (r: number, deg: number) => {
-    const a = (deg * Math.PI) / 180;
-    return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-  };
+// ── The drawings ─────────────────────────────────────────────────────────────
+
+/** The football's patches, for a ball of radius 16 at (24, 36). */
+const PATCHES =
+  "M24 29 30.66 33.84 28.11 41.66H19.89L17.34 33.84ZM21.6 24.75L18.7 21.5A15.4 15.4 0 0 1 29.3 21.5L26.4 24.75ZM33.96 30.25L36.14 26.52A15.4 15.4 0 0 1 39.39 36.54L35.44 34.8ZM32.55 43.7L36.77 44.61A15.4 15.4 0 0 1 28.24 50.8L28.68 46.5ZM19.32 46.5L19.76 50.8A15.4 15.4 0 0 1 11.23 44.61L15.45 43.7ZM12.56 34.8L8.61 36.54A15.4 15.4 0 0 1 11.86 26.52L14.04 30.25Z";
+
+const petals = (count: number, first: number, fill: string, more: string) =>
+  Array.from(
+    { length: count },
+    (_, i) => `<ellipse${more} cx="27" cy="10.5" rx="4.3" ry="9" transform="rotate(${n(first + (i * 360) / count)} 27 23)" fill="${fill}"/>`,
+  ).join("");
+
+/** Bands of a lollipop, turning as they go out. */
+function swirl(x: number, y: number, r: number, fill: string): string {
   let d = "";
-  for (let i = 0; i < 8; i++) {
-    const deg = i * 45;
-    d += `M${at(inner, deg - halfWidthDeg)}L${at(outer, deg)}L${at(inner, deg + halfWidthDeg)}Z`;
+  for (let i = 0; i < 6; i++) {
+    const a = i * 60;
+    d += `M${x} ${y}Q${at(x, y, r * 0.62, a - 48)} ${at(x, y, r, a)}A${r} ${r} 0 0 1 ${at(x, y, r, a + 28)}Q${at(x, y, r * 0.62, a - 14)} ${x} ${y}Z`;
   }
-  return d;
+  return p(d, fill);
 }
-const RAYS = rays(32, 32, 18.5, 28, 11);
 
 const DRAWINGS: Record<string, Drawing> = {
   // Papper — a paper plane with its flight trail.
   "": {
-    pop: "#ffffff",
-    svg: `<path class="l" stroke-dasharray="2.5 5" d="M21 46c-7 5.5-15 2.5-15-5 0-5 4.5-8.5 9-7"/>
-      <path class="l w" d="M57 8 7 27l19 8 7 19Z"/>
-      <path class="l f" d="M57 8 26 35l7 19Z"/>
-      <path class="l c" style="fill:#ffd76a" d="M50 42l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4Z"/>
-      <path class="s" style="fill:#ffd76a" d="M10 14l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z"/>`,
+    svg:
+      l("M5 57c9 3.5 17 0 19.5-7", "#9db4f5", 2, "", ' stroke-dasharray="3 4.5"') +
+      p("M60 5 3 26l18 9Z", "#8dabfb") +
+      p("M60 5 29 39.5 48 52Z", "#5b80f0") +
+      p("M60 5 21 35l3.5 18L29 39.5Z", "#3350bf") +
+      p("M24.5 53 29 39.5l6.5 4.3Z", "#243b94") +
+      spark(12, 11, 5, "#ffc238") +
+      spark(56, 34, 3.4, "#ffc238"),
   },
-  // Krita — a chalkboard on an easel: a heart and three lines in chalk, and the
-  // piece of chalk on the ledge.
+  // Krita — a chalkboard on an easel: a heart and three lines in chalk, and
+  // what they were written with on the ledge.
   chalk: {
-    pop: "#8fc3a6",
-    svg: `<path class="l" d="M19 44l-6 14M45 44l6 14M32 45v11"/>
-      <rect class="l c" style="fill:#d9b48a" x="8" y="7" width="48" height="35" rx="3.5"/>
-      <rect class="l p" x="12.5" y="11.5" width="39" height="26" rx="1.5"/>
-      <path class="ch" d="M21 19.5c-1.9-2.7-6.2-.9-4.6 2.7 1 1.9 4.6 4.6 4.6 4.6s3.6-2.7 4.6-4.6c1.6-3.6-2.7-5.4-4.6-2.7Z"/>
-      <path class="ch" d="M31 19h15M31 24.5h10M31 30h13"/>
-      <rect class="l c" style="fill:#d9b48a" x="13" y="41" width="38" height="4.5" rx="1.8"/>
-      <rect class="c" style="fill:#ffffff" x="36" y="38.4" width="9" height="2.8" rx="1.2"/>`,
+    svg:
+      l("M18 44l-6 15M46 44l6 15M32 46v10", "#8f5a34", 3.2) +
+      rect(5, 5, 54, 39, 3.5, "#c98d57") +
+      rect(9, 9, 46, 31, 1.5, "#2f6b57") +
+      p("M39 9h14.5A1.5 1.5 0 0 1 55 10.5v28a1.5 1.5 0 0 1-1.5 1.5H22Z", "#3a7c66", "t") +
+      l("M20 19.5c-1.9-2.9-6.6-1-4.9 2.9 1.1 2.1 4.9 5 4.9 5s3.8-2.9 4.9-5c1.7-3.9-3-5.8-4.9-2.9Z", "#ffffff", 1.9) +
+      l("M31 18.5h17M31 24.5h11M31 30.5h14", "#ffffff", 1.9) +
+      rect(35, 38.4, 8, 3.2, 1.4, "#ffffff") +
+      rect(45, 38.4, 5, 3.2, 1.4, "#f7a8bd") +
+      rect(8, 41, 48, 5, 2, "#a86c3c"),
   },
-  // Skymning — a crescent moon asleep, a cloud across its foot, and stars.
+  // Skymning — a crescent moon, a cloud across its foot, and stars.
   dusk: {
-    pop: "#f6e3a1",
-    svg: `<path class="l p" d="M38 6A23 23 0 1 0 57 41 18 18 0 1 1 38 6Z"/>
-      <path class="l" d="M24 27c1.4 1.6 3.6 1.6 5 0M27.5 35.5c1.6 1.3 3.4 1.3 4.8.2"/>
-      <path class="l f" d="M36 59a5 5 0 0 1-.5-9.9 7 7 0 0 1 13.4-2.3 5.6 5.6 0 0 1 6.7 5.4 3.5 3.5 0 0 1-1 6.8Z"/>
-      <path class="l p" d="M50 9l1.8 4.7 4.7 1.8-4.7 1.8-1.8 4.7-1.8-4.7-4.7-1.8 4.7-1.8Z"/>
-      <path class="s" d="M9 9l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>
-      <circle class="s" cx="57" cy="29" r="1.5"/>
-      <circle class="s" cx="8" cy="48" r="1.3"/>`,
+    svg:
+      p("M37 4A25 25 0 1 0 58 41 20 20 0 0 1 37 4Z", "#ffdf8e") +
+      circle(16, 26, 3.2, "#f2c25c", "t") +
+      circle(26, 42, 4, "#f2c25c", "t") +
+      circle(24, 15, 1.9, "#f2c25c", "t") +
+      circle(15, 37, 1.7, "#f2c25c", "t") +
+      cloud(35, 60, "#8d9bff", "#6675e0") +
+      spark(49, 14, 6, "#ffe9ae") +
+      spark(58, 29, 3, "#aab4ff") +
+      circle(39, 26, 1.4, "#ffe9ae") +
+      circle(60, 6, 1.3, "#aab4ff"),
   },
-  // Äng — a daisy, a smaller flower beside it, and grass.
+  // Äng — a daisy and a tulip in the grass.
   meadow: {
-    pop: "#f5c542",
-    svg: `<path class="l" d="M30 36c0 9-1 16 0 24M51 60c0-6 .8-10 2-14"/>
-      <path class="l c" style="fill:#bfe3c5" d="M30 56c-9 0-14-5-15-12 8 0 14 4 15 12Z"/>
-      <path class="l c" style="fill:#bfe3c5" d="M30 51c8-1 13-6 14-12-8 0-13 4-14 12Z"/>
-      <g class="l w">
-        <ellipse cx="30" cy="10" rx="4.6" ry="8"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(45 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(90 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(135 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(180 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(225 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(270 30 22)"/>
-        <ellipse cx="30" cy="10" rx="4.6" ry="8" transform="rotate(315 30 22)"/>
-      </g>
-      <circle class="l p" cx="30" cy="22" r="6"/>
-      <circle class="l c" style="fill:#f7b8d0" cx="53" cy="40" r="6"/>
-      <circle class="s" cx="53" cy="40" r="2.2"/>
-      <path class="l" d="M8 60l2-7 2 7M40 60l1.5-5 1.5 5"/>`,
+    svg:
+      l("M27 34c1 9-.5 16 .5 25", "#2f8a4c", 2.8) +
+      l("M51 42c.5 6-1.5 11-1.5 17", "#2f8a4c", 2.6) +
+      p("M27.5 55c-9.5.5-16-4.5-17-13 9 0 16 4 17 13Z", "#57b974") +
+      p("M27.5 55C23 50 17 45 10.5 42c9 0 16 4 17 13Z", "#3c9b5a", "t") +
+      p("M27.5 50c.5-7 5.5-11.5 13.5-11.5 0 7.5-5 12-13.5 11.5Z", "#57b974") +
+      p("M27.5 50c3.5-5 8-8.5 13.5-11.5 0 7.5-5 12-13.5 11.5Z", "#3c9b5a", "t") +
+      petals(9, 20, "#c9d8ec", ' class="t"') +
+      petals(9, 0, "#ffffff", ' stroke="#c3d2e6" stroke-width=".9"') +
+      circle(27, 23, 6.6, "#ffc238") +
+      p("M31 17.75A6.6 6.6 0 0 1 22.5 27.85 9 9 0 0 0 31 17.75Z", "#eba21c", "t") +
+      p("M43 29.5c-.5 9 2.5 14.5 8 14.5s8.5-5.5 8-14.5l-4.3 3.5-3.7-5.5-3.7 5.5Z", "#ec5f8d") +
+      p("M51 27.5l3.7 5.5 4.3-3.5c.5 9-2.5 14.5-8 14.5 2.5-4.5 2.5-11 0-16.5Z", "#cb3e70", "t") +
+      p("M2 60c1.5-4 1-7-.5-10 3 1.5 5 4.5 5.5 7.5.5-3 2-5.5 4.5-7-1 3.5-.5 6.5 1 9.5ZM34 60c1-3 .7-5.5-.5-8 2.5 1.2 4 3.5 4.5 6 .5-2.5 1.8-4.5 4-6-1 3-.5 5.5.5 8ZM54 60c1-2.5.7-4.5 0-6.5 2 1 3.2 2.8 3.5 4.8.5-2 1.5-3.8 3.5-4.8-.7 2.5-.3 4.5.5 6.5Z", "#43a062"),
   },
   // Godis — a lollipop, and a wrapped sweet in front of it.
   candy: {
-    pop: "#f58fb0",
-    svg: `<path class="l" d="M23 37l-6 21"/>
-      <circle class="l p" cx="28" cy="23" r="16"/>
-      <path class="ch" style="stroke-width:3" d="M28 12a11 11 0 1 1-11 11 7.5 7.5 0 1 1 7.5 7.5 4 4 0 1 1 4-4"/>
-      <g transform="rotate(-18 47 48)">
-        <path class="l c" style="fill:#ffd1e0" d="M39 45l-5-3 1 6-1 6 5-3M55 45l5-3-1 6 1 6-5-3"/>
-        <rect class="l c" style="fill:#ff7fa8" x="39" y="42" width="16" height="12" rx="5"/>
-        <path class="ch" d="M44.5 43.5l-2 9M49.5 43.5l-2 9"/>
-      </g>`,
+    svg:
+      l("M29 38l6 22", "#d8b49a", 3.4) +
+      circle(24, 21, 18.5, "#ee4f87") +
+      swirl(24, 21, 18.5, "#ffd3e2") +
+      p("M37 7.85A18.5 18.5 0 0 1 11 34.15 23 23 0 0 0 37 7.85Z", "#d63a72", "t") +
+      '<g transform="rotate(-16 48 47)">' +
+      p("M41 47l-8-5.5 1.5 5.5-1.5 5.5ZM55 47l8-5.5-1.5 5.5 1.5 5.5Z", "#a58af0") +
+      rect(39, 40.5, 18, 13, 6, "#7a5bd6") +
+      l("M45.5 41.5l-2.5 11M50.5 41.5l-2.5 11M55 43l-2 9", "#cdbdfa", 2) +
+      "</g>",
   },
-  // Skolbok — two books and the apple on top of them.
+  // Skolbok — two books, an apple on top of them.
   schoolbook: {
-    pop: "#ef6b6b",
-    svg: `<rect class="l c" style="fill:#7fb2d9" x="8" y="46" width="48" height="12" rx="2.5"/>
-      <path class="ch" d="M15 46.5v11M19.5 46.5v11"/>
-      <rect class="l c" style="fill:#f2c14e" x="13" y="34" width="40" height="12" rx="2.5"/>
-      <path class="ch" d="M43.5 34.5v11M48 34.5v11"/>
-      <path class="l p" d="M32 15c-4-3.2-11.5-.5-11.5 7 0 6.5 5 12 8.5 12 1.4 0 1.9-.8 3-.8s1.6.8 3 .8c3.5 0 8.5-5.5 8.5-12 0-7.5-7.5-10.2-11.5-7Z"/>
-      <path class="ch" d="M25.5 20c-1 1.5-1.3 3.2-1 5"/>
-      <path class="l" d="M32 15c0-3 1.2-5.5 3.5-7"/>
-      <path class="l c" style="fill:#8fce8a" d="M36 9.5c3-2.5 6.5-2 8 .5-3 2.5-6.5 2-8-.5Z"/>`,
+    svg:
+      rect(5, 46, 53, 14, 4, "#2f74ad") +
+      p("M58 49H13.5a4 4 0 0 0 0 8H58Z", "#fff6e2") +
+      l("M16 53h41", "#d9c9a6", 1.2, "t") +
+      p("M5 53h5.5c0 2.5 1 4 3 4H58v1a2 2 0 0 1-2 2H9a4 4 0 0 1-4-4Z", "#205a8c", "t") +
+      rect(9, 33, 48, 13, 4, "#f2a93b") +
+      p("M9 36h40a3.5 3.5 0 0 1 0 7H9Z", "#fff6e2") +
+      l("M10 39.5h37", "#d9c9a6", 1.2, "t") +
+      p("M57 39.5h-4.5c0 2.3-1 3.5-3 3.5H9v1a2 2 0 0 0 2 2h42a4 4 0 0 0 4-4Z", "#d4871d", "t") +
+      p("M31 13c-4.5-3.2-13-.5-13 8 0 6.5 5 12 9 12 1.7 0 2.5-.8 4-.8s2.3.8 4 .8c4 0 9-5.5 9-12 0-8.5-8.5-11.2-13-8Z", "#e8505b") +
+      p("M38 11.5c3.3.9 6 4 6 9.5 0 6.5-5 12-9 12-1.2 0-2-.4-2.9-.6C39 29 41 19 38 11.5Z", "#c23645", "t") +
+      l("M22.5 19c-.7 1.5-.9 3-.6 4.7", "#ffb3b3", 1.9, "t") +
+      l("M31 14c0-3.5.8-6 3-8.5", "#7a4a28", 2.2) +
+      p("M35 9.5c2.5-4.5 7-5.5 11.5-4-2 4.5-6.5 6.3-11.5 4Z", "#43b06a"),
   },
   // Klassisk — a quill and its ink pot.
   classic: {
-    pop: "#30261b",
-    svg: `<path class="l f" d="M53 5C36 6 20 21 17 45c5-.5 9.5-2.5 13.5-5.5l.5-5.5 4.5 1.5C44.5 27 51.5 17 53 5Z"/>
-      <path class="l" d="M53 5C41 18 27 36 10 58"/>
-      <path class="l" d="M39 15.5l-7-.5M33.5 23l-8 .5M44 21.5l.5 7"/>
-      <path class="l c" style="fill:#e9dcc4" d="M41.5 43h7v6h-7Z"/>
-      <path class="l" d="M39.5 43h11"/>
-      <path class="l p" d="M38.5 49c-1.8 1-3 2.8-3 4.8V56a3.5 3.5 0 0 0 3.5 3.5h12a3.5 3.5 0 0 0 3.5-3.5v-2.2c0-2-1.2-3.8-3-4.8Z"/>
-      <rect class="c" style="fill:#e9dcc4" x="40.5" y="52.3" width="9" height="4" rx="1"/>
-      <path class="l" d="M5 61c4.5-2.6 9-2.6 13-.5"/>`,
+    svg:
+      p("M56 3C37 4 20 18 16 44c5.5-.3 10.5-2.3 14.7-5.5l.3-5.5 5 1.5C46 27 54.5 16 56 3Z", "#c9935a") +
+      p("M56 3C42 15 27 31 16 44c5.5-.3 10.5-2.3 14.7-5.5l.3-5.5 5 1.5C46 27 54.5 16 56 3Z", "#a06c3a", "t") +
+      l("M18 42.5 11.5 51.5", "#a06c3a", 2) +
+      l("M50 9C38.5 19 26 32.5 17.5 43.5", "#fff3dc", 1.5) +
+      p("M11.3 48.8 7.5 59l8.2-7.2Z", "#2b3550", "d") +
+      l("M5 60.5c5-1.5 9 .8 14-.5", "#2b3550", 1.8) +
+      rect(41, 38, 14, 5, 1.8, "#d9a441") +
+      p("M43 43h10v4H43Z", "#4a5675") +
+      p("M41 46.5h14c3 1.5 5 4 5 7V56a4 4 0 0 1-4 4H40a4 4 0 0 1-4-4v-2.5c0-3 2-5.5 5-7Z", "#36425f") +
+      p("M52 46.5h3c3 1.5 5 4 5 7V56a4 4 0 0 1-4 4h-4.5c2-4 2.5-9 .5-13.5Z", "#232c45", "t") +
+      rect(41, 51, 11, 5.5, 1.2, "#f6e6c6"),
   },
-  // Hav — a sailing boat with a pennant, a wave under it and a gull above.
+  // Hav — a sailing boat on two waves, and gulls.
   ocean: {
-    pop: "#f08a6b",
-    svg: `<path class="l" d="M31 6v39"/>
-      <path class="l p" d="M31 6l9 3.5-9 3.5Z"/>
-      <path class="l w" d="M27 15v27H10C12.5 31 18.5 21 27 15Z"/>
-      <path class="l f" d="M35 20c8 5 13 13 15 22H35Z"/>
-      <path class="l p" d="M7 46h50l-6 8.4a4 4 0 0 1-3.3 1.6H16.3a4 4 0 0 1-3.3-1.6Z"/>
-      <path class="l" d="M4 62c4.3-3.3 8.7-3.3 13 0s8.7 3.3 13 0 8.7-3.3 13 0 8.7 3.3 13 0"/>
-      <path class="l" d="M45 9c1.6-1.8 3.2-1.8 4.8 0 1.6-1.8 3.2-1.8 4.8 0"/>`,
+    svg:
+      l("M31 4v40", "#8a5a36", 2.4) +
+      p("M32 4l8 2.7-8 2.8Z", "#ffc238") +
+      p("M34 11c11 6.5 17.5 17 18.5 28H34Z", "#f2785c") +
+      p("M34 11c11 6.5 17.5 17 18.5 28h-7C45 29 41 19 34 11Z", "#d65a40", "t") +
+      l("M34 25.5h13.3", "#fff1ea", 2.4) +
+      p("M28 13.5V39H9.5C11 29 18 19 28 13.5Z", "#ffcf7d") +
+      p("M4 43h55l-5.5 10.5a4 4 0 0 1-3.5 2H14.5a4 4 0 0 1-3.5-2Z", "#0f6f7c") +
+      p("M4 43h55l-1.6 3H5.6Z", "#f2785c") +
+      p("M1 56c5.2-4.5 10.3-4.5 15.5 0s10.3 4.5 15.5 0 10.3-4.5 15.5 0 10.3 4.5 15.5 0v3.5a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4Z", "#41b9c4") +
+      l("M8 60.5c3-1.5 5.5-1.5 8.5 0M38 60.5c3-1.5 5.5-1.5 8.5 0", "#a9e4e8", 1.6, "t") +
+      l("M46 9c1.6-2.2 3.6-2.2 5 0 1.4-2.2 3.4-2.2 5 0M8 15c1.2-1.7 2.7-1.7 3.8 0 1.1-1.7 2.6-1.7 3.8 0", "#5c8f99", 1.7),
   },
-  // Lavendel — two sprigs of lavender, and a small butterfly. It was a
-  // butterfly alone, which could have belonged to any style; the sprigs are
-  // the one drawing that could only be this one's.
+  // Lavendel — three sprigs of lavender, tied together.
   lavender: {
-    pop: "#b79df0",
-    svg: `<path class="l" d="M22 59C22 45 24 33 28 21M37 59c1-10 4-18 8-26"/>
-      <path class="l c" style="fill:#cfe6cf" d="M22 53c-5-2-8-6-9-11 5 1 8 5 9 11Z"/>
-      <path class="l c" style="fill:#cfe6cf" d="M37 54c5-1 9-4 11-9-5 0-9 3-11 9Z"/>
-      <g class="s">
-        <ellipse cx="24" cy="37" rx="2.7" ry="3.7" transform="rotate(-25 24 37)"/>
-        <ellipse cx="29.5" cy="34" rx="2.7" ry="3.7" transform="rotate(30 29.5 34)"/>
-        <ellipse cx="25" cy="30" rx="2.7" ry="3.7" transform="rotate(-25 25 30)"/>
-        <ellipse cx="30.5" cy="27" rx="2.7" ry="3.7" transform="rotate(30 30.5 27)"/>
-        <ellipse cx="26.5" cy="23" rx="2.7" ry="3.7" transform="rotate(-20 26.5 23)"/>
-        <ellipse cx="31.5" cy="20" rx="2.7" ry="3.7" transform="rotate(30 31.5 20)"/>
-        <ellipse cx="28.5" cy="16" rx="2.6" ry="3.6" transform="rotate(-10 28.5 16)"/>
-        <ellipse cx="30.5" cy="11" rx="2.4" ry="3.4" transform="rotate(10 30.5 11)"/>
-        <ellipse cx="40.5" cy="45" rx="2.5" ry="3.5" transform="rotate(-15 40.5 45)"/>
-        <ellipse cx="45.5" cy="42.5" rx="2.5" ry="3.5" transform="rotate(40 45.5 42.5)"/>
-        <ellipse cx="42.5" cy="38.5" rx="2.5" ry="3.5" transform="rotate(-10 42.5 38.5)"/>
-        <ellipse cx="47.5" cy="36" rx="2.5" ry="3.5" transform="rotate(40 47.5 36)"/>
-        <ellipse cx="45.5" cy="31.5" rx="2.4" ry="3.4" transform="rotate(10 45.5 31.5)"/>
-        <ellipse cx="48.5" cy="27" rx="2.2" ry="3.2" transform="rotate(25 48.5 27)"/>
-      </g>
-      <path class="l c" style="fill:#f7c6de" d="M51 13c-2-5-8-4.5-7.5 0 .3 2.6 4.2 3.3 7.5 1.6Z"/>
-      <path class="l c" style="fill:#f7c6de" d="M51 13c2-5 8-4.5 7.5 0-.3 2.6-4.2 3.3-7.5 1.6Z"/>
-      <path class="l" d="M51 10.5v8M51 10.5c-.6-2-1.6-3-3-3.2M51 10.5c.6-2 1.6-3 3-3.2"/>`,
+    svg:
+      l("M17 32c4 10 9 16 18.5 28M32 28v32M47 32c-4 10-9 16-18.5 28", "#5f9a6c", 2.2) +
+      p("M23 45c-6-.5-9.5-3.5-11-8 6-.5 10 2.5 11 8ZM41 45c6-.5 9.5-3.5 11-8-6-.5-10 2.5-11 8Z", "#7fbb8a") +
+      sprig(16.5, 31, -20) +
+      sprig(47.5, 31, 20) +
+      sprig(32, 30.5, 0) +
+      p("M32 50.5c-4.5-5-10-4-10 0s5.5 5 10 0ZM32 50.5c4.5-5 10-4 10 0s-5.5 5-10 0Z", "#f08cb4") +
+      circle(32, 50.5, 2.3, "#cf5f8e"),
   },
   // Grafit — a pencil, and the line it has just drawn.
   graphite: {
-    pop: "#f2a341",
-    svg: `<path class="l" d="M14 50c1 5 6 8 14 8h24"/>
-      <g transform="rotate(-45 32 30)">
-        <path class="l c" style="fill:#ecd0a8" d="M6 30l11-5.5v11Z"/>
-        <path class="s" style="fill:#3a3a3e" d="M6 30l4.2-2.1v4.2Z"/>
-        <rect class="l p" x="17" y="24.5" width="30" height="11"/>
-        <path class="ch" d="M19.5 28h25"/>
-        <rect class="l c" style="fill:#c9ccd4" x="47" y="24.5" width="5" height="11"/>
-        <path class="l c" style="fill:#f4a7b4" d="M52 24.5h4a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-4Z"/>
-      </g>`,
+    svg:
+      l("M10 57c7-4.5 10 3.5 17 0s10 2.5 17-.5", "#5a5a61", 2.2) +
+      '<g transform="rotate(-45 12 53)">' +
+      p("M12 53l13-6.5v13Z", "#f3d3a4") +
+      p("M12 53l13 1.5v5Z", "#dcb27a", "t") +
+      p("M12 53l5-2.5v5Z", "#2e2e33", "d") +
+      rect(24, 46.5, 33, 13, 0, "#f58a2c") +
+      rect(24, 46.5, 33, 4, 0, "#ffae66", "t") +
+      rect(24, 55.5, 33, 4, 0, "#d9661a", "t") +
+      rect(56, 46.5, 6, 13, 0, "#a9afba") +
+      l("M58 47v12M60 47v12", "#7f8693", 0.9, "t") +
+      p("M62 46.5h4a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-4Z", "#f07f92") +
+      p("M62 55.5h8a4 4 0 0 1-4 4h-4Z", "#d15d72", "t") +
+      "</g>",
   },
   // Regnbåge — a rainbow between two clouds on the right; a sun, a star and
   // a heart on the left.
   rainbow: {
-    pop: "#ffd76a",
     wide: true,
-    svg: `<path class="b" style="stroke:#ff9db5" d="M11 56A33 33 0 0 1 77 56"/>
-      <path class="b" style="stroke:#ffd76a" d="M17 56A27 27 0 0 1 71 56"/>
-      <path class="b" style="stroke:#a8e0a0" d="M23 56A21 21 0 0 1 65 56"/>
-      <path class="b" style="stroke:#93cbff" d="M29 56A15 15 0 0 1 59 56"/>
-      <path class="l" d="M8 56A36 36 0 0 1 80 56M32 56A12 12 0 0 1 56 56"/>
-      <path class="l k" d="M14 56A30 30 0 0 1 74 56M20 56A24 24 0 0 1 68 56M26 56A18 18 0 0 1 62 56"/>
-      <path class="l w" d="M6 62a4.5 4.5 0 0 1-.5-8.9 6.5 6.5 0 0 1 12.3-2.2 5.2 5.2 0 0 1 6.2 5 3.2 3.2 0 0 1-1 6.1Z"/>
-      <path class="l w" d="M66 62a4.5 4.5 0 0 1-.5-8.9 6.5 6.5 0 0 1 12.3-2.2 5.2 5.2 0 0 1 6.2 5 3.2 3.2 0 0 1-1 6.1Z"/>
-      <path class="l c" style="fill:#c9b3ff" d="M72 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
-      <path class="l c" style="fill:#ff9db5" d="M15 17c-5-3.6-7.3-6.4-5.5-9.3 1.4-2.2 4.4-1.8 5.5.5 1.1-2.3 4.1-2.7 5.5-.5 1.8 2.9-.5 5.7-5.5 9.3Z"/>`,
-    left: `<path class="l" d="M30 11v5M30 52v5M7 34h5M48 34h5M13.7 17.7l3.6 3.6M42.7 46.7l3.6 3.6M46.3 17.7l-3.6 3.6M17.3 46.7l-3.6 3.6"/>
-      <circle class="l c" style="fill:#ffd76a" cx="30" cy="34" r="13"/>
-      <path class="l" d="M25 31h.1M35 31h.1M24 38c3.5 4.5 8.5 4.5 12 0"/>
-      <path class="l c" style="fill:#ffe58a" d="M68 7 70.2 12.9 76.6 13.2 71.6 17.2 73.3 23.3 68 19.8 62.7 23.3 64.4 17.2 59.4 13.2 65.8 12.9Z"/>
-      <path class="l c" style="fill:#ff9db5" d="M72 57c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>`,
+    svg:
+      l("M11 57A33 33 0 0 1 77 57", "#f0566a", 5.4, "b") +
+      l("M16 57A28 28 0 0 1 72 57", "#ff9d3c", 5.4, "b") +
+      l("M21 57A23 23 0 0 1 67 57", "#ffd23f", 5.4, "b") +
+      l("M26 57A18 18 0 0 1 62 57", "#56c077", 5.4, "b") +
+      l("M31 57A13 13 0 0 1 57 57", "#4b93f0", 5.4, "b") +
+      l("M8.5 57A35.5 35.5 0 0 1 79.5 57M13.5 57A30.5 30.5 0 0 1 74.5 57M18.5 57A25.5 25.5 0 0 1 69.5 57M23.5 57A20.5 20.5 0 0 1 64.5 57M28.5 57A15.5 15.5 0 0 1 59.5 57M33.5 57A10.5 10.5 0 0 1 54.5 57", "#000", 1, "k") +
+      cloud(3, 63, "#dce8fd", "#bed2f7") +
+      cloud(60, 63, "#dce8fd", "#bed2f7") +
+      heart(13, 13, 6, "#f0669a", "#d2457c") +
+      spark(77, 11, 6, "#9b7be8"),
+    left:
+      sun(29, 35, 14) + star(68, 15, 9, "#ffc93c") + heart(70, 46, 7.5, "#f0669a", "#d2457c"),
   },
-  // Retro — a sun going down in three bands over two waves, the way a
-  // poster drew it.
+  // Retro — a sun going down in bands over two waves, the way a poster drew
+  // it.
   retro: {
-    pop: "#f0b63f",
-    svg: `<path class="b" style="stroke:#8a4b2a" d="M8 40A24 24 0 0 1 56 40"/>
-      <path class="b" style="stroke:#d9641e" d="M14 40A18 18 0 0 1 50 40"/>
-      <path class="b" style="stroke:#f0b63f" d="M20 40A12 12 0 0 1 44 40"/>
-      <path class="c" style="fill:#f7dc8f" d="M23 40A9 9 0 0 1 41 40Z"/>
-      <path class="l k" d="M5 40A27 27 0 0 1 59 40M11 40A21 21 0 0 1 53 40M17 40A15 15 0 0 1 47 40M23 40A9 9 0 0 1 41 40"/>
-      <path class="l" d="M3 40h58"/>
-      <path class="l" d="M10 48c3.7-2.8 7.3-2.8 11 0s7.3 2.8 11 0 7.3-2.8 11 0 7.3 2.8 11 0"/>
-      <path class="l" d="M16 56c3.2-2.4 6.4-2.4 9.6 0s6.4 2.4 9.6 0 6.4-2.4 9.6 0"/>`,
+    svg:
+      l("M7.5 38A24.5 24.5 0 0 1 56.5 38", "#7d3f22", 6.2, "b") +
+      l("M13.5 38A18.5 18.5 0 0 1 50.5 38", "#d9581e", 6.2, "b") +
+      l("M19.5 38A12.5 12.5 0 0 1 44.5 38", "#f29a2e", 6.2, "b") +
+      p("M22.5 38A9.5 9.5 0 0 1 41.5 38Z", "#f8d47c") +
+      l("M4.5 38A27.5 27.5 0 0 1 59.5 38M10.5 38A21.5 21.5 0 0 1 53.5 38M16.5 38A15.5 15.5 0 0 1 47.5 38", "#000", 1, "k") +
+      l("M3 43c4.8-3.5 9.7-3.5 14.5 0s9.7 3.5 14.5 0 9.7-3.5 14.5 0 9.7 3.5 14.5 0", "#7d3f22", 3) +
+      l("M7 50.5c4.2-3 8.3-3 12.5 0s8.3 3 12.5 0 8.3-3 12.5 0 8.3 3 12.5 0", "#d9581e", 3) +
+      l("M15 57.5c2.8-2 5.7-2 8.5 0s5.7 2 8.5 0 5.7-2 8.5 0 5.7 2 8.5 0", "#f29a2e", 3),
   },
   // Klippbok — things stuck to the page. A photograph under a strip of tape
-  // and a heart on the right; a star with a face, a heart and a paper clip on
-  // the left.
+  // and a heart on the right; a star, a heart and a paper clip on the left.
   scrapbook: {
-    pop: "#ffd76a",
     wide: true,
-    svg: `<g transform="rotate(7 48 35)">
-        <rect class="l w" x="28" y="13" width="40" height="46" rx="2"/>
-        <rect class="l c" style="fill:#bfe3f5" x="33" y="18" width="30" height="26"/>
-        <path class="l c" style="fill:#a8d9a0" d="M33 44l9-11 7 7 5-5 9 9Z"/>
-        <circle class="c" style="fill:#ffd76a" cx="55" cy="25" r="3.5"/>
-      </g>
-      <path class="l c" style="fill:#ffd9e2" d="M22 16l19-8 3 7-19 8Z"/>
-      <path class="l c" style="fill:#ff9db5" d="M14 56c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>`,
-    left: `<path class="l c" style="fill:#ffd76a" d="M26 15 30.4 25.9 42.2 26.8 33.1 34.3 36 45.8 26 39.5 16 45.8 18.9 34.3 9.8 26.8 21.6 25.9Z"/>
-      <path class="l" d="M22.5 30h.1M29.5 30h.1M22.5 33.5c2 2.4 5 2.4 7 0"/>
-      <path class="l c" style="fill:#ff9db5" d="M62 54c-6.5-4.6-9.5-8.2-7.2-12 1.9-2.9 5.8-2.4 7.2.6 1.4-3 5.3-3.5 7.2-.6 2.3 3.8-.7 7.4-7.2 12Z"/>
-      <path class="l" d="M58 9v16a5 5 0 0 0 10 0V11a3.2 3.2 0 0 0-6.4 0v13"/>`,
+    svg:
+      '<g transform="rotate(7 52 34)">' +
+      rect(33, 12, 42, 49, 1.5, "#dccdb2", "t") +
+      rect(31, 10, 42, 49, 1.5, "#ffffff") +
+      rect(35.5, 14.5, 33, 31, 0.5, "#8fd2f2") +
+      circle(59.5, 23, 4, "#ffd24d") +
+      p("M35.5 45.5V38l9.5-10 9.5 10 5-4.5 9 8v4Z", "#4fae74") +
+      p("M45 28l9.5 10 4 4-3 3.5H50Z", "#37905b", "t") +
+      l("M42 52h20", "#c9b48f", 1.8) +
+      "</g>" +
+      '<g transform="rotate(-22 37 14)">' + rect(26, 10, 22, 8, 0.6, "#f4a892") + l("M29.5 10.5v7M44.5 10.5v7", "#e08a72", 1.1, "t") + "</g>" +
+      heart(14, 46, 9, "#e8607f", "#c94464"),
+    left:
+      star(25, 34, 17, "#ffc93c") +
+      circle(20.5, 33.5, 1.5, "#7a4a18", "d") +
+      circle(29.5, 33.5, 1.5, "#7a4a18", "d") +
+      l("M21.5 37.5c2 2.5 5 2.5 7 0", "#7a4a18", 1.7) +
+      heart(64, 48, 8, "#5fae9a", "#438c79") +
+      l("M57 13v14.5a6 6 0 0 0 12 0V11.5a4 4 0 0 0-8 0v14.5", "#c2553b", 2.3),
   },
   // Sport — a cup and a medal on the right; a football and a stopwatch on
   // the left.
   sport: {
-    pop: "#ffd23f",
     wide: true,
-    svg: `<path class="l" d="M32 14h-7c0 9 3 14 9 15M60 14h7c0 9-3 14-9 15"/>
-      <path class="l c" style="fill:#ffd23f" d="M32 10h28v12a14 14 0 0 1-28 0Z"/>
-      <path class="c" style="fill:#ffffff" d="M46 15 47.5 18.9 51.7 19.1 48.5 21.8 49.5 25.9 46 23.6 42.5 25.9 43.5 21.8 40.3 19.1 44.5 18.9Z"/>
-      <path class="l" d="M46 36v9"/>
-      <path class="l c" style="fill:#e8432e" d="M36 55h20v-3a5 5 0 0 0-5-5H41a5 5 0 0 0-5 5Z"/>
-      <path class="l c" style="fill:#e8432e" d="M8 26h12l-3 11h-6Z"/>
-      <circle class="l c" style="fill:#ffd23f" cx="14" cy="44" r="8"/>
-      <path class="l c" style="fill:#ffd23f" d="M77 6l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8Z"/>`,
-    left: `<circle class="l w" cx="28" cy="34" r="16"/>
-      <path class="s" style="fill:#10213a" d="M28 27 34.66 31.84 32.11 39.66H23.89L21.34 31.84ZM25.6 22.75L22.7 19.5A15.4 15.4 0 0 1 33.3 19.5L30.4 22.75ZM37.96 28.25L40.14 24.52A15.4 15.4 0 0 1 43.39 34.54L39.44 32.8ZM36.55 41.7L40.77 42.61A15.4 15.4 0 0 1 32.24 48.8L32.68 44.5ZM23.32 44.5L23.76 48.8A15.4 15.4 0 0 1 15.23 42.61L19.45 41.7ZM16.56 32.8L12.61 34.54A15.4 15.4 0 0 1 15.86 24.52L18.04 28.25Z"/>
-      <path class="l" style="stroke-width:1.6" d="M28 27V22.5M34.66 31.84 38.94 30.45M32.11 39.66 34.76 43.3M23.89 39.66 21.24 43.3M21.34 31.84 17.06 30.45"/>
-      <circle class="l w" cx="68" cy="32" r="12"/>
-      <path class="l" d="M68 20v-5M64 14h8M77 23l3-3M68 32v-7M68 32l5 3"/>`,
+    svg:
+      l("M35 13h-8.5c0 9.5 4 14.5 11 15.5M65 13h8.5c0 9.5-4 14.5-11 15.5", "#e79f16", 3) +
+      p("M47 34h6v14h-6Z", "#e79f16") +
+      p("M34 7h32v13.5c0 9.5-7 16.5-16 16.5s-16-7-16-16.5Z", "#ffc93c") +
+      p("M57 7h9v13.5c0 9.5-7 16.5-16 16.5C55.5 30 57.5 19 57 7Z", "#eba21c", "t") +
+      star(48.5, 19.5, 7, "#fff6d6") +
+      p("M41 46h18a2 2 0 0 1 2 2v3H39v-3a2 2 0 0 1 2-2Z", "#2a3f63") +
+      rect(35, 50.5, 30, 7.5, 1.8, "#16294a") +
+      p("M5 22h7l5 13-5 4Z", "#e8432e") +
+      p("M23 22h-7l-5 13 5 4Z", "#3f86e6") +
+      circle(14, 46, 9.5, "#ffc93c") +
+      circle(14, 46, 6, "#eba21c") +
+      spark(81, 7, 5, "#ffc93c"),
+    left:
+      circle(24, 36, 17, "#16294a") +
+      circle(24, 36, 15.6, "#ffffff", "t") +
+      p(PATCHES, "#16294a", "d") +
+      l("M24 29v-4.5M30.66 33.84l4.28-1.39M28.11 41.66l2.65 3.64M19.89 41.66l-2.65 3.64M17.34 33.84l-4.28-1.39", "#16294a", 1.5) +
+      rect(64.5, 12, 7, 6, 1, "#8493ad") +
+      rect(62, 9, 12, 4.5, 1.8, "#16294a") +
+      l("M79 21l2.5-2.5", "#8493ad", 3.4) +
+      circle(68, 32, 15, "#e8432e") +
+      circle(68, 32, 11, "#ffffff") +
+      l("M68 23.5v1.5M68 39v1.5M59.5 32H61M75 32h1.5", "#8493ad", 1.6) +
+      l("M68 32l4.5-5", "#16294a", 2.2) +
+      circle(68, 32, 1.9, "#16294a", "d"),
   },
   // TV-spel — a gamepad, a heart and a coin on the right; an invader and two
   // coins on the left. All squares; see sprite().
   arcade: {
-    pop: "#ffd23f",
     wide: true,
     svg: sprite(GAMEPAD, 20, 30, 4) + sprite(HEART, 4, 4, 3) + sprite(COIN, 60, 2, 3),
     left: sprite(INVADER, 4, 24, 4) + sprite(COIN, 58, 8, 3) + sprite(COIN, 60, 36, 3),
   },
-  // Robot — a robot's head and two sparks on the right; a ringed planet and a
+  // Robot — a robot and two glints on the right; a ringed planet and a
   // rocket on the left.
   robot: {
-    pop: "#2de2c8",
     wide: true,
-    svg: `<path class="l" d="M44 18v-7M26 28h-4v10h4M62 28h4v10h-4"/>
-      <circle class="l c" style="fill:#ff6ad5" cx="44" cy="8" r="3"/>
-      <rect class="l c" style="fill:#1a2942" x="26" y="18" width="36" height="30" rx="7"/>
-      <circle class="l c" style="fill:#2de2c8" cx="37" cy="30" r="4.5"/>
-      <circle class="l c" style="fill:#2de2c8" cx="51" cy="30" r="4.5"/>
-      <path class="l" d="M36 40h16M40 38v4M44 38v4M48 38v4"/>
-      <path class="l" d="M36 48v5h16v-5M22 61c2-5 7-8 14-8h16c7 0 12 3 14 8"/>
-      <path class="l c" style="fill:#2de2c8" d="M76 10l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8Z"/>
-      <path class="l c" style="fill:#b06cff" d="M12 18l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
-    left: `<circle class="l c" style="fill:#b06cff" cx="30" cy="34" r="12"/>
-      <ellipse class="l" cx="30" cy="34" rx="22" ry="6" transform="rotate(-18 30 34)"/>
-      <path class="l c" style="fill:#ffb347" d="M63 42c.7 4 1.7 6.5 3 9 1.3-2.5 2.3-5 3-9Z"/>
-      <path class="l" d="M60 34l-5 8 6-2M72 34l5 8-6-2"/>
-      <path class="l c" style="fill:#e9f7ff" d="M66 12c6 6 8 17 6 28H60c-2-11 0-22 6-28Z"/>
-      <circle class="l c" style="fill:#2de2c8" cx="66" cy="26" r="3"/>
-      <path class="l c" style="fill:#2de2c8" d="M12 8l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>`,
+    svg:
+      l("M44 14V7", "#8fa3c7", 2.6) +
+      circle(44, 6, 3.6, "#ff6ad5") +
+      p("M24 63.5c0-7 4.5-11 11-11h18c6.5 0 11 4 11 11Z", "#7c5ce0") +
+      p("M54 52.5c6 .3 10 4.2 10 11H51c3-3 4-7 3-11Z", "#5f41bd", "t") +
+      rect(38, 46, 12, 8, 1, "#8fa3c7") +
+      rect(19, 25, 8, 13, 3, "#2bbfae") +
+      rect(61, 25, 8, 13, 3, "#2bbfae") +
+      rect(24, 13, 40, 36, 9, "#dfe8f7") +
+      p("M55 13a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9h-5c5.5-9 7.5-24 5-36Z", "#b4c3de", "t") +
+      rect(29, 20, 30, 15, 6.5, "#17233e") +
+      circle(37, 27.5, 4, "#2de2c8") +
+      circle(51, 27.5, 4, "#2de2c8") +
+      circle(38.2, 26.2, 1.2, "#ffffff", "t") +
+      circle(52.2, 26.2, 1.2, "#ffffff", "t") +
+      l("M38 41c3.5 2.5 8.5 2.5 12 0", "#17233e", 2.2) +
+      circle(44, 59, 2.2, "#2de2c8") +
+      spark(78, 14, 6, "#2de2c8") +
+      spark(9, 20, 4.5, "#b98cff"),
+    left:
+      planet(28, 37, 13, "#a06bf5", "#7a45d0", "#2de2c8") +
+      rocket(68, 32, 12, "#ff6ad5", "#d043a8") +
+      spark(10, 12, 4.5, "#2de2c8") +
+      circle(46, 12, 1.4, "#8fa6bd") +
+      circle(46, 56, 1.4, "#8fa6bd"),
   },
-  // Rymd — a ringed planet in orange, a rocket on its way up and to the
-  // right, and stars. One wide drawing, on the right.
+  // Rymd — a ringed planet, a rocket on its way up and to the right, and
+  // stars. One wide drawing, on the right.
   space: {
-    pop: "#ffd166",
     wide: true,
-    svg: `<circle class="l c" style="fill:#ff9f68" cx="26" cy="38" r="13"/>
-      <path class="ch" d="M15.5 33.5c6 2.5 15 2.5 21 0M14 41c7 2.5 17 2.5 24 0"/>
-      <ellipse class="l" cx="26" cy="38" rx="23" ry="6.5" transform="rotate(-16 26 38)"/>
-      <g transform="rotate(32 64 32)">
-        <path class="l c" style="fill:#ffd166" d="M61 46c.8 4.5 1.8 7 3 9.5 1.2-2.5 2.2-5 3-9.5Z"/>
-        <path class="l c" style="fill:#ff6b8b" d="M57.5 36l-6 9 7-2.2ZM70.5 36l6 9-7-2.2Z"/>
-        <path class="l c" style="fill:#f4f1ff" d="M64 8c7 7 9.5 19.5 7 32.5H57c-2.5-13 0-25.5 7-32.5Z"/>
-        <circle class="l c" style="fill:#5ec8ff" cx="64" cy="24" r="4"/>
-      </g>
-      <path class="l c" style="fill:#ffd166" d="M10 8l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4Z"/>
-      <path class="l c" style="fill:#ffffff" d="M82 46l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1Z"/>
-      <circle class="s" cx="44" cy="10" r="1.6"/>
-      <circle class="s" cx="50" cy="58" r="1.3"/>
-      <circle class="s" cx="6" cy="56" r="1.4"/>`,
+    svg:
+      planet(25, 40, 14, "#ff9a5c", "#e2703c", "#ffd98a") +
+      rocket(69, 27, 30, "#ff5f7e", "#d43f60") +
+      spark(10, 11, 5, "#ffd166") +
+      spark(80, 53, 4.5, "#ffd166") +
+      spark(38, 11, 3, "#b9b2ff") +
+      circle(56, 8, 1.4, "#ffffff") +
+      circle(48, 56, 1.4, "#ffffff") +
+      circle(5, 57, 1.3, "#b9b2ff"),
   },
-  // Dino — a stegosaurus, smiling, with orange plates down its back and a
-  // fern beside it.
+  // Dino — a long-necked one, smiling, with plates down its back, and a fern.
   dino: {
-    pop: "#8cc63f",
     wide: true,
-    svg: `<path class="l c" style="fill:#f4a259" d="M27 34 30 23.5 36 30ZM36 29.5 40.5 17.5 47 27.5ZM47 28 52.5 18.5 56.5 31Z"/>
-      <path class="l c" style="fill:#a8d672" d="M26 47.5v9h7v-9ZM48 47.5v9h7v-9Z"/>
-      <path class="l c" style="fill:#a8d672" d="M8 47c7 1 13-1 18.5-7C33 30 44 25 54 31.500c3 2 6 3 9 1.5 3.500-3.500 8.5-4 11.5-1 3 3 1.5 7.5-3 8.5-3.500.8-6.500.5-9 1-2.500 3.500-5.500 6-9.500 6.500H24c-6 0-11.5.3-16-1Z"/>
-      <circle class="f" cx="34" cy="40" r="2.4"/>
-      <circle class="f" cx="42" cy="36" r="2"/>
-      <circle class="f" cx="46" cy="42" r="1.8"/>
-      <circle class="s" style="fill:#263219" cx="73" cy="35" r="1.5"/>
-      <path class="l" d="M71.5 39c1.8 1.2 3.800 1.200 5.500-.3"/>
-      <path class="l" d="M80 58c1-9 2.500-15 6-20M81.5 51.5l-4-3M82.5 46.5l-3.5-3.5M83 52l3.500-2.5M84.5 45l3-2.5"/>
-      <path class="l" d="M2 58h84"/>`,
+    svg:
+      p("M36 44h7.5v13.5H36ZM45.5 44H53v13.5h-7.5Z", "#5b9433") +
+      p("M14 43l1-7.5 6.5 3.5ZM22 37.5l3-8.5 6 5ZM31.5 32l4.5-8.5 5 6.5ZM42 29.5l5.5-7.5 3.5 6ZM51 26.5l2-8.5 5 4ZM55.5 17l-.5-8 6 2.5Z", "#f58a2c") +
+      p("M3 47c11 1.5 15.5-10 27-15 8-3.5 15-2 20.5-5.5C56 23 55 15 57.5 10.5 60.3 5.5 67 4 72.5 6.5 77.5 8.7 79 13 77 15.5c-1.8 2.2-5.5 2-9.5 1.8C65.5 25 67 32 63.5 39.5c-.9 2-1.9 3.7-3 5.2v12.8H51V50c-5 1.3-11 1.3-16 0v7.5h-9.5V48C18.5 52 9 52 3 47Z", "#86c04a") +
+      p("M3 47c9 2.5 17 0 24-1.5 10 2 20 1 26-3.5 6-4.5 8-13 8.5-26.5 1.8 1.3 3.8 1.7 6 1.8C65.5 25 67 32 63.5 39.5c-.9 2-1.9 3.7-3 5.2v12.8H51V50c-5 1.3-11 1.3-16 0v7.5h-9.5V48C18.5 52 9 52 3 47Z", "#6aa739", "t") +
+      circle(33, 38, 2.6, "#a9d873", "t") +
+      circle(41, 35, 2, "#a9d873", "t") +
+      circle(42.5, 41, 1.7, "#a9d873", "t") +
+      circle(69, 10.5, 1.5, "#263219", "d") +
+      l("M70.5 14.3c1.7.4 3.5.2 5-.7", "#263219", 1.4) +
+      p("M75 57.5c-1.5-8-5-12-9.5-13.5 6.5-.5 10 3.5 11 8.5 0-7 1.5-12.5 6.5-16.5-1.5 5.5-2 9.5-2.5 14.5 1.5-3 3.5-4.5 6.5-5-4 3.5-5.5 7-6.5 12Z", "#3f8f4f") +
+      rect(3, 56.5, 83, 4, 2, "#c9a56a"),
   },
-  // Saga — a castle of three towers with pointed roofs and flags, and stars
-  // round it.
+  // Saga — a castle of three towers with pointed roofs and flags, on a hill,
+  // with stars round it.
   fairytale: {
-    pop: "#f7b6d2",
     wide: true,
-    svg: `<path class="l" d="M44 7V1.5M22 13V9M66 13V9"/>
-      <path class="l c" style="fill:#ffd166" d="M44 1.5l7 2.3-7 2.300ZM22 9l5 1.7-5 1.700ZM66 9l5 1.7-5 1.700Z"/>
-      <rect class="l c" style="fill:#fbe3f1" x="16" y="27" width="12" height="31"/>
-      <rect class="l c" style="fill:#fbe3f1" x="60" y="27" width="12" height="31"/>
-      <path class="l c" style="fill:#fdf0f8" d="M28 58V33h4v-4h5v4h4v-4h6v4h4v-4h5v4h4v25Z"/>
-      <rect class="l c" style="fill:#fbe3f1" x="37" y="19" width="14" height="14"/>
-      <path class="l c" style="fill:#f7b6d2" d="M14 27 22 13 30 27Z"/>
-      <path class="l c" style="fill:#f7b6d2" d="M58 27 66 13 74 27Z"/>
-      <path class="l c" style="fill:#c9b3f5" d="M35 19 44 7 53 19Z"/>
-      <path class="l c" style="fill:#c98bd8" d="M39 58v-8a5 5 0 0 1 10 0v8Z"/>
-      <rect class="l c" style="fill:#c9b3f5" x="20" y="34" width="4" height="6.5" rx="2"/>
-      <rect class="l c" style="fill:#c9b3f5" x="64" y="34" width="4" height="6.5" rx="2"/>
-      <rect class="l c" style="fill:#c9b3f5" x="42" y="23" width="4" height="6" rx="2"/>
-      <path class="l" d="M6 58h76"/>
-      <path class="l c" style="fill:#ffd166" d="M7 14l1.3 3.3 3.3 1.3-3.3 1.3-1.3 3.3-1.3-3.3-3.3-1.3 3.3-1.3Z"/>
-      <path class="l c" style="fill:#f7b6d2" d="M81 28l1.1 2.8 2.8 1.1-2.8 1.1-1.1 2.8-1.1-2.8-2.8-1.1 2.8-1.1Z"/>
-      <circle class="s" style="fill:#c98bd8" cx="80" cy="10" r="1.5"/>
-      <circle class="s" style="fill:#f08bb8" cx="9" cy="40" r="1.4"/>`,
+    svg:
+      l("M44 8V1.5M20.5 17v-6M67.5 17v-6", "#8d62d9", 1.6) +
+      p("M44 1l8 2.6-8 2.6ZM20.5 10.5l6.5 2.2-6.5 2.2ZM67.5 10.5l6.5 2.2-6.5 2.2Z", "#ffc93c") +
+      p("M2 62c8-8 24-11.5 42-11.5S78 54 86 62Z", "#8fd0a4") +
+      rect(14, 28, 13, 30, 0, "#efd3f3") +
+      rect(22, 28, 5, 30, 0, "#d9b1e2", "t") +
+      rect(61, 28, 13, 30, 0, "#efd3f3") +
+      rect(69, 28, 5, 30, 0, "#d9b1e2", "t") +
+      rect(36, 20, 16, 20, 0, "#efd3f3") +
+      rect(46.5, 20, 5.5, 20, 0, "#d9b1e2", "t") +
+      p("M27 58V34h5v3.5h5V34h4.7v3.5h4.6V34H51v3.5h5V34h5v24Z", "#e2bfea") +
+      p("M53 37.5h3V34h5v24h-8Z", "#cd9fd9", "t") +
+      p("M11.5 29.5 20.5 14l9 15.5Z", "#ec5f98") +
+      p("M20.5 14l9 15.5H23Z", "#c93f79", "t") +
+      p("M58.5 29.5 67.5 14l9 15.5Z", "#ec5f98") +
+      p("M67.5 14l9 15.5H70Z", "#c93f79", "t") +
+      p("M33 21.5 44 5l11 16.5Z", "#8d62d9") +
+      p("M44 5l11 16.5h-8Z", "#6c43b8", "t") +
+      p("M38.5 58v-7.5a5.5 5.5 0 0 1 11 0V58Z", "#7a45a8") +
+      p("M18.5 42v-4.5a2 2 0 0 1 4 0V42ZM65.5 42v-4.5a2 2 0 0 1 4 0V42ZM42 30v-3a2 2 0 0 1 4 0v3Z", "#7a45a8") +
+      spark(6, 21, 4.5, "#ffc93c") +
+      spark(81, 36, 4, "#ec5f98") +
+      circle(82, 8, 1.5, "#8d62d9") +
+      circle(5, 40, 1.4, "#ec5f98"),
   },
   // The five for work. Things on a desk and outside a window, not in a toy
-  // box: each is one object, drawn in the same line as the rest.
+  // box: each is one object, in few colours.
   // Kontor — a desk calendar, one day marked.
   office: {
-    pop: "#f2b84b",
-    svg: `<rect class="l w" x="9" y="13" width="46" height="43" rx="4.5"/>
-      <path class="l c" style="fill:#3d5f8a" d="M9 26v-8.5A4.5 4.5 0 0 1 13.5 13h37A4.5 4.5 0 0 1 55 17.500V26Z"/>
-      <path class="l" d="M21 8v9M43 8v9"/>
-      <rect class="c" style="fill:#c9d4e2" x="16" y="32" width="7" height="6" rx="1.5"/>
-      <rect class="c" style="fill:#c9d4e2" x="28.5" y="32" width="7" height="6" rx="1.5"/>
-      <rect class="c" style="fill:#c9d4e2" x="41" y="32" width="7" height="6" rx="1.5"/>
-      <rect class="c" style="fill:#c9d4e2" x="16" y="43" width="7" height="6" rx="1.5"/>
-      <rect class="c" style="fill:#c9d4e2" x="28.5" y="43" width="7" height="6" rx="1.5"/>
-      <rect class="l c" style="fill:#f2b84b" x="40" y="42" width="9" height="8" rx="2"/>`,
+    svg:
+      rect(7, 11, 50, 48, 5, "#c3d0e0") +
+      rect(7, 9, 50, 47, 5, "#eaf0f7") +
+      p("M7 25V14a5 5 0 0 1 5-5h40a5 5 0 0 1 5 5v11Z", "#1e3a5f") +
+      p("M44 9h8a5 5 0 0 1 5 5v11H37Z", "#2b5080", "t") +
+      rect(18, 4, 4.5, 11, 2.2, "#8fa5c0") +
+      rect(41.5, 4, 4.5, 11, 2.2, "#8fa5c0") +
+      rect(14, 31, 8, 7, 1.6, "#b3c3d7") +
+      rect(28, 31, 8, 7, 1.6, "#b3c3d7") +
+      rect(42, 31, 8, 7, 1.6, "#b3c3d7") +
+      rect(14, 43, 8, 7, 1.6, "#b3c3d7") +
+      rect(28, 43, 8, 7, 1.6, "#b3c3d7") +
+      rect(41, 42, 10, 9, 2, "#f2a22e") +
+      l("M43.7 46.7l1.8 1.7 3-3.5", "#ffffff", 1.6),
   },
   // Business — a briefcase.
   business: {
-    pop: "#d9b25f",
-    svg: `<path class="l" d="M23 21v-6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v6"/>
-      <rect class="l c" style="fill:#4a4f5a" x="6" y="21" width="52" height="34" rx="5"/>
-      <path class="ch" d="M6.5 34c8 4.5 16.5 6.5 25.5 6.500s17.5-2 25.5-6.5"/>
-      <rect class="l c" style="fill:#d9b25f" x="27" y="36" width="10" height="9" rx="2.2"/>`,
+    svg:
+      l("M22 18v-4.5a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5V18", "#2a2f3b", 3.6) +
+      rect(4, 18, 56, 39, 5.5, "#3a4152") +
+      p("M4 40c8.5 3.5 18 5.5 28 5.5S51.5 43.5 60 40v11.5a5.5 5.5 0 0 1-5.5 5.5h-45A5.5 5.5 0 0 1 4 51.5Z", "#2a2f3b", "t") +
+      l("M5 38c8.5 4 17.5 6 27 6s18.5-2 27-6", "#c99a3e", 1.8) +
+      rect(26.5, 38, 11, 11, 2.2, "#dcae4f") +
+      rect(30.8, 42, 2.4, 4, 1.2, "#6b4d14", "d"),
   },
   // Vård — a heart, and a pulse across it.
   care: {
-    pop: "#f29a9a",
-    svg: `<path class="l p" d="M32 55C15.5 44 7 34.5 7 24 7 15.5 13.5 10 20.5 10c4.6 0 8.8 2.4 11.5 6.500C34.7 12.4 38.9 10 43.5 10 50.5 10 57 15.5 57 24c0 10.5-8.5 20-25 31Z"/>
-      <path class="ch" style="stroke-width:2.4" d="M13 31h9.500l3.5-8 6 15 4.5-10.5 2.5 3.500h11.5"/>`,
+    svg:
+      heart(32, 31, 27, "#ec6470", "#d2465a") +
+      l("M9 31h12.5l4.5-10 7 19 5-13 3 4H55", "#ffffff", 3.2),
   },
   // Kommun — a town hall: a pediment on four columns, and a pennant.
   civic: {
-    pop: "#b5475a",
-    svg: `<path class="l" d="M32 9V2"/>
-      <path class="l p" d="M32 2l8 2.5-8 2.500Z"/>
-      <path class="l f" d="M32 9 7 23h50Z"/>
-      <circle class="s" cx="32" cy="17.5" r="2.3"/>
-      <rect class="l w" x="10" y="23" width="44" height="5"/>
-      <rect class="l w" x="13" y="28" width="6" height="21"/>
-      <rect class="l w" x="23.7" y="28" width="6" height="21"/>
-      <rect class="l w" x="34.3" y="28" width="6" height="21"/>
-      <rect class="l w" x="45" y="28" width="6" height="21"/>
-      <rect class="l c" style="fill:#eadfd6" x="9" y="49" width="46" height="4.5" rx="1"/>
-      <rect class="l c" style="fill:#eadfd6" x="5" y="53.5" width="54" height="5" rx="1"/>`,
+    svg:
+      l("M32 13V3", "#7b2d3b", 1.8) +
+      p("M32.5 2.5l10 3.3-10 3.4Z", "#d9a441") +
+      p("M31 11.3a2 2 0 0 1 2 0L58 23a1.5 1.5 0 0 1-.7 2.8H6.7A1.5 1.5 0 0 1 6 23Z", "#8c3445") +
+      p("M32 11a2 2 0 0 1 1 .3L58 23a1.5 1.5 0 0 1-.7 2.8H45Z", "#6d2333", "t") +
+      circle(32, 19.3, 2.9, "#f3e3d2") +
+      rect(9, 25.5, 46, 4.5, 0.8, "#e3cbb6") +
+      [12, 23, 34, 45].map((x) => rect(x, 30, 7, 19, 0, "#f0dfce") + rect(x + 4.2, 30, 2.8, 19, 0, "#d3b59c", "t")).join("") +
+      rect(8, 49, 48, 4.7, 0.8, "#c99f84") +
+      rect(4, 53.7, 56, 5.3, 0.8, "#8c3445"),
   },
   // Minimal — a clock, at ten past ten.
   minimal: {
-    pop: "#111111",
-    svg: `<circle class="l w" cx="32" cy="32" r="24"/>
-      <path class="l" style="stroke-width:1.5" d="M32 12v3.500M32 48.500V52M12 32h3.500M48.5 32H52"/>
-      <path class="l" d="M32 32 22.5 23.500M32 32l11-9.5"/>
-      <circle class="s" cx="32" cy="32" r="2.4"/>`,
+    svg:
+      circle(32, 32, 27, "#111111") +
+      circle(32, 32, 23.4, "#ffffff") +
+      l("M32 12.5V16M32 48v3.5M12.5 32H16M48 32h3.5", "#9a9a9a", 1.8) +
+      l("M32 32l-8.5-7.5", "#111111", 3) +
+      l("M32 32l12.5-9.5", "#111111", 2.2) +
+      circle(32, 32, 2.6, "#111111", "d"),
   },
-  // Lekfull — a sun with its eyes shut, smiling, pink in the cheeks.
-  playful: {
-    pop: "#ffd76a",
-    svg: `<path class="l c" style="fill:#ffb84d" d="${RAYS}"/>
-      <circle class="l p" cx="32" cy="32" r="15"/>
-      <path class="l" d="M24.5 29.5c1.2-1.9 3.3-1.9 4.5 0M35 29.5c1.2-1.9 3.3-1.9 4.5 0M25.5 35.5c3.3 4.3 9.7 4.3 13 0"/>
-      <circle class="c" style="fill:#f6a5b6" cx="22.5" cy="35" r="2.3"/>
-      <circle class="c" style="fill:#f6a5b6" cx="41.5" cy="35" r="2.3"/>`,
-  },
+  // Lekfull — a smiling sun.
+  playful: { svg: sun(32, 32, 16) },
 };
 
 export default function ThemeIllustration({ theme }: { theme: string }) {
@@ -501,7 +619,6 @@ export default function ThemeIllustration({ theme }: { theme: string }) {
   // style's — a paper plane on a meadow is a mistake, not a default.
   if (!drawing) return null;
   const box = drawing.wide ? "0 0 88 64" : "0 0 64 64";
-  const pop = { ["--pop" as string]: drawing.pop };
   return (
     <>
       <svg
@@ -509,7 +626,6 @@ export default function ThemeIllustration({ theme }: { theme: string }) {
         viewBox={box}
         aria-hidden
         focusable="false"
-        style={pop}
         dangerouslySetInnerHTML={{ __html: drawing.svg }}
       />
       {drawing.left && (
@@ -518,7 +634,6 @@ export default function ThemeIllustration({ theme }: { theme: string }) {
           viewBox={box}
           aria-hidden
           focusable="false"
-          style={pop}
           dangerouslySetInnerHTML={{ __html: drawing.left }}
         />
       )}

@@ -144,7 +144,8 @@ and opening large when pressed; in the third "en snyggvariant av schema".
   fetched when they come near the window (`loading="lazy"`).
 - **How `exempel-ang.webp` was made:** the start page in a headless Chrome
   1280px wide, Äng pressed, the example's `.sheet` element alone at a scale
-  that makes it 1196px wide, saved as WebP at quality 84 (56 kB). To be taken
+  that makes it 1196px wide, with its rounded corners and shadow off, saved
+  as WebP at quality 84. To be taken
   again if the sample week or that style changes — nothing does it by
   itself.
 
@@ -338,6 +339,41 @@ sheet — one component, because two would drift.
   a step for it. Looked at from 96 px down to 13, on light and dark, on the
   sample in the nine free styles and ink-saving, with no card overflowing and
   no card shrunk that was not before. Not seen in a PDF or on paper.
+  **Redrawn without the line on 22 Dec 2026**, together with the styles'
+  drawings; see "The symbols and drawings redrawn" below.
+
+**The symbols and drawings redrawn (22 Dec 2026).** The owner asked for the
+subject symbols and the styles' illustrations to look more professional. What
+stood in the way was the line round everything: at five millimetres a black
+line on both sides of a shape is most of the shape, and in the corner drawings
+a coloured line over pale fills looked like a colouring book.
+
+- **One language for both** (`SubjectIcon.tsx`, `ThemeIllustration.tsx`):
+  solid shapes in clear colours, no line round them, light from the left and a
+  darker tone on the right.
+- **Colours are attributes, classes are only for ink-saving.** The rules are in
+  `globals.css` under "Drawings" and are the same for both: a `fill` turns
+  white with a black line, a `stroke` turns black, `t` (a tone) disappears,
+  `d` (dark in itself) turns solid black. `b`, `k` and `px` are for the
+  rainbows and TV-spel. The older classes (`l`, `f`, `p`, `w`, `c`, `s`,
+  `ch`) and `--pop` are gone.
+- **Nothing may reach outside the drawing's own frame:** the PDF made in the
+  browser lifts each drawing out as a picture and cuts it there.
+- **Six new subject symbols.** Biologi, fysik, historia, religion and
+  samhällskunskap had borrowed NO's flask and SO's globe, which side by side in
+  an upper-year week told nobody anything. They are a leaf, a magnet, a temple,
+  a candle and people; textilslöjd is a reel of thread. Kemi keeps the flask
+  and geografi the globe, and SO/NO together still gets nothing.
+- **Same drawings otherwise**, by subject and by style, with three changed:
+  Dino has a long neck, Lavendel is a tied bunch, Äng has a tulip beside the
+  daisy.
+
+Checked with a made-up 8A week holding every symbol, in all 25 styles, in
+colour and ink-saving: no card overflows, no drawing meets a heading or a day.
+PDFs looked at from the server (Papper) and from the browser (Papper, Skymning,
+Äng, Äng ink-saving). `exempel-ang.webp` was taken again. **Not done:** the
+product pictures in `public/produkter/` still show the sample sheet with the
+old symbols. **Not printed on paper.**
 
 ### Styles and settings
 
@@ -451,6 +487,7 @@ taste:
   file, not kept), and on the sample in the nine free styles and ink-saving
   with nothing overflowing. The eight Plus styles were seen on that page
   only, not on a sheet. Not seen in a PDF or on paper.
+  **Redrawn on 22 Dec 2026**, all of them; see below.
 - **Capitals** ("Versaler", 29 Nov 2026) sets the subject names in capitals,
   the way breaks already were. Also a fact about the reader's age: the letters
   a six-year-old learns first. Off by default and a choice rather than the

@@ -6,36 +6,38 @@
 // meant for a fridge, a child who does not yet read fluently can find the
 // thing by its shape. This is the same idea for the rest of the week.
 //
-// ── Three rounds ─────────────────────────────────────────────────────────────
-// First they were outlines in one colour. On 29 Nov 2026 the owner asked for
-// them to be more charming and more professional, and they got a faint wash
-// and one small detail each. On 4 Dec he looked again and said what was still
-// true: "de är lite simpla och inte så bra". An outline with a tint is still
-// an outline, and at five millimetres it is a few grey lines beside a word.
+// ── Four rounds ──────────────────────────────────────────────────────────────
+// First they were outlines in one colour, then outlines with a faint wash, and
+// from 4 Dec 2026 small pictures in colour with a black line round them. On
+// 22 Dec 2026 the owner asked for them to look more professional. The line was
+// what stood in the way: at five millimetres a black line on both sides of a
+// shape is most of the shape, and it was the line one saw and not the colour.
 //
-// So they are in colour now, each a little picture of the thing: a white
-// football with its black patch, a palette with four dabs of paint, a blue
-// globe with green land. Colour is what the eye finds at that size — it is
-// why an emoji reads at twelve pixels and a line icon does not. The line is
-// still there, in the card's own ink, so every one keeps its shape on any of
-// the pale colours a subject can have.
+// So there is no line round them now. Each is made of solid shapes in clear
+// colours, strong enough to stand on any of the pale cards, with a darker half
+// or edge for the side that is in shadow. That is the whole language, and the
+// styles' illustrations (ThemeIllustration.tsx) are drawn in it too.
 //
-// Their colours are their own and are written on the shapes as attributes,
-// not as classes: the PDF made in the browser lifts each drawing out of the
-// page as a picture of its own, and a class means nothing there. The
-// ink-saving sheet takes the colours away again and leaves the lines (see
-// globals.css) — every drawing has to make sense that way too, which is why
-// each coloured shape has a line round it or a line beside it.
+// Their colours are written on the shapes as attributes. The ink-saving sheet
+// is made by the stylesheet (globals.css, "Drawings") out of the same shapes:
+//
+//   a shape with a fill    → white, with a black line round it
+//   a line with a stroke   → a black line
+//   class "t", a tone      → gone: it is only light and shade
+//   class "d", a dark part → solid black
+//
+// Every drawing has to make sense that way too.
 //
 // They are drawn on a 24 grid and printed at 4 to 7mm, and that still decides
-// what can be in them: one pentagon on the ball, four dabs on the palette.
+// what can be in them: four dabs on the palette, two lines on a page.
 //
 // ── Which subjects ───────────────────────────────────────────────────────────
-// Slöjd, Teknik and Fritids were without a drawing until this round. The
-// reason given for slöjd was that a hammer says woodwork and not textiles;
-// true, so slöjd is a pair of scissors, which both halves use, and the hammer
-// is kept for a schedule that says träslöjd outright. SO/NO together in one
-// box still gets nothing: it is two subjects, and half a label is a wrong one.
+// Slöjd is a pair of scissors, which both halves use; träslöjd is a hammer and
+// textilslöjd a reel of thread where the schedule says which. NO is a flask
+// and SO a globe, and their subjects have had one each since 22 Dec 2026: in
+// the upper years they stand side by side on the sheet, and four globes told
+// nobody anything. SO/NO together in one box still gets nothing: it is two
+// subjects, and half a label is a wrong one.
 
 type Key =
   | "meal"
@@ -51,7 +53,13 @@ type Key =
   | "scissors"
   | "hammer"
   | "gear"
-  | "kite";
+  | "kite"
+  | "leaf"
+  | "magnet"
+  | "temple"
+  | "candle"
+  | "people"
+  | "thread";
 
 /**
  * Codes, and the words they become once named.
@@ -71,12 +79,14 @@ const FOR: Record<string, Key> = {
   ty: "speech", tyska: "speech", mo: "speech", ml: "speech", modersmål: "speech",
   m1: "speech", m2: "speech", "moderna språk": "speech",
 
-  no: "flask", bi: "flask", fy: "flask", ke: "flask",
-  biologi: "flask", fysik: "flask", kemi: "flask",
+  no: "flask", ke: "flask", kemi: "flask",
+  bi: "leaf", biologi: "leaf",
+  fy: "magnet", fysik: "magnet",
 
-  so: "globe", hi: "globe", ge: "globe", re: "globe", sh: "globe",
-  historia: "globe", geografi: "globe", religion: "globe", religionskunskap: "globe",
-  samhällskunskap: "globe",
+  so: "globe", ge: "globe", geografi: "globe",
+  hi: "temple", historia: "temple",
+  re: "candle", religion: "candle", religionskunskap: "candle",
+  sh: "people", samhällskunskap: "people",
 
   idh: "ball", id: "ball", idrott: "ball", "idrott och hälsa": "ball",
 
@@ -86,7 +96,8 @@ const FOR: Record<string, Key> = {
 
   hkk: "pot", hemkunskap: "pot", "hem- och konsumentkunskap": "pot",
 
-  sl: "scissors", slöjd: "scissors", "sl tx": "scissors", textilslöjd: "scissors", textil: "scissors",
+  sl: "scissors", slöjd: "scissors",
+  "sl tx": "thread", textilslöjd: "thread", textil: "thread",
   "sl tr": "hammer", träslöjd: "hammer", "trä- och metallslöjd": "hammer",
 
   tk: "gear", te: "gear", teknik: "gear",
@@ -114,191 +125,265 @@ export function iconFor(subject: string): Key | undefined {
   return FOR[s] ?? FOR[ungrouped] ?? FOR[s.split(/[-–]/)[0].trim()];
 }
 
-// The colours. A handful, shared between the drawings so that they look like
-// one set: bright enough to be found on a pale card, and none of them a
-// colour a card can have (those are far paler).
-const RED = "#ef5b5b";
-const ORANGE = "#f59e42";
-const YELLOW = "#ffd23f";
-const GREEN = "#5cc47a";
-const BLUE = "#4f9df0";
-const SKY = "#86c5f7";
-const PURPLE = "#9b7fe8";
-const TAN = "#e9c79c";
-const BROWN = "#bb8553";
-const GREY = "#c9d3e6";
+// The colours, each with the one it has in the shade. Shared between the
+// drawings so that they look like one set.
+const RED = "#e8505b";
+const RED_SHADE = "#c23645";
+const ORANGE = "#f58a2c";
+const YELLOW = "#ffc238";
+const YELLOW_SHADE = "#e79f16";
+const GREEN = "#43b06a";
+const GREEN_SHADE = "#2d8c50";
+const BLUE = "#3f86e6";
+const BLUE_SHADE = "#2a65bd";
+const PURPLE = "#7a5bd6";
+const PURPLE_SHADE = "#5a3db3";
+const PINK = "#e4588f";
+const PINK_SHADE = "#bf3a70";
+const WOOD = "#b8763c";
+const WOOD_SHADE = "#8f5626";
+const SAND = "#d9a05f";
+const STEEL = "#8493ad";
+const STEEL_SHADE = "#5f6d88";
+const MIST = "#dbe3ef";
 const WHITE = "#ffffff";
+/** Dark, but on a shape of its own and so never against the card. */
+const NAVY = "#232b45";
+/** The card's own ink, for a dark thing that stands on the card itself: on a
+ *  dark style's lunch band the words are light, and so must the fork be. */
+const INK = "currentColor";
 
-/** A patch of colour with no line of its own: it lies inside a shape that has one. */
-const flat = (fill: string) => ({ fill, stroke: "none" });
-/**
- * The black of a football's patches. Not the line's colour: on a card somebody
- * has made dark the line turns light, and light patches on a white ball are
- * no patches at all. The ink-saving sheet leaves this one colour alone.
- */
-const BLACK = { fill: "#1a1a1a", stroke: "none" };
-/** Solid, in the line's own colour: a pivot. Stays on the ink-saving sheet. */
-const INK = { fill: "currentColor", stroke: "none" };
-/** A white line on a coloured shape. The ink-saving sheet draws it in ink instead. */
-const WHITE_LINE = { stroke: WHITE, strokeWidth: 2.1 };
+/** A cog as one shape: `n` teeth between two circles, and a hole. */
+function cog(n: number, inner: number, outer: number, hole: number): string {
+  const at = (r: number, a: number) => `${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`;
+  const step = (2 * Math.PI) / n;
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = i * step - Math.PI / 2;
+    d += `${i ? "L" : "M"}${at(inner, a - step * 0.3)}L${at(outer, a - step * 0.18)}L${at(outer, a + step * 0.18)}L${at(inner, a + step * 0.3)}`;
+  }
+  return `${d}ZM${12 + hole} 12A${hole} ${hole} 0 1 0 ${12 - hole} 12A${hole} ${hole} 0 1 0 ${12 + hole} 12Z`;
+}
+const COG = cog(8, 7.1, 9.9, 3);
 
 const PATHS: Record<Key, React.ReactNode> = {
   // A plate between a fork and a knife.
   meal: (
     <>
-      <circle cx="12" cy="12.4" r="5.2" fill={WHITE} />
-      <circle cx="12" cy="12.4" r="2.5" {...flat(GREY)} />
-      <path d="M3.1 4.6v3.6a1.6 1.6 0 0 0 3.2 0V4.6M4.7 9.8v9.8" />
-      <path d="M20.9 19.6V4.6c-1.8 1.2-2.5 3.9-2.1 7.3h2.1" />
+      <circle cx="12" cy="12" r="6" fill={STEEL_SHADE} />
+      <circle className="t" cx="12" cy="12" r="4.9" fill={WHITE} />
+      <circle cx="12" cy="12" r="3.1" fill={MIST} />
+      <path d="M1.9 4v3.7a1.75 1.75 0 0 0 3.5 0V4M3.65 4v15.8" stroke={INK} strokeWidth="1.4" />
+      <path className="d" d="M22.2 3.7c-2.3 1.1-3.2 4.1-3.1 8 0 .6.4 1 1 1h.5v6.9a.8.8 0 0 0 1.6 0Z" fill={INK} />
     </>
   ),
-  // A football: white, with a black patch in the middle and five at the rim.
-  // With only the middle one and its seams it was a steering wheel; the
-  // patches at the rim are what make it a ball.
+  // A football: a patch in the middle and five at the rim. With only the
+  // middle one and its seams it was a steering wheel.
   ball: (
     <>
-      <circle cx="12" cy="12" r="8.6" fill={WHITE} />
+      <circle cx="12" cy="12" r="9.1" fill={WHITE} stroke={NAVY} strokeWidth="1.1" />
       <path
+        className="d"
         d="M10.71 5.94L9.16 4.2A8.3 8.3 0 0 1 14.84 4.2L13.29 5.94ZM17.37 8.9L18.54 6.89A8.3 8.3 0 0 1 20.29 12.29L18.17 11.35ZM16.61 16.15L18.88 16.64A8.3 8.3 0 0 1 14.29 19.98L14.52 17.66ZM9.48 17.66L9.71 19.98A8.3 8.3 0 0 1 5.12 16.64L7.39 16.15ZM5.83 11.35L3.71 12.29A8.3 8.3 0 0 1 5.46 6.89L6.63 8.9Z"
-        {...BLACK}
+        fill={NAVY}
+        transform="matrix(1.06 0 0 1.06 -.72 -.72)"
       />
-      <path d="M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" {...BLACK} />
-      <path d="M12 8.2V5.8M15.6 10.8l2.3-.72M14.2 15l1.44 2.02M9.8 15l-1.44 2.02M8.4 10.8l-2.3-.72" strokeWidth="1.5" />
+      <path className="d" d="M12 8.3l3.5 2.55-1.34 4.12H9.84L8.5 10.85z" fill={NAVY} />
+      <path d="M12 8.3V5.6M15.5 10.85l2.5-.81M14.16 14.97l1.56 2.15M9.84 14.97l-1.56 2.15M8.5 10.85l-2.5-.81" stroke={NAVY} strokeWidth="1" />
     </>
   ),
   note: (
     <>
-      <path d="M9.7 17.2V6.3l8.5-2.1v11" />
-      <path d="M9.7 9.4l8.5-2.1" />
-      <ellipse cx="7.3" cy="17.5" rx="2.8" ry="2.2" transform="rotate(-16 7.3 17.5)" fill={PURPLE} />
-      <ellipse cx="15.8" cy="15.4" rx="2.8" ry="2.2" transform="rotate(-16 15.8 15.4)" fill={PURPLE} />
+      <path d="M8.3 5.7v12M18.9 3.7v12" stroke={PURPLE} strokeWidth="2" />
+      <path d="M7.3 5.3a1 1 0 0 1 .8-1l10.6-2.1a1 1 0 0 1 1.2 1v3.7L7.3 9.4Z" fill={PURPLE_SHADE} />
+      <ellipse cx="6.1" cy="18" rx="3.5" ry="2.7" transform="rotate(-18 6.1 18)" fill={PURPLE} />
+      <ellipse cx="16.7" cy="16" rx="3.5" ry="2.7" transform="rotate(-18 16.7 16)" fill={PURPLE} />
     </>
   ),
-  // Bild. It was a pencil while everything was one colour, because a palette
-  // without paint is a bean. With paint it is the better picture.
+  // Bild: a palette with its edge below it, and a brush across.
   palette: (
     <>
       <path
-        d="M12 3.6c-5.1 0-9.2 3.6-9.2 8.2 0 4.4 3.5 7.9 7.8 7.9 1.5 0 2.1-1 1.7-2.3-.4-1.3.4-2.4 1.9-2.4h2.5c2.6 0 4.5-1.9 4.5-4.7 0-3.8-4.1-6.7-9.2-6.7z"
-        fill={TAN}
+        className="t"
+        d="M11.5 5.1C6 5.1 1.9 8.9 1.9 13.5c0 4.7 3.8 8.2 8.3 8.2 1.7 0 2.4-1.1 2-2.5-.4-1.4.4-2.5 2-2.5h2.7c2.8 0 4.8-2 4.8-4.9 0-3.9-4.3-6.7-10.2-6.7z"
+        fill={WOOD}
       />
-      <circle cx="7.3" cy="11.4" r="1.6" {...flat(RED)} />
-      <circle cx="10.3" cy="7.5" r="1.6" {...flat(YELLOW)} />
-      <circle cx="14.7" cy="7.4" r="1.6" {...flat(BLUE)} />
-      <circle cx="17.6" cy="10.6" r="1.6" {...flat(GREEN)} />
+      <path
+        d="M11.5 3.7C6 3.7 1.9 7.5 1.9 12.1c0 4.7 3.8 8.2 8.3 8.2 1.7 0 2.4-1.1 2-2.5-.4-1.4.4-2.5 2-2.5h2.7c2.8 0 4.8-2 4.8-4.9 0-3.9-4.3-6.7-10.2-6.7z"
+        fill="#f0bd80"
+      />
+      <circle cx="6.1" cy="12.3" r="1.8" fill={RED} />
+      <circle cx="9" cy="7.9" r="1.8" fill={YELLOW} />
+      <circle cx="14" cy="7.3" r="1.8" fill={BLUE} />
+      <circle cx="17.9" cy="10.6" r="1.8" fill={GREEN} />
     </>
   ),
-  // An open book: white pages in a blue cover.
+  // An open book: white pages, the right one in the shade, in a blue cover.
   book: (
     <>
-      <path d="M3 7.4v12.3c3.3-.6 6.3 0 9 1.5 2.7-1.5 5.7-2.1 9-1.5V7.4" fill={BLUE} />
-      <path
-        d="M12 6.8C10 5.2 7.2 4.6 4.4 5.1v12.4c2.8-.5 5.6.1 7.6 1.7 2-1.6 4.8-2.2 7.6-1.7V5.1c-2.8-.5-5.6.1-7.6 1.7z"
-        fill={WHITE}
-      />
-      <path d="M12 6.8v12.4" />
+      <path d="M1.5 7.2a1 1 0 0 1 1-1h19a1 1 0 0 1 1 1v12.4a1 1 0 0 1-1 1h-7.4c-.7 1.2-3.5 1.2-4.2 0H2.5a1 1 0 0 1-1-1Z" fill={BLUE_SHADE} />
+      <path d="M12 5.8C9.7 3.9 6.7 3.3 3.3 3.6v14.2c3.4-.3 6.4.3 8.7 2.1Z" fill={WHITE} />
+      <path d="M12 5.8c2.3-1.9 5.3-2.5 8.7-2.2v14.2c-3.4-.3-6.4.3-8.7 2.1Z" fill={MIST} />
+      <path d="M5.5 7.7c1.6 0 3 .3 4.2.9M5.5 11.2c1.6 0 3 .3 4.2.9M18.5 7.7c-1.6 0-3 .3-4.2.9M18.5 11.2c-1.6 0-3 .3-4.2.9" stroke={STEEL} strokeWidth="1.2" />
     </>
   ),
   // Two bubbles, because a language is something said to somebody.
   speech: (
     <>
       <path
-        d="M12 9h6.5A2.5 2.5 0 0 1 21 11.5V16a2.5 2.5 0 0 1-2.5 2.5v2.4l-2.8-2.4H12A2.5 2.5 0 0 1 9.5 16v-4.5A2.5 2.5 0 0 1 12 9z"
-        fill={YELLOW}
+        d="M12.5 9.3H20a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-.3v2.3c0 .6-.7.9-1.1.5l-2.8-2.8h-3.3a2.5 2.5 0 0 1-2.5-2.5v-5a2.5 2.5 0 0 1 2.5-2.5Z"
+        fill={ORANGE}
       />
       <path
-        d="M5.5 3.5h7A2.5 2.5 0 0 1 15 6v4a2.5 2.5 0 0 1-2.5 2.5H8l-3 2.6v-2.7A2.5 2.5 0 0 1 3 10V6a2.5 2.5 0 0 1 2.5-2.5z"
+        d="M4.3 2.6h9a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-2.8 2.8H8.5l-3.2 3.1c-.4.4-1.1.1-1.1-.5v-2.6a2.8 2.8 0 0 1-2.7-2.8V5.4a2.8 2.8 0 0 1 2.8-2.8Z"
         fill={BLUE}
       />
-      <path d="M6.3 8h.01M9 8h.01M11.7 8h.01" {...WHITE_LINE} />
+      <circle cx="5.2" cy="8" r="1.15" fill={WHITE} />
+      <circle cx="8.8" cy="8" r="1.15" fill={WHITE} />
+      <circle cx="12.4" cy="8" r="1.15" fill={WHITE} />
     </>
   ),
   // A flask with something green in it, bubbling.
   flask: (
     <>
-      <path
-        d="M9.8 7v3.6L5.2 18a1.9 1.9 0 0 0 1.7 2.8h10.2a1.9 1.9 0 0 0 1.7-2.8l-4.6-7.4V7z"
-        {...flat(WHITE)}
-      />
-      <path d="M6.75 15.5h10.5L18.8 18a1.9 1.9 0 0 1-1.7 2.8H6.9A1.9 1.9 0 0 1 5.2 18z" {...flat(GREEN)} />
-      <path d="M9.8 7v3.6L5.2 18a1.9 1.9 0 0 0 1.7 2.8h10.2a1.9 1.9 0 0 0 1.7-2.8l-4.6-7.4V7" />
-      <path d="M8.6 7h6.8" />
-      <circle cx="10.6" cy="3.5" r="1.3" {...flat(GREEN)} />
-      <circle cx="14.3" cy="2.6" r="0.95" {...flat(GREEN)} />
+      <path d="M9.3 6.5v4.3L4 18.7a2.1 2.1 0 0 0 1.7 3.3h12.6a2.1 2.1 0 0 0 1.7-3.3l-5.3-7.9V6.5z" fill={WHITE} stroke={STEEL_SHADE} strokeWidth="1.3" />
+      <path d="M7.1 15.3h9.8l2.4 3.7a1.5 1.5 0 0 1-1.2 2.3H5.9A1.5 1.5 0 0 1 4.7 19z" fill={GREEN} />
+      <path className="t" d="M13 15.3h3.9l2.4 3.7a1.5 1.5 0 0 1-1.2 2.3H15z" fill={GREEN_SHADE} />
+      <rect x="7.7" y="5" width="8.6" height="2.3" rx="1.15" fill={STEEL_SHADE} />
+      <circle className="t" cx="9.7" cy="18.4" r="1.1" fill={WHITE} opacity=".75" />
+      <circle cx="10.5" cy="2.6" r="1.2" fill={GREEN} />
+      <circle cx="14" cy="1.7" r=".9" fill={GREEN} />
     </>
   ),
-  // The globe from the classroom: sea, land, and a foot to stand on.
+  // The globe from the classroom: sea, land, and an arm on a foot.
   globe: (
     <>
-      <circle cx="12" cy="10.3" r="7.3" {...flat(SKY)} />
-      <path
-        d="M7.5 6.3c1.8-1 3.9-.4 4.1 1 .2 1.3-1.3 1.7-1.6 3-.3 1.2.7 2.1-.2 3-.9.9-2.6.3-3.3-.9-.9-1.6-.8-4.8 1-6.1z"
-        {...flat(GREEN)}
-      />
-      <path
-        d="M14.8 8.9c1.2-.6 2.6 0 2.8 1.2.2 1.3-.6 2.8-1.8 3.1-1.2.3-1.9-.7-1.8-1.9.1-1 .1-2 .8-2.4z"
-        {...flat(GREEN)}
-      />
-      <circle cx="12" cy="10.3" r="7.3" />
-      <path d="M12 17.6v3M8.4 20.9h7.2" />
+      <path d="M17.2 2.5A9 9 0 0 1 8.3 18.1M13 18.7v2.3" stroke={WOOD} strokeWidth="1.7" />
+      <rect x="7.6" y="20.2" width="10.8" height="2.2" rx="1.1" fill={WOOD_SHADE} />
+      <circle cx="10.7" cy="9.9" r="7.3" fill={BLUE} />
+      <path className="t" d="M14.9 3.9A7.3 7.3 0 0 1 5.5 15a8.6 8.6 0 0 0 9.4-11.1z" fill={BLUE_SHADE} />
+      <path d="M4.9 5.5C6 4 7.7 3 9.5 2.7c1.3.6 1.6 1.7.7 2.5-.9.7-.5 1.6-1.4 2.4-.8.7-.3 2-1.1 2.7-1.2.9-2.9.1-3.7-1.2-.5-.9 0-2.5.9-3.6Z" fill="#62cc84" />
+      <path d="M12.1 8.1c1.3-.9 3.3-.5 3.8.8.5 1.5-.7 3.1-1.6 4.2-.8.9-2 .5-2-.7 0-1-.9-1.3-1.1-2.3-.1-.8.3-1.6.9-2Z" fill="#62cc84" />
     </>
   ),
   // The four signs a child meets in maths, a key each. A ruler was the first
   // attempt, long ago, and read as a battery.
   maths: (
     <>
-      <rect x="2.6" y="2.6" width="8.8" height="8.8" rx="2.2" {...flat(RED)} />
-      <rect x="12.6" y="2.6" width="8.8" height="8.8" rx="2.2" {...flat(BLUE)} />
-      <rect x="2.6" y="12.6" width="8.8" height="8.8" rx="2.2" {...flat(GREEN)} />
-      <rect x="12.6" y="12.6" width="8.8" height="8.8" rx="2.2" {...flat(ORANGE)} />
-      <path d="M7 4.8v4.4M4.8 7h4.4" {...WHITE_LINE} />
-      <path d="M14.8 7h4.4" {...WHITE_LINE} />
-      <path d="M5.4 15.4l3.2 3.2M8.6 15.4l-3.2 3.2" {...WHITE_LINE} />
-      <path d="M14.8 15.8h4.4M14.8 18.2h4.4" {...WHITE_LINE} />
+      <rect x="1.9" y="1.9" width="9.6" height="9.6" rx="2.5" fill={RED} />
+      <rect x="12.5" y="1.9" width="9.6" height="9.6" rx="2.5" fill={BLUE} />
+      <rect x="1.9" y="12.5" width="9.6" height="9.6" rx="2.5" fill={GREEN} />
+      <rect x="12.5" y="12.5" width="9.6" height="9.6" rx="2.5" fill={ORANGE} />
+      <path d="M6.7 4.3v4.8M4.3 6.7h4.8M14.9 6.7h4.8M5 15.6l3.4 3.4M8.4 15.6L5 19M14.9 15.9h4.8M14.9 18.7h4.8" stroke={WHITE} strokeWidth="1.8" />
     </>
   ),
   // A red pot with its lid on and something cooking in it.
   pot: (
     <>
-      <path d="M5.2 12h13.6v4.2a3.4 3.4 0 0 1-3.4 3.4H8.6a3.4 3.4 0 0 1-3.4-3.4z" fill={RED} />
-      <path d="M5.2 13.9H3M18.8 13.9H21" />
-      <path d="M7 12a5 3 0 0 1 10 0z" fill={GREY} />
-      <path d="M9.6 2.9c-.9 1.1.9 1.9 0 3.1M14.4 2.9c-.9 1.1.9 1.9 0 3.1" />
+      <path d="M9.2 1.7c-1.2 1.3 1.2 2.2 0 3.7M14.8 1.7c-1.2 1.3 1.2 2.2 0 3.7" stroke={STEEL} strokeWidth="1.5" />
+      <rect x="1.3" y="13" width="21.4" height="2.5" rx="1.25" fill={STEEL_SHADE} />
+      <path d="M4 11.3h16v6.4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" fill={RED} />
+      <path className="t" d="M14.5 11.3H20v6.4a4 4 0 0 1-4 4h-3.5c1.3-1.7 2-5 2-10.4Z" fill={RED_SHADE} />
+      <rect x="10.3" y="6.6" width="3.4" height="2.6" rx="1.1" fill={STEEL_SHADE} />
+      <rect x="2.9" y="8.6" width="18.2" height="3" rx="1.5" fill={STEEL} />
     </>
   ),
-  // Slöjd, and textiles when a schedule says so: both halves cut.
+  // Slöjd: both halves cut.
   scissors: (
     <>
-      <path d="M8.7 15.3L17.8 3.6M15.3 15.3L6.2 3.6" />
-      <circle cx="6.9" cy="17.8" r="3" fill={ORANGE} />
-      <circle cx="17.1" cy="17.8" r="3" fill={ORANGE} />
-      <circle cx="12" cy="11" r="1.1" {...INK} />
+      <path d="M18.5 1.9c1.2 1.9 1 3.9-.3 5.7L10 16.9l-2.1-1.7Z" fill={STEEL} />
+      <path d="M5.5 1.9c-1.2 1.9-1 3.9.3 5.7L14 16.9l2.1-1.7Z" fill={STEEL_SHADE} />
+      <circle cx="6.4" cy="18.3" r="2.9" stroke={ORANGE} strokeWidth="2.4" />
+      <circle cx="17.6" cy="18.3" r="2.9" stroke={ORANGE} strokeWidth="2.4" />
+      <circle className="d" cx="12" cy="12.3" r="1" fill={NAVY} />
+    </>
+  ),
+  // Textiles, only where the schedule says so: a reel of thread and a needle.
+  thread: (
+    <>
+      <path d="M13.5 16.5c3.5 0 3.2 4.7 5.8 4.3 2-.3.8-3.6.8-5.6" stroke={PINK} strokeWidth="1.3" />
+      <rect x="4.3" y="5.5" width="9.9" height="13" fill={PINK} />
+      <path className="t" d="M10.5 5.5h3.7v13h-3.7z" fill={PINK_SHADE} />
+      <path d="M4.3 10.3l9.9-2.2M4.3 13.5l9.9-2.2M4.3 16.7l9.9-2.2" stroke={WHITE} strokeWidth="1" />
+      <rect x="2.3" y="2.7" width="13.9" height="3.3" rx="1.3" fill={WOOD} />
+      <rect x="2.3" y="18" width="13.9" height="3.3" rx="1.3" fill={WOOD_SHADE} />
+      <path d="M20.1 2.2c.9 0 1.3.9 1.2 2.2l-.7 11.3a.5.5 0 0 1-1 0L18.9 4.4c-.1-1.3.3-2.2 1.2-2.2Z" fill={STEEL_SHADE} />
     </>
   ),
   // Woodwork, only where the schedule says woodwork.
   hammer: (
-    <>
-      <path d="M10.8 9.5h2.4V20a1.2 1.2 0 0 1-2.4 0z" fill={BROWN} />
-      <path d="M5 4.5h9.5a4 4 0 0 1 4 4v1H5z" fill={GREY} />
-    </>
+    <g transform="translate(-.8 1.4) rotate(38 12 12) scale(.93)">
+      <rect x="10.3" y="7" width="3.4" height="16" rx="1.5" fill={WOOD} />
+      <path className="t" d="M12.2 7h1.5v14.5a1.5 1.5 0 0 1-1.5 1.5z" fill={WOOD_SHADE} />
+      <path d="M4.7 2.2h2a1 1 0 0 1 1 1v.3h6.6c3 0 5.6 1.5 6.7 4.3.2.5-.2.9-.7.8-1.9-.5-3.5-.6-5.2-.4H7.7v.3a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V3.2a1 1 0 0 1 1-1Z" fill={STEEL_SHADE} />
+      <path className="t" d="M7.7 3.5h6.6c1.5 0 2.9.4 4.1 1.1-3 .4-7 .5-10.7.4z" fill={STEEL} />
+    </g>
   ),
-  // Teknik: a cog. Its teeth are one dashed ring, eight dashes round.
+  // Teknik: a cog.
   gear: (
     <>
-      <circle cx="12" cy="12" r="7.4" strokeWidth="3.2" strokeDasharray="2.9 2.912" strokeLinecap="butt" />
-      <circle cx="12" cy="12" r="6" fill={GREY} />
-      <circle cx="12" cy="12" r="2.3" fill={WHITE} />
+      <path d={COG} fill={STEEL_SHADE} />
+      <path className="t" d="M12 6.3a5.7 5.7 0 1 1 0 11.4 5.7 5.7 0 0 1 0-11.4Zm0 2.7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" fill={STEEL} fillRule="evenodd" />
     </>
   ),
   // Fritids: a kite, for the part of the day that is nobody's lesson.
   kite: (
     <>
-      <path d="M12 2.6l6 7.4-6 9.4-6-9.4z" {...flat(YELLOW)} />
-      <path d="M12 2.6l6 7.4h-6z" {...flat(RED)} />
-      <path d="M6 10h6v9.4z" {...flat(BLUE)} />
-      <path d="M12 2.6l6 7.4-6 9.4-6-9.4z" />
-      <path d="M12 2.6v16.8M6 10h12" />
-      <path d="M12 19.4c1.6.9.4 2 2 2.9" />
+      <path d="M8.4 17c-.6 2.4-2.6 1.4-4 2.7-.8.7-.9 1.6-.4 2.6" stroke={STEEL_SHADE} strokeWidth="1.4" />
+      <path d="M20.8 2.2 10.2 5.6l3.1 4.3Z" fill={RED} />
+      <path d="M20.8 2.2 17.4 13.1l-4.1-3.2Z" fill={YELLOW} />
+      <path d="M10.2 5.6 8.2 17.2l5.1-7.3Z" fill={BLUE} />
+      <path d="M17.4 13.1 8.2 17.2l5.1-7.3Z" fill={GREEN} />
+      <path d="M5.4 19.4 2.5 17.4l-.3 3.3ZM5.4 19.4l2 2.7.8-3.1Z" fill={RED} />
+    </>
+  ),
+  // Biologi: a leaf, half of it in the shade.
+  leaf: (
+    <>
+      <path d="M21.6 2.4C9.8 1.7 2.7 7 3 14.6c.1 1.9.7 3.4 1.7 4.7C15.5 21.4 22.7 14.6 21.6 2.4Z" fill={GREEN} />
+      <path className="t" d="M21.6 2.4C17.6 6.6 8.8 13.3 4.7 19.3 15.5 21.4 22.7 14.6 21.6 2.4Z" fill={GREEN_SHADE} />
+      <path d="M2.4 22.3C5.5 16.3 10 11.7 16.3 7.5" stroke={WHITE} strokeWidth="1.3" />
+      <path d="M2.4 22.3c.7-1.5 1.5-2.8 2.4-4.1" stroke={GREEN_SHADE} strokeWidth="1.9" />
+    </>
+  ),
+  // Fysik: a horseshoe magnet.
+  magnet: (
+    <g transform="rotate(-38 12 12)">
+      <path d="M3.3 6.6V13a8.7 8.7 0 0 0 17.4 0V6.6h-5.4V13a3.3 3.3 0 0 1-6.6 0V6.6Z" fill={RED} />
+      <path className="t" d="M12 21.7a8.7 8.7 0 0 0 8.7-8.7V6.6h-5.4V13a3.3 3.3 0 0 1-3.3 3.3Z" fill={RED_SHADE} />
+      <path d="M3.3 4.3a.8.8 0 0 1 .8-.8h3.8a.8.8 0 0 1 .8.8v3.7H3.3ZM15.3 4.3a.8.8 0 0 1 .8-.8h3.8a.8.8 0 0 1 .8.8v3.7h-5.4Z" fill={STEEL} />
+    </g>
+  ),
+  // Historia: an old temple.
+  temple: (
+    <>
+      <path d="M4.5 9.5h3.2v9H4.5zM10.4 9.5h3.2v9h-3.2zM16.3 9.5h3.2v9h-3.2z" fill={SAND} />
+      <path className="t" d="M6.3 9.5h1.4v9H6.3zM12.2 9.5h1.4v9h-1.4zM18.1 9.5h1.4v9h-1.4z" fill={WOOD} />
+      <path d="M11.5 2.2a1 1 0 0 1 1 0l9.2 5.2c.9.5.5 2.3-.5 2.3H2.8c-1 0-1.4-1.8-.5-2.3Z" fill={WOOD} />
+      <circle className="t" cx="12" cy="6.6" r="1.3" fill="#f3d3a6" />
+      <rect x="1.9" y="18" width="20.2" height="3.5" rx="1" fill={WOOD_SHADE} />
+    </>
+  ),
+  // Religion: a lit candle, which most of them have.
+  candle: (
+    <>
+      <path d="M12 1.3c2.3 2.6 3.4 4.2 3.4 5.9a3.4 3.4 0 0 1-6.8 0c0-1.7 1.1-3.3 3.4-5.9Z" fill={ORANGE} />
+      <path className="t" d="M12 4.9c1.1 1.2 1.6 2 1.6 2.9a1.6 1.6 0 0 1-3.2 0c0-.9.5-1.7 1.6-2.9Z" fill="#ffe27a" />
+      <path d="M8.3 12.6a1.2 1.2 0 0 1 1.2-1.2h5a1.2 1.2 0 0 1 1.2 1.2v7.2H8.3Z" fill="#fffaf0" />
+      <path className="t" d="M12.9 11.4h1.6a1.2 1.2 0 0 1 1.2 1.2v7.2h-2.8Z" fill="#f0dcb4" />
+      <path d="M18.5 17.3h1.2a2 2 0 0 1 0 4h-1.5" stroke={YELLOW_SHADE} strokeWidth="1.4" />
+      <path d="M4 18.2h16c0 2.6-1.8 4.3-4.3 4.3H8.3C5.8 22.5 4 20.8 4 18.2Z" fill={YELLOW_SHADE} />
+    </>
+  ),
+  // Samhällskunskap: people together.
+  people: (
+    <>
+      <circle cx="5.5" cy="8.1" r="2.7" fill={ORANGE} />
+      <path d="M.9 18.7v-2.4a4.6 4.6 0 0 1 9.2 0v2.4Z" fill={ORANGE} />
+      <circle cx="18.5" cy="8.1" r="2.7" fill={GREEN} />
+      <path d="M13.9 18.7v-2.4a4.6 4.6 0 0 1 9.2 0v2.4Z" fill={GREEN} />
+      <circle cx="12" cy="7.3" r="3.5" fill={BLUE_SHADE} />
+      <path d="M6 21v-2.9a6 6 0 0 1 12 0V21Z" fill={BLUE} />
     </>
   ),
 };

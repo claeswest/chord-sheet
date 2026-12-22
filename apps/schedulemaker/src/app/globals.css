@@ -532,60 +532,39 @@ body {
   position: absolute; top: 6.5mm; right: var(--side); width: 18mm; height: 18mm;
   overflow: visible; pointer-events: none;
 }
-/* Softened to sit in the same register as the lesson cards' pale tints: the
-   line is the accent blended 84% into the paper, the drawing's own colour 55%
-   into white. The plain declaration before each color-mix is the fallback for
-   a browser without it.
-   The line is 2.1 on the 64 grid. It was 2.8, chosen so that eight drawings
-   would look like a family, and the owner's word for the result was "grova".
-   A finer line needs to be a little darker to hold at print size, which is
-   why the blend went from 72% to 84% with it. */
-.sheet-illo .l {
-  fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
-  stroke: var(--accent);
-  stroke: color-mix(in srgb, var(--accent) 84%, var(--paper));
+/* ── Drawings ──────────────────────────────────────────────────────────────
+   The subjects' symbols and the styles' illustrations are drawn the same way
+   (SubjectIcon.tsx, ThemeIllustration.tsx): solid shapes and a few lines, with
+   their colours written on them. Ink-saving is made here, out of the same
+   shapes: every shape white with a black line round it, every line black, the
+   light and shade gone, and the few parts that are dark in themselves solid.
+   White and not nothing, so that a shape in front still hides what is behind
+   it. The line is finer in the illustrations, which are drawn on a larger
+   grid but printed larger too. */
+.subject-icon, .sheet-illo {
+  fill: none; stroke: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  --ink-line: 1.4;
 }
-.sheet-illo .f { fill: var(--accent-soft); }
-.sheet-illo .p { fill: var(--pop); fill: color-mix(in srgb, var(--pop) 55%, #ffffff); }
-.sheet-illo .w { fill: #ffffff; }
-/* A white line drawn on a colour: chalk on the board, the swirl of a lollipop,
-   the shine on an apple. In ink it is a black line on paper. */
-.sheet-illo .ch { fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-[data-ink="save"] .sheet-illo .ch { stroke: #000000; }
-/* A small solid shape with no line of its own: a lavender bud, a far star.
-   The style's own colour unless the shape says another; solid black in ink,
-   since paper on paper would be nothing at all. */
-.sheet-illo .s { fill: var(--pop); }
-[data-ink="save"] .sheet-illo .s { fill: #000000 !important; }
-/* Ink-saving: a black outline, not a softened grey one — a thin grey line is
-   what a mono laser dithers into a ragged one. Fills become paper rather than
-   nothing, so a shape in front still hides what is behind it. */
+[data-ink="save"] :is(.subject-icon, .sheet-illo) [fill] { fill: #ffffff; stroke: currentColor; stroke-width: var(--ink-line); }
+[data-ink="save"] :is(.subject-icon, .sheet-illo) [stroke] { stroke: currentColor; stroke-width: var(--ink-line); }
+[data-ink="save"] :is(.subject-icon, .sheet-illo) .t { display: none; }
+[data-ink="save"] :is(.subject-icon, .sheet-illo) .d { fill: currentColor; stroke: none; }
+[data-ink="save"] .sheet-illo { color: #000000; --ink-line: 1.5; }
 /* Regnbåge's two: wider than the rest, and one of them in the left corner.
    Larger than the 16mm above on purpose — in that style the drawings are
    what was asked for, not a mark in a corner. */
 .sheet-illo.wide { width: 33mm; height: 24mm; top: 5.5mm; }
 .sheet-illo.left { right: auto; left: var(--side); }
-/* A band of the rainbow: a thick line in a colour of its own, square-ended so
-   that the bands end level under the clouds. */
-.sheet-illo .b { fill: none; stroke-width: 6; stroke-linecap: butt; }
-/* Lines that only the ink-saving sheet draws. */
+/* A band of a rainbow, square-ended so that they all end level. Ink-saving has
+   lines (k) where the coloured sheet has bands (b). */
+.sheet-illo .b { stroke-linecap: butt; }
 .sheet-illo .k { display: none; }
 [data-ink="save"] .sheet-illo .k { display: inline; }
 [data-ink="save"] .sheet-illo .b { display: none; }
 /* TV-spel's squares. No line round them, so on the ink-saving sheet the dark
    ones are black and the others paper (ThemeIllustration, sprite()). */
-[data-ink="save"] .sheet-illo .px { fill: var(--paper) !important; }
-[data-ink="save"] .sheet-illo .px.d { fill: #000000 !important; }
-/* !important, because these colours are written on the shapes themselves. */
-[data-ink="save"] .sheet-illo .c { fill: var(--paper) !important; }
-/* And a finer one: 1.6 where the coloured drawing has 2.1. That width was
-   chosen for a line softened into the paper; in solid black it made the
-   drawings the heaviest thing on the sheet, heavier than the day names. */
-[data-ink="save"] .sheet-illo .l { stroke: #000000; stroke-width: 1.6; }
-[data-ink="save"] .sheet-illo .ch { stroke-width: 1.4; }
-[data-ink="save"] .sheet-illo .f,
-[data-ink="save"] .sheet-illo .p,
-[data-ink="save"] .sheet-illo .w { fill: var(--paper); }
+[data-ink="save"] .sheet-illo .px { fill: #ffffff; stroke: none; }
+[data-ink="save"] .sheet-illo .px.d { fill: #000000; }
 
 /* One title block, centred as a whole. Who it is for, which class, which
    school — three lines that answer one question, so they share an axis. The
@@ -2020,31 +1999,16 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    beside .subject, not inside it, so an em here is the card's inherited size
    and the icon would have stayed put while the fit measurement shrank the
    words next to it. */
-/* In colour since 4 Dec 2026 (SubjectIcon.tsx), so: a finer line than the
-   2.1 the outlines had, to leave the colour some room; full strength, where
-   they were faded to 80% to sit back beside the word; and a little larger,
-   1.25 of the subject's size against 1.2, which is as large as fits in the
-   subject's own line without making any card taller. */
+/* 1.25 of the subject's size, which is as large as fits in the subject's own
+   line without making any card taller. Solid shapes with no line round them
+   since 22 Dec 2026; what the ink-saving sheet makes of them is under
+   "Drawings", with the styles' illustrations. */
 .subject-icon {
   flex: 0 0 auto;
   width: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.25);
   height: calc(var(--subject-size) * var(--card-scale, 1) * var(--grow, 1) * 1.25);
-  fill: none; stroke: currentColor; stroke-width: 1.8;
-  stroke-linecap: round; stroke-linejoin: round;
   align-self: center;
 }
-/* The symbols have a faint wash of their own colour (SubjectIcon.tsx). Not on
-   the ink-saving sheet: that one is black lines on white, and a grey patch
-   in every box is what a mono laser turns into a ragged one. The dots that
-   are solid stay — they are the drawing, not a tint of it. */
-[data-ink="save"] .subject-icon [fill-opacity] { fill: none; }
-/* The coloured symbols without their colours: every fill that is not the
-   line's own ink turns to paper, a white line drawn on a colour turns to ink,
-   and a dab that had no line of its own gets one, or the palette would be
-   left without its paint. What is left is the drawing as an outline. */
-[data-ink="save"] .subject-icon [fill]:not([fill="currentColor"]):not([fill="none"]):not([fill="#1a1a1a"]) { fill: #ffffff; }
-[data-ink="save"] .subject-icon [stroke="#ffffff"] { stroke: currentColor; }
-[data-ink="save"] .subject-icon circle[stroke="none"]:not([fill="currentColor"]) { stroke: currentColor; }
 /* A break in a short box is compact first: it has less room, and giving it a
    shape of its own was never meant to cost it a line. */
 .lesson.pause.compact { --subject-size: 9.5px; --meta-size: 8.5px; }
