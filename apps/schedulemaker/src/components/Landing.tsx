@@ -6,8 +6,13 @@
 // — that lessons are as tall as they are long, that lunch reads as lunch, that
 // the codes come out as words — is visible in ten seconds by looking at one,
 // and a page of feature cards describing it would be a worse version of the
-// same information. So the hero is a real ScheduleSheet, rendered by the same
-// component and the same stylesheet that print uses, from an invented week.
+// same information. So the page opens with a before and an after on a fridge
+// door, and right under it stands a real ScheduleSheet, rendered by the same
+// component and the same stylesheet that print uses, to try the styles on.
+//
+// Redrawn on 22 Dec 2026, when the owner asked for it to be modern, fresh and
+// easy to read (docs/schedulemaker.md). The page's own rules are in
+// app/landing.css.
 //
 // The three ways in are ranked by how people actually arrive: a photo from a
 // phone, an image dragged or pasted from a desktop, and typed text last. Only
@@ -93,29 +98,17 @@ const SAMPLE_GLOSSARY = withDefaultColors(
 // being clear, and never a promise the app doesn't keep: the AI reading, where
 // the photo goes and where the schedule is kept are all still said plainly.
 
-// The three steps. Each has a small drawing of the thing that is done in it —
-// a camera, a pen, a printer — set as static markup, like the sheet's own
-// drawings: never built from input.
-// Gone through on 6 Dec 2026, when the owner asked whether the part "med 01,
-// 02 och 03" could have a heading and be better in look or in words. It had
-// neither a heading nor anything to look at: three paragraphs under a rule
-// each. The words changed least. Each step now says one thing, and what was a
-// second thing in it stands after it in smaller type (`aside`).
-//
-// And a picture in each (7 Dec 2026), which the owner asked for: in the first
-// one of the school's own printouts, "gärna svartvitt", small and opening
-// large when pressed; in the third a finished sheet. They are the same week —
-// the photograph further down the page that the example at the top was made
-// from, and that example in the style Äng — so the first and the last picture
-// are a before and an after. The middle one is not a picture of the screen: at
-// this size the editor is a grey rectangle. It is what the step does, in three
-// lines: a code, an arrow, the name.
+// The three steps, each under a picture of what is done in it: the school's own
+// printout, a lesson being given its names, and the finished sheet. The first
+// and the last are the same week — a before and an after — and both open large
+// when pressed. Each step says one thing, and what is a second thing in it
+// stands after it in smaller type (`aside`).
 type Shot = { src: string; size: [number, number]; alt: string; open: string; mono?: boolean };
-const STEPS: { title: string; body: string; aside?: string; icon: string; shot?: Shot; caption: string }[] = [
+const STEPS: { title: string; body: string; aside: string; shot?: Shot }[] = [
   {
     title: "Fota schemat",
     // PDF is named: it is what most schools send, and the upload takes it.
-    body: "Ta en bild med mobilen eller ladda upp en skärmbild eller PDF. Har du schemat som text kan du klistra in det.",
+    body: "Ta en bild med mobilen, eller ladda upp en skärmbild eller PDF.",
     aside: "Lite snett eller skrynkligt går bra.",
     shot: {
       src: "/solglantan.webp",
@@ -124,25 +117,16 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
       open: "Visa skolans schema i stor bild",
       mono: true,
     },
-    caption: "Så här kom det hem från skolan.",
-    icon: `<path d="M3.5 9A1.8 1.8 0 0 1 5.3 7.2h2.1l1.3-2.2h6.6l1.3 2.2h2.1A1.8 1.8 0 0 1 20.5 9v8.7a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.5"/>`,
   },
   {
     title: "Gör det till ert",
-    // "Välj rätt språk och slöjd" stood here, which only means something to a
-    // parent who has already seen the choice. And the reminder to check the times
-    // is here, where the checking is done, with its reason: it used to sit in
-    // brackets in the lead of the section about the school's printout.
-    body: "Skriv in lärarnas namn en gång, så står de på varje lektion. Läser barnet språk eller slöjd i grupp väljer du vilken.",
+    body: "Skriv in lärarnas namn en gång, så står de på varje lektion. Välj ert barns grupp i språk och slöjd.",
     aside: "Kolla tiderna mot originalet – AI:n läser bra, men inte felfritt.",
-    caption: "Förkortningarna blir namn, och du väljer ert barns grupp.",
-    icon: `<path d="M4 20l1.1-4.7L16.3 4.1a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L8.7 18.9Z"/><path d="M14.2 6.2l3.6 3.6"/>`,
   },
   {
     title: "Upp på kylskåpet",
-    // The tip about several children ends the job it belongs to. It used to be
-    // the last line of the privacy text at the foot of the page.
-    body: "Välj stil och färger. Skriv sedan ut på A4 eller A3, spara som PDF eller dela med klassen.",
+    body: "Skriv ut på A4 eller A3, spara som PDF eller dela med klassen.",
+    // The tip about several children ends the job it belongs to.
     aside: "Flera barn? Välj Börja om när du har skrivit ut det första schemat.",
     // A picture of this page's own example with Äng pressed: the sheet and
     // nothing round it, 1196px wide (docs/schedulemaker.md says how). To be
@@ -153,17 +137,13 @@ const STEPS: { title: string; body: string; aside?: string; icon: string; shot?:
       alt: "Samma vecka som ett färdigt schema i stilen Äng: varje lektion en ruta i ämnets färg, lika hög som lektionen är lång, med hela ämnesnamn och lärarnas namn.",
       open: "Visa det färdiga schemat i stor bild",
     },
-    caption: "Samma vecka, färdig för kylskåpet.",
-    icon: `<path d="M7 9V4.2h10V9"/><rect x="3.5" y="9" width="17" height="8.2" rx="1.8"/><path d="M7 13.8h10v6H7Z"/><path d="M16.8 11.6h.1"/>`,
   },
 ];
 
 // Never "koder" alone where a visitor reads it. It is this app's own word for
 // MA and KRN — the code is full of it — and the owner's point was that someone
-// arriving cold does not know what it refers to. Running text says
-// "förkortningar och koder", his wording: MA is the one, KRN the other. The
-// headings say "förkortningar" and stay on one line. The lead at the top goes
-// a step further and shows a pair instead of naming the thing at all.
+// arriving cold does not know what it refers to. Say "förkortningar", or show
+// a pair instead of naming the thing at all.
 
 /**
  * Step two as it looks while it is done (13 Dec 2026): a lesson as it was
@@ -266,7 +246,7 @@ function StepShot({ shot }: { shot: Shot }) {
 /**
  * The week the example at the top was made from, as it came home from school.
  * The same photograph as in step one and under "Känner du igen det här?" —
- * here in its own colours, since this is where it is set against the result.
+ * here in its own colours, since this is where it hangs beside the result.
  */
 const ORIGINAL = {
   src: "/solglantan.webp",
@@ -274,26 +254,146 @@ const ORIGINAL = {
   alt: "Foto av skolans utskrivna schema för klass 3B, samma vecka som exemplet: en tidsaxel från 06:00 till 17:30 där mer än hälften är grått, och lektioner märkta med förkortningar som SO, MA och KRN.",
 };
 
-const BENEFITS: [string, string][] = [
-  ["Namn i stället för förkortningar", "MA blir Matematik och KRN blir Karin. Lärarnas namn skriver du in en gång – sen står de överallt."],
-  ["Du ser hur lång dagen är", "En lång lektion blir en stor ruta och en kort blir liten. Du ser direkt när det är rast och när skoldagen slutar."],
-  // The owner's idea (30 Nov 2026): the school's sheet ends with the last
-  // lesson, and for a child in the lower years the day does not — there is
-  // fritids after it, and nobody has written that down anywhere. Adding it was
-  // always possible here, from the button under each day, and nothing on this
-  // page said so.
-  // It stands where "Det viktiga först" stood — the subject largest, the rest
-  // smaller beside it — which the list under the photograph further down says
-  // again as "Ämnet syns först". Six of these fill two rows of three; a
-  // seventh would have sat alone on a third.
-  ["Fritids får också plats", "Skolans schema slutar med sista lektionen. Lägg till fritids, läxhjälp eller fotbollsträningen, så syns hela dagen – inte bara skoldagen."],
-  ["En färg per ämne", "Matten har alltid samma färg, så den är lätt att hitta hela veckan. Byt färger om ni vill."],
-  // Not "jämna och udda veckor kan hållas isär": they are deliberately not
-  // held apart. Two grids are folded into one week and the lesson that only
-  // applies every other week carries the label — which is what the sheet a
-  // school prints on one grid does anyway.
-  ["Bara det som gäller ditt barn", "Fem språk i samma ruta? Välj det ditt barn läser, så försvinner resten. En lektion som bara är varannan vecka får det utskrivet i rutan."],
-  ["Ert alldeles eget schema", "Välj stil, sätt barnets namn överst och lägg till små symboler som hjälper den som inte läser än."],
+const EXAMPLE = STEPS[2].shot!;
+
+const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const WEEK_FROM = 8 * 60;
+const WEEK_TO = 14 * 60;
+const isBreak = (subject: string) => subject === "Rast" || subject === "Lunch";
+
+/**
+ * The sample week in miniature, from the same data as the sheet: every lesson
+ * where it is and as tall as it is long. Two of the pictures below are made of
+ * it. With `only` one subject keeps its colour and the rest step back; with
+ * `ends` it says under each day when that day is over.
+ */
+function MiniWeek({ only, ends = false }: { only?: string; ends?: boolean }) {
+  return (
+    <div className={only ? "mini-week has-one" : "mini-week"}>
+      {SAMPLE_SCHEDULE.weeks[0].days.map((day) => (
+        <div key={day.id}>
+          <b>{day.name.slice(0, 3)}</b>
+          <div className="mini-day">
+            {day.lessons.map((l) => {
+              // Friday's two groups share the hour, side by side.
+              const same = day.lessons.filter((o) => o.start === l.start);
+              const mine = !only || l.subject === only;
+              return (
+                <i
+                  key={l.id}
+                  className={isBreak(l.subject) ? "is-break" : mine ? "is-on" : undefined}
+                  style={{
+                    top: `${((minutes(l.start) - WEEK_FROM) / (WEEK_TO - WEEK_FROM)) * 100}%`,
+                    height: `${((minutes(l.end) - minutes(l.start)) / (WEEK_TO - WEEK_FROM)) * 100}%`,
+                    left: `${(same.indexOf(l) / same.length) * 100}%`,
+                    width: `${100 / same.length}%`,
+                    background: mine && !isBreak(l.subject) ? SAMPLE_GLOSSARY.colors[l.subject] : undefined,
+                  }}
+                >
+                  {only && mine && <SubjectIcon subject={SAMPLE_GLOSSARY.subjects[l.subject]} />}
+                </i>
+              );
+            })}
+          </div>
+          {ends && <small>{day.lessons[day.lessons.length - 1].end}</small>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A lesson as the sheet draws one, for the pictures below. */
+function MiniLesson({ code, name, note }: { code: string; name: string; note: string }) {
+  const tint = SAMPLE_GLOSSARY.colors[code];
+  return (
+    <span className="mini-lesson" style={{ background: tint, color: inkOn(tint).ink, borderLeftColor: edgeOn(tint) }}>
+      <SubjectIcon subject={name} />
+      <strong>{name}</strong>
+      <small>{note}</small>
+    </span>
+  );
+}
+
+const NAMED: [string, string][] = [["IDH", "VSL"], ["EN", "KRN"], ["MU", "QRP"]];
+
+// What one gets, each shown rather than told: until 22 Dec 2026 these were six
+// cards of grey text. The pictures are hidden from a screen reader, because
+// the words beside them say the same thing. The sixth, about styles and
+// symbols, went: the whole section under the hero is that.
+const BENEFITS: { id: string; term: string; body: string; pic: React.ReactNode }[] = [
+  {
+    id: "names",
+    term: "Namn i stället för förkortningar",
+    body: "Vanliga ämnen får sina riktiga namn direkt. Lärarnas namn skriver du in en gång.",
+    pic: (
+      <div className="pic-names">
+        {NAMED.map(([code, who]) => (
+          <div key={code}>
+            <span className="mini-code">
+              {code} <em>{who}</em>
+            </span>
+            <svg className="se-arrow" viewBox="0 0 24 24" focusable="false">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+            <MiniLesson code={code} name={SAMPLE_GLOSSARY.subjects[code]} note={SAMPLE_TEACHERS[who]} />
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    id: "length",
+    term: "Du ser hur lång dagen är",
+    body: "En lång lektion blir en hög ruta, en kort blir låg. Du ser direkt när skoldagen slutar.",
+    pic: <MiniWeek ends />,
+  },
+  {
+    // The owner's idea (30 Nov 2026): the school's sheet ends with the last
+    // lesson, and for a child in the lower years the day does not.
+    id: "after",
+    term: "Fritids får också plats",
+    body: "Lägg till fritids, läxhjälp eller träningen, så syns hela dagen.",
+    pic: (
+      <div className="pic-after">
+        <MiniLesson code="SV" name="Svenska" note="12:20 – 13:30" />
+        <span className="mini-add">
+          <b>+</b>
+          <strong>Fritids</strong>
+          <small>13:30 – 16:30</small>
+        </span>
+        <span className="mini-add">
+          <b>+</b>
+          <strong>Fotboll</strong>
+          <small>17:00 – 18:00</small>
+        </span>
+      </div>
+    ),
+  },
+  {
+    id: "colour",
+    term: "En färg per ämne",
+    body: "Matten har samma färg hela veckan. Byt färger om ni vill.",
+    pic: <MiniWeek only="MA" />,
+  },
+  {
+    id: "own",
+    term: "Bara det som gäller ert barn",
+    body: "Fem språk i samma ruta? Välj ert, så försvinner resten.",
+    pic: (
+      <div className="pic-own">
+        {["Franska", "Spanska", "Tyska", "Engelska", "Svenska"].map((l) => (
+          <span key={l} className={l === "Spanska" ? "se-pill on" : "se-pill"}>
+            {l === "Spanska" && (
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            )}
+            {l}
+          </span>
+        ))}
+      </div>
+    ),
+  },
 ];
 
 // What a school's printout does, and what this app does instead — shown against
@@ -318,18 +418,16 @@ const FAULTS: Fault[] = [
     // and the mirror image of the first benefit's heading two sections up.
     term: "Ord i stället för förkortningar",
     // Subjects as well as teachers. The examples are Friday's TK with MTP,
-    // which the sample above prints as Teknik and Mattias. "Vanliga
-    // ämneskoder", not all of them: SO and NO are left as codes on purpose
-    // (see KNOWN_SUBJECTS).
+    // which the sample prints as Teknik and Mattias. "Vanliga ämnen", not all
+    // of them: SO and NO are left as they are on purpose (see KNOWN_SUBJECTS).
     //
     // The pin is under Monday's "IDH VSL Sporthallen" rather than at Friday's
     // TK: that box is too narrow to hold a pin without covering the code it
     // points at, and IDH VSL is the same fault with grey space beneath it.
     body: (
       <>
-        TK? MTP? Inte självklart en stressig tisdagsmorgon. Vanliga ämnen får sina riktiga namn
-        direkt, så TK blir <strong>Teknik</strong>. Lärarnas namn skriver du in en gång, och sedan
-        står det <strong>Mattias</strong> i stället för MTP.
+        TK blir <strong>Teknik</strong> och MTP blir <strong>Mattias</strong>. Då går det snabbt att
+        läsa, även en stressig tisdag.
       </>
     ),
     at: [18.9, 73.2],
@@ -340,29 +438,29 @@ const FAULTS: Fault[] = [
     // again, it has been measured — low-saturation, mid-lightness pixels in the
     // photo's day columns, 06:00 to 17:30, came to 59.1%.
     term: "Mer plats för själva dagen",
-    body: "Originalet visar tider från 06:00 till 17:30, fast skoldagen är mycket kortare. Här följer schemat skoldagen, så lektionerna får gott om plats.",
+    body: "Originalet visar 06:00 till 17:30, fast skoldagen är mycket kortare. Här följer schemat skoldagen.",
     at: [49.7, 82.8],
   },
   {
     term: "Ämnet syns först",
-    body: "När allt står i samma lilla text får man leta. Här är ämnet störst, och tid, lärare och sal står i mindre text bredvid.",
+    body: "Ämnet är störst. Tid, lärare och sal står i mindre text bredvid.",
     at: [64.5, 74.1],
   },
   {
     term: "Färger som hjälper",
-    body: "Starka färger kan göra texten svår att läsa. Här får varje ämne en mjuk färg, och texten anpassar sig så att den alltid syns.",
+    body: "Starka färger gör texten svår att läsa. Här får varje ämne en mjuk färg, och texten syns alltid.",
     at: [48.8, 47.3],
   },
   {
     term: "Tiden på ett ställe",
-    body: "Små klockslag utspridda längs kanterna blir en tydlig start- och sluttid inne i varje ruta.",
+    body: "Små klockslag längs kanterna blir en tydlig start- och sluttid inne i varje ruta.",
     at: [20.3, 45.0],
   },
   {
     // Not "rasten syns inte": on this sheet it does — white on the grey.
     // Lunch is the one that hides, as a box among the lessons.
     term: "Lunchen syns",
-    body: "I originalet ser lunchen nästan ut som en lektion. Här får rast och lunch ett eget utseende, lunchen med kniv och gaffel, så att dagens pauser är lätta att hitta.",
+    body: "Rast och lunch får ett eget utseende, så att dagens pauser är lätta att hitta.",
     at: [36.8, 60.0],
   },
 ];
@@ -373,14 +471,14 @@ const FAULTS: Fault[] = [
 const MORE_FAULTS: Fault[] = [
   {
     term: "Rätt språk, inte fem",
-    body: "Fem språkgrupper i samma lilla ruta. Välj den ditt barn går i, så döljs resten – och du kan ändra dig när du vill.",
+    body: "Fem språkgrupper i samma lilla ruta. Välj den ert barn går i, så döljs resten.",
     at: [19.8, 24.2],
   },
   {
     // Offers both rather than calling a colourless sheet wrong: ink-saving is
     // colourless too, and it is a reasonable thing to want.
     term: "Färg eller svartvitt – ni väljer",
-    body: "En färg per ämne gör det lätt att följa matten genom veckan. Vill du spara bläck? Slå på bläcksnål utskrift – allt viktigt står kvar.",
+    body: "Vill du spara bläck? Slå på bläcksnål utskrift. Allt viktigt står kvar.",
     at: [35.9, 49.0],
   },
 ];
@@ -405,7 +503,7 @@ const SPECIMENS: {
     size: [900, 990],
     alt: "Foto av ett utskrivet skolschema för klass 3B: tidsaxel från 06:00 till 17:30 där mer än hälften är grått, lektioner i mättade färger märkta med förkortningar som SO, MA och KRN, och små klockslag på rutornas kanter.",
     caption:
-      "Samma vecka som exemplet högst upp – så här kom den hem från skolan. (Skola och lärare är anonymiserade.)",
+      "Samma vecka som exemplet högst upp. (Skola och lärare är anonymiserade.)",
     faults: FAULTS,
   },
   {
@@ -567,11 +665,6 @@ export default function Landing({
   // action is at the top of it. Past that, a button along the bottom leads
   // back up (the owner asked for it, 13 Dec 2026). Shown by the stylesheet
   // on small screens only: beside the hero on a wide one the way back is short.
-  // Which of the two the example shows: the school's printout, or what this
-  // app made of it. The change is the product, and until 13 Dec 2026 the two
-  // only met far down the page. Choosing a style or a switch goes back to the
-  // result, since that is what they change.
-  const [before, setBefore] = useState(false);
   const original = useRef<HTMLDialogElement>(null);
 
   const panel = useRef<HTMLDivElement>(null);
@@ -644,19 +737,19 @@ export default function Landing({
             Ett skolschema som barnen <span className="hl">faktiskt kan läsa</span>
           </h1>
           <p className="lead">
-            Fota skolans schema och byt koder mot tydliga namn och färger. Skriv ut gratis
-            eller få schemat tryckt på en affisch, T-shirt eller tygkasse och levererat hem.
+            Fota schemat från skolan och få en vecka med tydliga namn och färger. Skriv ut gratis,
+            eller beställ det som affisch, <span className="keys">T-shirt</span> eller tygkasse.
           </p>
 
           <div className="upload-panel" ref={panel} id="skapa">
             {/* The whole job, before it starts: this is step one of three. */}
             <Stepper current={1} canOrder={postersAvailable} />
-            <h2>{product ? product.title : "Börja här"}</h2>
+            {/* The step above says it to the eye. */}
+            <h2 className={product ? undefined : "visually-hidden"}>{product ? product.title : "Börja här"}</h2>
             {product && <p className="shop-selection">
               Du har valt <strong>{product.name}</strong>. Valet följer med till Beställ tryck.
               {hasSchedule && <> <Link href={"/schema" + productQuery(product)}>Använd mitt befintliga schema →</Link></>}
             </p>}
-            <p className="upload-hint">Ett vanligt mobilfoto funkar fint – lite snett är helt okej.</p>
             <div className="start">
               {/* The input is transparent and laid over the label rather than
                   hidden. `hidden` takes it out of the tab order too, which left
@@ -683,7 +776,13 @@ export default function Landing({
                     {phase === "open" ? "Öppnar PDF:en" : phase === "shrink" ? "Förbereder bilden" : "Läser av schemat"}
                   </>
                 ) : (
-                  "Ladda upp schemat"
+                  <>
+                    <svg className="pick-icon" viewBox="0 0 24 24" aria-hidden focusable="false">
+                      <path d="M3.5 9A1.8 1.8 0 0 1 5.3 7.2h2.1l1.3-2.2h6.6l1.3 2.2h2.1A1.8 1.8 0 0 1 20.5 9v8.7a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z" />
+                      <circle cx="12" cy="13.2" r="3.5" />
+                    </svg>
+                    Ladda upp schemat
+                  </>
                 )}
               </label>
               {/* The two things that decide whether the button is pressed, on
@@ -693,24 +792,21 @@ export default function Landing({
               <p className="free-line">
                 Gratis <span aria-hidden>·</span> Inget konto behövs
               </p>
-              {!working && <Link className="shop-secondary" href="/produkter">Se produkter</Link>}
               <p className="or" role="status">
                 {working ? (
                   waiting
                 ) : (
                   <>
                     <span className="on-mouse">
-                      {/* The keys are in the middle of the sentence and held
-                          together. At the end, "Ctrl +" stood last on one line
-                          and a lone "V" with a full stop began the next. */}
-                      Dra hit en bild eller PDF. Tryck{" "}
+                      {/* The keys are held together: at the end of a line "Ctrl +"
+                          stood alone and a lone "V" began the next. */}
+                      Ett vanligt mobilfoto funkar fint. Du kan också dra hit en bild eller PDF, eller
+                      klistra in med{" "}
                       <span className="keys">
                         <kbd>Ctrl</kbd> + <kbd>V</kbd>
-                      </span>{" "}
-                      för att klistra in en skärmbild.
+                      </span>
+                      .
                     </span>
-                    {/* With what the line over the button says with a mouse:
-                        that line is not shown where this one is. */}
                     <span className="on-touch">
                       Ta ett foto eller välj en bild. Lite snett går bra.
                     </span>
@@ -738,10 +834,15 @@ export default function Landing({
               </label>
             )}
 
+            {/* The two smaller doors, side by side: the same schedule as text,
+                and the things it can be printed on. */}
             {!typing ? (
-              <button className="linky" onClick={() => setTyping(true)}>
-                Klistra in schemat som text →
-              </button>
+              <div className="upload-more">
+                <button className="linky" onClick={() => setTyping(true)}>
+                  Klistra in som text
+                </button>
+                {!working && <Link className="linky" href="/produkter">Se produkter och priser</Link>}
+              </div>
             ) : (
               <div className="typein">
                 <label htmlFor="paste">Klistra in eller skriv av schemat</label>
@@ -790,85 +891,81 @@ export default function Landing({
           </p>
         </div>
 
-        {/* The label is visible text inside the figure, so it is the figure's
-            accessible name already. An aria-label on top of it made a screen
-            reader read the same sentence twice. */}
-        <figure className="hero-sheet" aria-label="Exempel: samma skolvecka före och efter">
-          {/* The style is applied to this figure, so the swatches below change
-              the actual sheet rather than a picture of one — and the choice is
-              lifted to the app, so it is still yours after you upload. */}
-          {/* Two buttons with a state each, not a slider: a slider across a
-              photograph and a sheet of different shapes shows half of each and
-              all of neither. The line "Så här kan ert schema se ut" stood
-              here; the two words on the buttons say it. */}
-          <div className="ba" role="group" aria-label="Vad exemplet visar">
-            <button type="button" aria-pressed={before} onClick={() => setBefore(true)}>
-              Skolans original
-            </button>
-            <button type="button" aria-pressed={!before} onClick={() => setBefore(false)}>
-              Fixat schema
-            </button>
+        {/* The whole idea in one picture: the finished week on the fridge, and
+            the paper it was made from beside it. A picture and not the live
+            sheet, which stands in the next section where it can be played
+            with. The fridge is the one the product pages use. */}
+        <figure className="hero-scene">
+          <img
+            className="scene-ground"
+            src="/produkter/kylskap.webp"
+            width={1254}
+            height={1254}
+            fetchPriority="high"
+            alt=""
+          />
+          <div className="scene-sheet">
+            <img src={EXAMPLE.src} width={EXAMPLE.size[0]} height={EXAMPLE.size[1]} fetchPriority="high" alt={EXAMPLE.alt} />
+            <span className="scene-tag">Fixat schema</span>
           </div>
-          <div className="paper" data-theme={shown || undefined} data-ink={ink ? "save" : undefined}>
-            {/* The photograph lies over the sheet and takes its shape, so
-                that nothing on the page moves when the two are switched. It
-                is cut to the days and the lessons; pressed, it opens whole. */}
-            <div className={`paper-in ${before ? "is-before" : ""}`}>
-              <div aria-hidden={before || undefined}>
-                <FitToWidth>
-                  <ScheduleSheet
-                    schedule={SAMPLE_SCHEDULE}
-                    glossary={SAMPLE_GLOSSARY}
-                    icons={icons}
-                    theme={shown}
-                    illustration={illustration}
-                    caps={caps}
-                    details={details}
-                  />
-                </FitToWidth>
-              </div>
-              <button
-                type="button"
-                className="paper-before"
-                aria-label="Visa skolans schema i stor bild"
-                onClick={() => original.current?.showModal()}
-              >
-                <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} decoding="async" alt="" />
-                <span className="step-zoom" aria-hidden>
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <circle cx="10.5" cy="10.5" r="6" />
-                    <path d="M15 15l5 5M10.5 8v5M8 10.5h5" />
-                  </svg>
-                </span>
-              </button>
-            </div>
-          </div>
-          <dialog
-            ref={original}
-            className="shot-dialog"
-            aria-label="Skolans schema i stor bild"
-            onClick={(e) => {
-              if (e.target === original.current) original.current?.close();
-            }}
+          <button
+            type="button"
+            className="scene-original"
+            aria-label="Visa skolans schema i stor bild"
+            onClick={() => original.current?.showModal()}
           >
-            <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} loading="lazy" alt={ORIGINAL.alt} />
-            <form method="dialog">
-              <button className="shot-close" aria-label="Stäng">
-                ×
-              </button>
-            </form>
-          </dialog>
+            <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} alt="" />
+            <span className="scene-tag" aria-hidden>
+              Från skolan
+            </span>
+          </button>
+        </figure>
+        <dialog
+          ref={original}
+          className="shot-dialog"
+          aria-label="Skolans schema i stor bild"
+          onClick={(e) => {
+            if (e.target === original.current) original.current?.close();
+          }}
+        >
+          <img src={ORIGINAL.src} width={ORIGINAL.size[0]} height={ORIGINAL.size[1]} loading="lazy" alt={ORIGINAL.alt} />
+          <form method="dialog">
+            <button className="shot-close" aria-label="Stäng">
+              ×
+            </button>
+          </form>
+        </dialog>
+      </section>
+
+      {/* The styles, on the sheet itself. The ground of the whole section is the
+          chosen style's own pale colour, so a press changes the room and not
+          only the paper. The style is set on the three things that wear it and
+          not on the section, because the buttons are small pictures in styles
+          of their own and Papper's would have inherited the chosen one. */}
+      <section className="studio" aria-labelledby="studio-heading">
+        <div className="studio-ground" data-theme={shown || undefined} aria-hidden />
+        <div className="studio-head" data-theme={shown || undefined}>
+          <h2 id="studio-heading">Välj stil till ert schema</h2>
+          <p className="lead">Prova en stil på exemplet. Du kan byta senare.</p>
+        </div>
+        <figure className="hero-sheet" aria-label="Exempel: en skolvecka i den stil du väljer">
+          {/* The choice is lifted to the app, so it is still yours after you
+              upload. */}
+          <div className="paper" data-theme={shown || undefined} data-ink={ink ? "save" : undefined}>
+            <FitToWidth>
+              <ScheduleSheet
+                schedule={SAMPLE_SCHEDULE}
+                glossary={SAMPLE_GLOSSARY}
+                icons={icons}
+                theme={shown}
+                illustration={illustration}
+                caps={caps}
+                details={details}
+              />
+            </FitToWidth>
+          </div>
 
           <div className="style-panel" ref={styles}>
-            {/* Says what is chosen and for what. It was "Hitta er stil" over
-                "Prova på exemplet. Det du väljer följer med till ert eget
-                schema", and the owner found the second sentence odd (13 Dec
-                2026): it answered a question nobody had asked yet. That the
-                choice is for one's own schedule is in the heading now, and
-                the line under it says the two things one needs here — what a
-                press does, and that it is not a decision. */}
-            <h2>Välj stil till ert schema</h2>
-            <p className="style-intro">Prova en stil på exemplet. Du kan byta senare.</p>
             {/* Each style is a small picture of itself. The free ones are
                 here from the start; the Plus ones are behind "Visa fler
                 stilar", which the owner asked for the same day all seventeen
@@ -939,7 +1036,6 @@ export default function Landing({
                       aria-pressed={shown === t.id}
                       aria-label={locked(t) ? `${t.name} – ingår i Plus` : t.name}
                       onClick={() => {
-                        setBefore(false);
                         if (locked(t)) setTrying(t.id);
                         else {
                           setTrying(null);
@@ -999,7 +1095,6 @@ export default function Landing({
                 hint="en liten bild vid varje ämne, för den som inte läser än"
                 on={icons}
                 onChange={(on) => {
-                  setBefore(false);
                   onIcons(on);
                 }}
               />
@@ -1010,7 +1105,6 @@ export default function Landing({
                 hint="ämnena med STORA BOKSTÄVER, för den som nyss har börjat läsa"
                 on={caps}
                 onChange={(on) => {
-                  setBefore(false);
                   onCaps(on);
                 }}
               />
@@ -1021,7 +1115,6 @@ export default function Landing({
                 hint="under varje lektion – utan dem blir schemat luftigare"
                 on={details}
                 onChange={(on) => {
-                  setBefore(false);
                   onDetails(on);
                 }}
               />
@@ -1030,7 +1123,6 @@ export default function Landing({
                 hint="en liten teckning uppe i hörnet, olika för varje stil"
                 on={illustration}
                 onChange={(on) => {
-                  setBefore(false);
                   onIllustration(on);
                 }}
               />
@@ -1039,7 +1131,6 @@ export default function Landing({
                 hint="svart på vitt utan färgade rutor – snällt mot skrivaren"
                 on={ink}
                 onChange={(on) => {
-                  setBefore(false);
                   onInk(on);
                 }}
               />
@@ -1056,19 +1147,13 @@ export default function Landing({
         <ol className="steps-list">
           {STEPS.map((step, i) => (
             <li key={step.title}>
-              <span className="step-pic" aria-hidden>
-                <svg viewBox="0 0 24 24" focusable="false" dangerouslySetInnerHTML={{ __html: step.icon }} />
-              </span>
-              <div className="step-text">
-                <span className="stepno">Steg {i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-                {step.aside && <p className="step-aside">{step.aside}</p>}
-              </div>
-              <figure className="step-fig">
-                {step.shot ? <StepShot shot={step.shot} /> : <StepEdit />}
-                <figcaption>{step.caption}</figcaption>
-              </figure>
+              {step.shot ? <StepShot shot={step.shot} /> : <StepEdit />}
+              <h3>
+                <span className="stepno">{i + 1}</span>
+                {step.title}
+              </h3>
+              <p>{step.body}</p>
+              <p className="step-aside">{step.aside}</p>
             </li>
           ))}
         </ol>
@@ -1077,17 +1162,19 @@ export default function Landing({
       <section className="benefits" aria-labelledby="benefits-heading">
         <h2 id="benefits-heading">Gjort för stressiga morgnar</h2>
         <p className="lead">
-          När alla ska ut genom dörren samtidigt ska ingen behöva tyda förkortningar och koder. Så här hjälper
-          schemat hela familjen att ha koll på veckan.
+          När alla ska ut genom dörren samtidigt ska ingen behöva tyda förkortningar.
         </p>
-        <dl>
-          {BENEFITS.map(([term, body]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{body}</dd>
-            </div>
+        <div className="bento">
+          {BENEFITS.map(({ id, term, body, pic }) => (
+            <article key={id} className={`tile tile-${id}`}>
+              <div className="tile-pic" aria-hidden>
+                {pic}
+              </div>
+              <h3>{term}</h3>
+              <p>{body}</p>
+            </article>
           ))}
-        </dl>
+        </div>
       </section>
 
       <section className="pitfalls" aria-labelledby="pitfalls-heading">
@@ -1096,10 +1183,8 @@ export default function Landing({
             they did not choose and cannot help. */}
         <h2 id="pitfalls-heading">Känner du igen det här?</h2>
         <p className="lead">
-          Så här ser många scheman ut när de kommer hem: förkortningar och koder, grått och pyttesmå
-          siffror.
-          Siffrorna på bilden visar vad som är svårt att läsa, och listan visar vad du får i
-          stället.
+          Så här ser många scheman ut när de kommer hem. Siffrorna visar vad som är svårt att läsa, och
+          listan visar vad du får i stället.
         </p>
         {SPECIMENS.map((s, si) => {
           // Numbered straight through, so the second sheet's faults read as
@@ -1155,14 +1240,19 @@ export default function Landing({
           On a wide screen only: in one column the button along the bottom of
           the screen is that way, and two of them at once is one too many. */}
       <section className="closing" aria-labelledby="closing-heading">
-        <h2 id="closing-heading">Gör ert eget schema</h2>
-        <p>Det tar några minuter. Gratis, och du behöver inget konto.</p>
-        <button type="button" className="primary" onClick={toUpload}>
-          <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-            <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-          </svg>
-          Ladda upp schemat
-        </button>
+        <div className="closing-card">
+          <div>
+            <h2 id="closing-heading">Gör ert eget schema</h2>
+            <p>Det tar några minuter. Gratis, och du behöver inget konto.</p>
+            <button type="button" className="primary" onClick={toUpload}>
+              <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+                <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+              </svg>
+              Ladda upp schemat
+            </button>
+          </div>
+          <img src={EXAMPLE.src} width={EXAMPLE.size[0]} height={EXAMPLE.size[1]} loading="lazy" alt="" />
+        </div>
       </section>
 
       {/* What happens to a schedule, as six short points. It was four
@@ -1180,8 +1270,6 @@ export default function Landing({
           Ett skolschema säger var ett barn är varje timme. Därför är appen byggd så att vi har så
           lite av det som möjligt.
         </p>
-        <p>Produktbilderna i redigeraren skapas i din webbläsare. När du förhandsgranskar
-          varukorgen skickas tryckfilerna till Gelato. <Link href="/integritet">Så hanterar vi dina uppgifter</Link></p>
         <dl className="keeps">
           <div>
             <dt>Inget konto behövs</dt>
@@ -1270,6 +1358,10 @@ export default function Landing({
             länken.
           </p>
         )}
+        <p className="keeps-more">
+          Produktbilderna i redigeraren skapas i din webbläsare. När du förhandsgranskar varukorgen
+          skickas tryckfilerna till Gelato.
+        </p>
         {/* The points above are the short version. This is the whole of it. */}
         <p className="keeps-all">
           <a href="/integritet">Allt om hur vi hanterar era uppgifter →</a>

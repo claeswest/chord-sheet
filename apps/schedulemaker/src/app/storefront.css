@@ -1,11 +1,9 @@
 /* The same product cards are used on the start page, guides and catalogue. */
 .site-header-in .site-nav { flex-wrap: wrap; }
-.shop-secondary, .shop-cta {
+.shop-cta {
   display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px;
   border-radius: 10px; text-decoration: none; font: 600 16px var(--font-site);
 }
-.shop-secondary { width: 100%; color: var(--brand); border: 1px solid #c9c4f4; margin: 8px 0; }
-.shop-secondary:hover { background: #f5f2ff; }
 .shop-cta { color: white; background: var(--brand); margin-top: 6px; }
 .shop-cta:hover { background: #382bbf; }
 .shop-selection { padding: 12px 16px; background: #efedfb; border-radius: 10px; font-size: 15px; line-height: 1.55; }

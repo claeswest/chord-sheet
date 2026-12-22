@@ -804,25 +804,6 @@ textarea { width: 100%; font: inherit; padding: 12px; border: 1px solid #d6d6de;
 /* "Fixa schemat": the second word in the site's colour. */
 .wordmark-2 { color: var(--brand); }
 
-/* Top-aligned, not centred: the left column grows by 200px when the text box
-   opens, and centring made the sheet slide down the page in response to a
-   click nowhere near it. */
-.hero {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: 56px; align-items: start; margin-bottom: 76px;
-}
-/* Balanced rather than broken by hand: a fixed <br> is right at one width and
-   wrong at every other, and this headline has to hold together from a phone to
-   a desktop. */
-.hero h1 {
-  font-family: var(--font-site); font-weight: 700;
-  /* A size down from what it was in Segoe UI: Lexend is a wider face, and at
-     42px the headline took three lines beside the example where it had two. */
-  font-size: clamp(28px, 3.1vw, 38px); line-height: 1.16; letter-spacing: -0.035em;
-  margin: 0 0 18px; text-wrap: balance;
-}
-/* The words that are the point of the sentence. */
-.hero h1 .hl { color: var(--brand); }
 .lead { font-size: 17px; line-height: 1.55; color: #45454f; margin: 0; max-width: 52ch; }
 
 .start { margin: 30px 0 0; }
@@ -895,57 +876,12 @@ kbd {
 }
 
 .hero-sheet { margin: 0; }
-/* What the example shows: the school's printout, or what was made of it. Two
-   halves of one control, the chosen one lifted off the ground. */
-.ba {
-  display: inline-flex; gap: 3px; padding: 3px; margin: 0 0 12px;
-  background: #e9e7f1; border-radius: 11px;
-}
-.ba button {
-  padding: 7px 14px; border: 0; border-radius: 8px; background: none; cursor: pointer;
-  font: inherit; font-size: 13px; font-weight: 600; color: #5b5865; white-space: nowrap;
-}
-.ba button:hover { color: #1a1a1a; }
-.ba button[aria-pressed="true"] { background: #fff; color: #1a1a1a; box-shadow: 0 1px 2px rgb(20 20 40 / 0.14); }
-.ba button:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 1px; }
-.paper-in { position: relative; }
-/* The photograph, over the sheet and in its frame. Always there, so that it
-   is fetched before it is asked for; unseen, it cannot be pressed or reached
-   with a keyboard either. */
-.paper-before {
-  position: absolute; inset: 0; padding: 0; border: 1px solid #e6e6ec; border-radius: 12px; overflow: hidden;
-  background: #fff; cursor: zoom-in; font: inherit;
-  opacity: 0; visibility: hidden; transition: opacity 0.18s ease, visibility 0s linear 0.18s;
-}
-.paper-in.is-before .paper-before { opacity: 1; visibility: visible; transition-delay: 0s; }
-/* Cut to the row of days and the lessons under it: the top of the paper and
-   the grey afternoon are what the frame, which is the sheet's shape, has no
-   room for. */
-.paper-before img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; }
-.paper-before:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 2px; }
-.paper-before:hover .step-zoom { color: var(--brand); }
-@media (prefers-reduced-motion: reduce) { .paper-before { transition: none; } }
-@media (max-width: 480px) {
-  .ba { display: flex; }
-  .ba button { flex: 1 1 0; min-width: 0; padding: 8px 6px; }
-}
 /* Free, and no account: under the button, in the middle, in black. */
 .free-line { margin: 12px 0 0; text-align: center; font-size: 13.5px; font-weight: 650; color: #1a1a1a; }
 .free-line span { margin: 0 3px; color: #8a8a99; }
-/* On a phone the panel is the button and what is needed to press it. The
-   three steps and "Börja här" are a screen's worth of preamble there; the
-   heading stays for whoever hears the page instead of seeing it. */
-@media (max-width: 600px) {
-  .upload-panel .stepper { display: none; }
-  .upload-panel h2 {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
-}
-/* With a finger the line under the button says what this one does. */
-@media (hover: none) and (pointer: coarse) { .upload-hint { display: none; } }
-/* And where all three are gone the button is the first thing in the panel. */
-@media (max-width: 600px) and (hover: none) and (pointer: coarse) { .hero .upload-panel .start { margin-top: 0; } }
+/* On a phone the panel is the button and what is needed to press it: the
+   three steps are a screen's worth of preamble there. */
+@media (max-width: 600px) { .upload-panel .stepper { display: none; } }
 .hero-sheet .fit-outer {
   background: #fff; border: 1px solid #e6e6ec; border-radius: 12px; overflow: hidden;
   box-shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 18px 44px -12px rgba(20, 20, 40, 0.22);
@@ -1105,43 +1041,9 @@ kbd {
 .style-pic[data-theme="minimal"] .sp-days { border-bottom-width: 1px; }
 .style-pic[data-theme="minimal"] .sp-days i { margin: 0 40% 0 8%; }
 
-/* The three steps, under a heading of their own since 6 Dec 2026. Each has a
-   small drawing on a tile in the site's palest colour, and a dashed line runs
-   from one tile to the next: three things done in order, which three
-   paragraphs under a rule each did not say. Until then the numbers were "01",
-   "02", "03" set like labels in a margin, and there was nothing to look at. */
-.steps-list {
-  list-style: none; margin: 36px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px;
-}
-/* Each step is a column of its own height's worth of rows, so that the three
-   pictures stand on one line however long the text above each is. */
-.steps-list li { position: relative; display: flex; flex-direction: column; }
-.step-pic {
-  display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px;
-  border-radius: 16px; background: #efedfb; color: var(--brand);
-}
-.step-pic svg {
-  width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.7;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-/* From this tile to the next one: starts a little after it and ends a little
-   before the next column begins. */
-.steps-list li:not(:last-child)::after {
-  content: ""; position: absolute; top: 27px; left: 70px; right: -26px;
-  border-top: 2px dashed #cfc9f3;
-}
-.stepno {
-  display: block; font-family: var(--font-site); font-size: 12px; font-weight: 700; color: var(--brand);
-  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px;
-}
-.steps h3 { font-family: var(--font-site); font-size: 19px; margin: 0 0 8px; letter-spacing: -0.01em; }
-.steps-list p { margin: 0; font-size: 15px; line-height: 1.55; color: #45454f; }
-.steps-list .step-aside { margin-top: 8px; font-size: 13.5px; color: #6b6878; }
-/* The picture in a step (7 Dec 2026): pushed to the foot of its column. All
-   three are one shape, the finished sheet's; the photograph is taller than
-   that and shows its middle, where the lessons are. */
-.step-fig { margin: auto 0 0; padding-top: 22px; }
+/* The picture in a step (7 Dec 2026). All three are one shape, the finished
+   sheet's; the photograph is taller than that and shows its middle, where the
+   lessons are. */
 .step-shot, .step-edit {
   display: block; position: relative; width: 100%; aspect-ratio: 1196 / 844;
   border: 1px solid #dfdde9; border-radius: 12px; overflow: hidden; background: #f6f5fb;
@@ -1195,7 +1097,6 @@ kbd {
 }
 .se-pill.on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .se-pill svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.step-fig figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: #6b6878; }
 /* The large picture. As big as the window allows and never bigger than the
    picture is. */
 .shot-dialog {
@@ -1213,81 +1114,10 @@ kbd {
 .shot-close:hover { color: var(--brand); }
 .shot-close:focus-visible { outline: 2px solid var(--brand-ring); outline-offset: 2px; }
 
-/* Two sections: what you get, then why you need it. Same heading and lead;
-   the benefits are a three-up grid of term and gloss, the faults a photo with
-   its caption. Every entry sits under a rule — the sheet's hour lines turned
-   into the page's own grid. */
-/* The start page in blocks (6 Dec 2026): each part on a ground of its own, as
-   wide as the window. The owner asked for it — the page was one grey column
-   from the headline to the last link, and nothing said where one thing ended
-   and the next began. From the top: the page's grey under the upload and the
-   example, white under the three steps, the site's colour at its palest under
-   what the sheet does for a family, white under the photographs, grey again
-   under the privacy text, and then the foot.
-   The ground is painted past the column with a shadow, and the shadow is cut
-   off above and below. That way the parts stay where they are in the page —
-   nothing is moved out of <main> to be made wide — and a shadow does not add
-   to what can be scrolled, so the page gets no wider. */
-.steps, .benefits, .pitfalls, .closing {
-  background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax);
-}
-/* The last word before the privacy text: the site's palest colour again, and
-   everything in the middle. Not in one column, where the button along the
-   bottom of the screen does this. */
-.closing { --band: #efedfb; padding: 60px 0 64px; text-align: center; }
-.closing h2 { font-family: var(--font-site); font-size: clamp(22px, 2.4vw, 27px); margin: 0 0 8px; letter-spacing: -0.015em; }
-.closing p { margin: 0 0 22px; font-size: 16px; color: #45454f; }
-.closing button { display: inline-flex; align-items: center; gap: 9px; padding: 14px 26px 14px 22px; font-size: 16px; border-radius: 10px; }
-.closing svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 900px) { .closing { display: none; } }
-.steps { --band: #fff; padding: 68px 0 72px; }
-.benefits { --band: #efedfb; padding: 72px 0 78px; }
-.pitfalls { --band: #fff; padding: 72px 0 84px; }
 /* The start page's last block runs into the foot, so the column's own space
    under it would be a strip of grey between them. A browser without :has()
    shows that strip and nothing else. */
 .app:has(> .landing) { padding-bottom: 0; }
-.steps > .lead, .benefits > .lead, .pitfalls > .lead { max-width: 62ch; font-size: 16px; }
-.steps > h2, .benefits h2, .pitfalls h2 {
-  font-family: var(--font-site); font-size: clamp(22px, 2.4vw, 27px);
-  margin: 0 0 10px; letter-spacing: -0.015em;
-}
-.benefits dl {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px; margin: 34px 0 0;
-}
-/* On the coloured ground each is a white card. They were entries under a
-   hairline, like the faults further down, which on white still are. */
-.benefits dl > div { padding: 20px 22px 22px; background: #fff; border: 1px solid #dfdaf4; border-radius: 14px; }
-.faults li { border-top: 1px solid var(--rule); padding-top: 14px; }
-.benefits dt, .faults h3 {
-  font-family: var(--font-site); font-weight: 700; font-size: 15.5px; margin: 0 0 7px;
-}
-.benefits dd, .faults p { margin: 0; font-size: 14.5px; line-height: 1.55; color: #45454f; }
-
-/* The photograph and its six faults. The photo stays in view while the list
-   is read beside it — the list is its caption, and a caption you have to
-   scroll away from the picture to read has stopped being one. */
-.pitfalls-body {
-  /* Half and half. At five-twelfths the photo came out 334px wide, too small
-     to see the very faults it is there to show — the time labels on its box
-     edges were a blur. */
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 44px; align-items: start; margin-top: 34px;
-}
-.specimen { margin: 0; position: sticky; top: 24px; }
-/* The second sheet on the other side, so two photos in a row read as two
-   exhibits rather than one long column of pictures. */
-.pitfalls-body + .pitfalls-body { margin-top: 64px; }
-.pitfalls-body.flip .specimen { order: 2; }
-.specimen-img {
-  position: relative; border-radius: 12px; overflow: hidden; background: #fff;
-  border: 1px solid #e6e6ec;
-  box-shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 18px 44px -12px rgba(20, 20, 40, 0.22);
-}
-.specimen-img img { display: block; width: 100%; height: auto; }
-.specimen figcaption { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-
 /* A pin and its list number are the same object, so they are drawn the same:
    a black disc, white figure. The white ring separates it from whatever
    colour of the school's sheet it lands on — which, being that sheet, is
@@ -1304,12 +1134,6 @@ kbd {
   box-shadow: 0 0 0 2.5px #fff, 0 2px 8px rgba(0, 0, 0, 0.35); cursor: default;
 }
 .pin.on { background: var(--brand); transform: translate(-50%, -50%) scale(1.3); }
-/* One column, read top to bottom beside the photo held still. Two columns of
-   a half-width list were each about 28 characters wide. */
-.faults {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px;
-}
 .faults h3 { display: flex; align-items: center; gap: 10px; }
 /* The words the sheet prints instead of the code, set the way the sheet
    sets them: darkest ink, bold. */
@@ -1441,38 +1265,7 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  /* minmax(0, …), not 1fr. A bare 1fr track may not shrink below its
-     content's min-content width, and the sample sheet's is 297mm — it is
-     scaled down with a transform, which layout never sees. The one column
-     came out 1125px wide in a 688px window and the whole page scrolled
-     sideways, which is also what made every narrow-screen measurement of
-     this page report a width of 1145. */
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-bottom: 56px; }
-  .steps { padding: 48px 0 52px; }
-  /* One under the other: the drawing to the left of its text, and the line
-     between them running down instead of across. */
-  .steps-list { margin-top: 28px; }
-  .steps-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 16px; align-items: start; }
-  /* Under the text, in its column, and no wider than a picture needs to be to
-     show what it is. */
-  .step-fig { grid-column: 2; margin: 0; padding-top: 14px; max-width: 300px; }
-  .step-edit { aspect-ratio: auto; padding: 18px 16px; }
-  .step-pic { width: 48px; height: 48px; margin-bottom: 0; border-radius: 14px; }
-  .step-pic svg { width: 24px; height: 24px; }
-  .steps-list li:not(:last-child)::after {
-    top: 56px; bottom: -18px; left: 23px; right: auto; border-top: 0; border-left: 2px dashed #cfc9f3;
-  }
-  .benefits, .pitfalls { padding: 52px 0 58px; }
   .landing-foot { padding: 44px 0 52px; }
-  /* One column, and the copy keeps its source order. The sample sheet used to
-     be pulled above it, back when the way in was a loose button in the middle
-     of a paragraph; now it is a titled panel, and putting a 297mm sheet
-     scaled to a phone's width in front of it buries the one thing to do. */
-  .steps-list, .benefits dl, .pitfalls-body, .faults { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  /* Stacked, the list is below the photo whatever happens, so holding the
-     photo in place would only cover the list with it. */
-  .specimen { position: static; max-width: 520px; }
-  .pitfalls-body.flip .specimen { order: 0; }
 }
 
 /* ── Print ─────────────────────────────────────────────────────────────────
@@ -2732,7 +2525,6 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 /* The site's headings that never named a face, and so were set in the body's:
    beside the others in Lexend they looked like a different site's. */
 .upload-panel h2, .style-panel h2, .choices h2, .landing-foot h2 { font-family: var(--font-site); }
-.upload-hint, .style-intro { margin: 0; color: #5b5865; font-size: 14px; line-height: 1.5; }
 .upload-panel .start { margin-top: 20px; }
 .upload-panel .pickfile { justify-content: center; width: 100%; border-radius: 10px; }
 .upload-panel .or { line-height: 1.65; }
@@ -2759,7 +2551,7 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
    box ends. Only on a screen held upright and tall enough for both: lying
    down, the example alone is more than the screen. */
 @media (max-width: 900px) and (orientation: portrait) and (min-height: 560px) {
-  .hero-sheet .paper { position: sticky; top: 0; z-index: 2; padding: 8px 0 12px; margin: -8px 0 -12px; background: #f4f4f6; }
+  .hero-sheet .paper { position: sticky; top: 0; z-index: 2; padding: 8px 0 12px; margin: -8px 0 -12px; background: var(--accent-soft); }
 }
 /* On a phone the names are a size down, so that "Skymning" and "Regnbåge"
    fit under pictures five across, and the padlocks are smaller to suit. The

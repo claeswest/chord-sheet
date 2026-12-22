@@ -154,6 +154,30 @@ by Escape, by the cross and by a press beside them, with focus back on the
 small picture. **Not checked:** a real phone, Safari and Firefox — the
 dialog is the part most worth trying there.
 
+**The start page redrawn (22 Dec 2026).** The owner asked for it to be really
+good-looking: modern, fresh and easy to read. The notes above about its looks
+are how it came to be; this is what it is now.
+
+- **Its rules are in `src/app/landing.css`.** What it shares with other pages
+  (the upload button, the style buttons, the large-picture dialog, the pins,
+  the privacy block) is still in `globals.css`.
+- **The top is a before and an after in one picture:** the fridge from the
+  product pages (`/produkter/kylskap.webp`) with `/exempel-ang.webp` on its
+  door and the school's printout beside it, which opens large when pressed.
+  The two buttons that switched the example between the two are gone.
+- **The styles have a section of their own under it,** with the live sheet on
+  one side and the buttons on the other. The ground is the chosen style's
+  `--accent-soft` and its heading that style's `--ink`, so a new style needs
+  the two to be readable together (all 25 measure 11:1 or more).
+- **What one gets is five pictures with a line each,** drawn from the sample
+  week's own data (`MiniWeek`, `MiniLesson`), where there were six cards of
+  text. The steps and the list beside the printout say less than they did.
+- The main buttons on this page are in the site's colour and not black.
+- On a phone (640px and narrower) the second printout is not shown.
+
+Looked at in the desktop app's browser at 360, 390, 700, 820, 901, 1024, 1360
+and 1920px. Not on a real phone, and not in Safari.
+
 ### Status
 
 Working end to end, and **not deployed anywhere**. It runs locally on port 3002
