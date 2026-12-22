@@ -1189,7 +1189,16 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
     "Inga sparade scheman än", as if everything were gone.
   - *The header on a phone*: signed in, "Logga ut" stood alone on a third row
     at 390px. The plus goes at 400px and the links are a little closer under
-    380, so the links hold one row from 360 up; at 320 they take two.
+    380, so the links hold one row from 360 up; at 320 they take two. Up to
+    600px the symbols (Admin, and the cart when it holds something) stand in
+    the corner of the mark's row instead of among the links, for someone
+    signed in: with either of them there the four links did not fit.
+  - *The account is two cards*, later the same day, when the owner found the
+    table of three rows a bit dull: the person (first letter, address, plan),
+    and Plus, with their own latest schedule drawn in three Plus styles
+    (`SHOWN_STYLES`), or a made-up week if they have none. How many styles
+    Plus has is counted from `THEMES`. Deleting the account is a small grey
+    button under them.
 
   Tried with a test account and five schedules in different styles at 1496,
   820, 390 and 320px: open by the picture, share, order, copy, delete, the

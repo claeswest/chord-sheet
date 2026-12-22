@@ -1837,23 +1837,71 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   .saved-item:has(.saved-open:hover:not(:disabled)) { transform: none; }
 }
 
-/* The account, under the list: three facts, each a label and what it says.
-   A card like a row of the list, so the page is two things of one kind — the
-   schedules and the account — and not a list followed by loose paragraphs. */
+/* The account, under the list: the person on one card and Plus on another, and
+   under them, small and grey, the way to delete it all. */
 .saved-account { margin-top: 48px; }
-.saved-account h2 { font-family: var(--font-site); font-size: 17px; margin: 0 0 10px; letter-spacing: -0.005em; }
-.saved-facts { margin: 0; background: #fff; border: 1px solid #e4e4ea; border-radius: 18px; }
-.saved-facts > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 14px 20px; }
-.saved-facts > div + div { border-top: 1px solid #ececf2; }
-.saved-facts dt { font-size: 14px; font-weight: 600; color: #1a1a1a; }
-.saved-facts dd { margin: 0; font-size: 14px; color: #45454f; overflow-wrap: anywhere; }
-.saved-facts a { color: var(--brand); }
-/* The last of them is something to do, with the reasons not to beside it. */
-.saved-leave { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-.saved-leave .saved-sure { max-width: 68ch; }
-.saved-leave .saved-sure p { margin-bottom: 4px; }
-@media (max-width: 640px) {
-  .saved-facts > div { grid-template-columns: minmax(0, 1fr); }
+.saved-account h2 { font-family: var(--font-site); font-size: 20px; margin: 0 0 14px; letter-spacing: -0.01em; }
+.account-cards { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+.account-me {
+  display: flex; align-items: center; gap: 16px; min-width: 0; padding: 22px;
+  background: #fff; border: 1px solid #e4e4ea; border-radius: 18px;
+}
+.account-me > div { min-width: 0; }
+.account-me p { margin: 0; }
+.account-me .hint { color: #62626c; }
+.account-face {
+  flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
+  background: linear-gradient(140deg, #7a6cf5, var(--brand)); color: #fff;
+  font-family: var(--font-site); font-size: 25px; font-weight: 700;
+}
+.account-me .account-mail { margin-top: 1px; font-size: 15.5px; font-weight: 600; color: #1a1a1a; overflow-wrap: anywhere; }
+.account-me .account-plan {
+  display: inline-block; margin-top: 9px; padding: 3px 10px; border-radius: 999px;
+  background: #ececf2; color: #45454f; font-size: 12.5px; font-weight: 600;
+}
+.account-me .account-plan[data-plus] { background: #e8e5fc; color: #3a2fc0; }
+.account-plus {
+  display: flex; align-items: center; gap: 20px; min-width: 0; min-height: 176px; padding: 22px 24px; overflow: hidden;
+  border-radius: 18px; background: linear-gradient(120deg, #e9e5ff, #fbe6f1 60%, #fff0d6); color: #1a1a1a;
+}
+.account-plus > div:first-child { flex: 1 1 0; min-width: 0; }
+.account-plus h3 { font-family: var(--font-site); font-size: 19px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+.account-plus p { margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: #3d3b4a; }
+.account-plus a {
+  display: inline-block; padding: 9px 18px; border-radius: 999px; background: var(--brand); color: #fff;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.account-plus a:hover { background: #382bbf; }
+.account-plus a:focus-visible, .account-remove:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Three sheets held like cards in a hand, the middle one in front. */
+.account-styles { flex: 0 0 300px; display: flex; justify-content: center; align-items: center; }
+.account-styles .mini { flex: 0 0 142px; padding: 0; overflow: visible; background: none; border-radius: 0; }
+.account-styles .mini-sheet { border-radius: 6px; box-shadow: 0 6px 20px rgb(40 30 110 / 0.24); }
+.account-styles .mini:first-child { transform: translate(18px, 8px) rotate(-9deg); margin-right: -46px; }
+.account-styles .mini:nth-child(2) { position: relative; z-index: 1; transform: translateY(-6px); }
+.account-styles .mini:last-child { transform: translate(-18px, 8px) rotate(9deg); margin-left: -46px; }
+.account-leave { margin-top: 14px; }
+.account-leave .saved-sure {
+  max-width: 700px; padding: 18px 20px; background: #fff; border: 1px solid #f0c4c0; border-radius: 18px;
+}
+.account-leave .saved-sure p { margin-bottom: 4px; }
+.account-leave .saved-sure a { color: var(--brand); }
+.account-remove {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 8px; margin-left: -8px;
+  border: 0; background: none; color: #62626c; font-size: 13.5px; font-weight: 500;
+}
+.account-remove:hover { color: #b3261e; }
+@media (max-width: 860px) { .account-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+@media (max-width: 560px) {
+  .account-me { padding: 18px; }
+  .account-plus { flex-direction: column-reverse; align-items: stretch; gap: 26px; padding: 26px 20px 20px; }
+  .account-plus > div:first-child { flex: none; }
+  .account-styles { flex: none; }
+}
+@media (max-width: 360px) {
+  .account-me { gap: 12px; padding: 16px; }
+  .account-face { width: 44px; height: 44px; font-size: 19px; }
+  .account-me .account-mail { font-size: 14px; }
 }
 
 /* ── Ink-saving: thin lines, no fills, black on white ──────────────────────
@@ -2962,10 +3010,6 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
 .gelato-review button:disabled { opacity: .5; cursor: default; }
 
 .site-nav a.site-admin { width: 40px; padding: 0; justify-content: center; }
-@media (max-width: 520px) {
-  .site-header-in:has(.site-admin) .site-brand { flex: 0 0 28px; }
-  .site-header-in:has(.site-admin) .site-nav { flex: 1 1 0; }
-}
 .site-nav .header-cart {
   gap: 5px; background: #f0ebff; color: var(--brand); padding: 0 10px;
   margin-left: 4px; border-radius: 999px;
@@ -2981,6 +3025,17 @@ button.shuffle:hover:not(:disabled) { border-color: #1a1a1a; }
   .site-nav:has(.header-cart) :is(a,button) { padding-inline: 5px; font-size: 13px; }
   .site-nav .header-cart { margin-left: 0; gap: 3px; }
 }
+/* Signed in on a phone, the four links fill a row by themselves. So what is
+   drawn as a symbol — the way to Admin, and the cart once it holds something —
+   stands on the mark's row, in the corner, and the links have the row under it
+   to themselves. In the same row they pushed "Logga ut" down to a third. */
+@media (max-width: 600px) {
+  .site-header-in:has(form):has(.site-admin, .header-cart) { position: relative; }
+  .site-header-in:has(form):has(.site-admin, .header-cart) .site-nav { flex: 1 0 100%; }
+  .site-nav:has(form) :is(.site-admin, .header-cart) { position: absolute; top: 8px; right: 14px; }
+  .site-nav:has(form):has(.header-cart) .site-admin { right: 88px; }
+}
+@media (max-width: 480px) { .site-nav:has(form) :is(.site-admin, .header-cart) { top: 6px; } }
 .print-styles {
   margin: 3px 12px; padding: 4px 10px; font-size: 13px; font-weight: 600;
   color: #5131a6; background: #f4efff; border-radius: 8px;

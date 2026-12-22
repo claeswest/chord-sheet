@@ -44,18 +44,19 @@
 // with that dialog open. One dialog for each, wherever it is reached from.
 //
 // Under the list is the account: who is signed in, which plan, and the way to
-// delete it all. Those were three things in three places — the address in
-// the heading on a phone, the plan as a line at the very bottom, under the
-// button that deletes the account — and are one card now. What deleting it
-// means is said when the button is pressed, before the one that does it: as
-// four lines always standing there it was the longest text on the page.
+// delete it all. Those were three things in three places once, and then three
+// rows of a table, which the owner called a bit dull (22 Dec 2026). Now the
+// person is one card, and Plus another: it shows their own latest schedule in
+// three of the Plus styles, which says what a list of styles cannot. Deleting
+// the account is the last and quietest thing on the page. What it means is
+// said when the button is pressed, before the one that does it.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SHEET_STORE, type StoredSheet } from "@/lib/sheetState";
 import { edgeOn } from "@/lib/glossary";
 import type { MiniBox } from "@/lib/miniWeek";
-import { isPlusTheme } from "@/lib/themes";
+import { isPlusTheme, THEMES } from "@/lib/themes";
 import { CopyIcon, MoreIcon, ShareIcon, ShoppingBagIcon, TrashIcon } from "./UiIcon";
 
 type Look = { theme: string; ink: boolean; week: MiniBox[][] };
@@ -106,6 +107,20 @@ function MiniSheet({ look }: { look?: Look }) {
     </span>
   );
 }
+
+const PLUS_STYLES = THEMES.filter((t) => t.plus).length;
+/** Three that are nothing like each other, the middle one in front. */
+const SHOWN_STYLES = ["playful", "space", "ocean"];
+/** For the Plus card, until there is a schedule of one's own to show in it. */
+const SAMPLE_WEEK: MiniBox[][] = [
+  ["#c2f0de", "#fde0c2", "#e0d4f7"],
+  ["#fde0c2", "#d0e0fc", "#f7eea8"],
+  ["#e0d4f7", "#f0a898", "#fccadf"],
+  ["#f7eea8", "#e0d4f7", "#c2f0de"],
+  ["#d0e0fc", "#c2f0de", "#fde0c2"],
+].map((day, d) =>
+  day.map((color, i) => ({ top: i * 34 + (d % 2) * 3, height: 27 - ((d + i) % 3) * 4, left: 0, width: 100, color })),
+);
 
 /** "idag", "igår", "5 december" — and the year only when it is another one. */
 function dateOf(iso: string): string {
@@ -279,6 +294,9 @@ export default function SavedSchedules({
     }
   }
 
+  /** The latest of their own that has anything on it, for the Plus card. */
+  const ownWeek = items?.find((i) => i.look?.week.some((day) => day.length > 0))?.look?.week;
+
   return (
     <>
       <div className="saved-head">
@@ -431,53 +449,60 @@ export default function SavedSchedules({
 
       <section className="saved-account" aria-labelledby="saved-account-h">
         <h2 id="saved-account-h">Konto</h2>
-        <dl className="saved-facts">
-          <div>
-            <dt>Inloggad som</dt>
-            <dd>{email}</dd>
+        <div className="account-cards">
+          <div className="account-me">
+            <span className="account-face" aria-hidden>
+              {email.charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p className="hint">Inloggad som</p>
+              <p className="account-mail">{email}</p>
+              <p className="account-plan" data-plus={plus || undefined}>
+                Plan: {planName}
+              </p>
+            </div>
           </div>
-          <div>
-            <dt>Plan</dt>
-            <dd>
-              {planName}.{" "}
-              {plus ? (
-                <Link href="/plus">Abonnemang och vad som ingår</Link>
-              ) : (
-                <>
-                  Gör du scheman åt andra? <Link href="/plus">Läs om Plus</Link>
-                </>
-              )}
-            </dd>
+          <div className="account-plus">
+            <div>
+              <h3>{plus ? "Du har Plus" : "Gör du scheman åt andra?"}</h3>
+              <p>
+                {plus
+                  ? `${PLUS_STYLES} extra stilar och en egen webbsida för varje schema ingår.`
+                  : `Med Plus får du ${PLUS_STYLES} extra stilar och en egen webbsida för schemat, som alltid är uppdaterad.`}
+              </p>
+              <Link href="/plus">{plus ? "Se abonnemanget" : "Läs om Plus"}</Link>
+            </div>
+            <div className="account-styles" aria-hidden>
+              {SHOWN_STYLES.map((theme) => (
+                <MiniSheet key={theme} look={{ theme, ink: false, week: ownWeek ?? SAMPLE_WEEK }} />
+              ))}
+            </div>
           </div>
-          <div>
-            <dt>Ta bort kontot</dt>
-            <dd className="saved-leave">
-              {armed === "account" ? (
-                <div className="saved-sure">
-                  <p>
-                    <strong>Ta bort kontot och alla sparade scheman?</strong> Det går inte att ångra. Ett schema
-                    som ligger öppet i den här webbläsaren finns kvar där. Betalar du för Plus avslutas
-                    abonnemanget på en gång, utan återbetalning för tiden som är kvar.{" "}
-                    <Link href="/integritet">Vad vi sparar och varför</Link>
-                  </p>
-                  <button className="danger" onClick={removeAccount} disabled={busy === "account"}>
-                    Ja, ta bort allt
-                  </button>
-                  <button autoFocus onClick={() => setArmed(null)} disabled={busy === "account"}>
-                    Avbryt
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <span>Tar bort kontot och alla scheman du har sparat.</span>
-                  <button className="danger" onClick={() => setArmed("account")}>
-                    Ta bort mitt konto
-                  </button>
-                </>
-              )}
-            </dd>
-          </div>
-        </dl>
+        </div>
+
+        <div className="account-leave">
+          {armed === "account" ? (
+            <div className="saved-sure">
+              <p>
+                <strong>Ta bort kontot och alla sparade scheman?</strong> Det går inte att ångra. Ett schema
+                som ligger öppet i den här webbläsaren finns kvar där. Betalar du för Plus avslutas
+                abonnemanget på en gång, utan återbetalning för tiden som är kvar.{" "}
+                <Link href="/integritet">Vad vi sparar och varför</Link>
+              </p>
+              <button className="danger" onClick={removeAccount} disabled={busy === "account"}>
+                Ja, ta bort allt
+              </button>
+              <button autoFocus onClick={() => setArmed(null)} disabled={busy === "account"}>
+                Avbryt
+              </button>
+            </div>
+          ) : (
+            <button className="account-remove" onClick={() => setArmed("account")}>
+              <TrashIcon />
+              Ta bort mitt konto
+            </button>
+          )}
+        </div>
       </section>
     </>
   );
