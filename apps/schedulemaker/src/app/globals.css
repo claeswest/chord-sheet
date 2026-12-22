@@ -1528,9 +1528,11 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   .site-nav a, .site-nav button { padding: 0 6px; }
   .site-nav a.site-login { padding: 0 10px; }
 }
-/* On the narrowest phones the plus is what there is not room for: with it,
-   someone signed in had the links on a second row at 360px. */
-@media (max-width: 380px) { .site-plus { display: none; } }
+/* On a phone the plus is what there is not room for: with it, someone signed
+   in had "Logga ut" alone on a third row at 390px. Narrower still their links
+   stand a little closer and smaller, which keeps the four on one row at 360. */
+@media (max-width: 400px) { .site-plus { display: none; } }
+@media (max-width: 380px) { .site-nav:has(form) :is(a, button) { padding: 0 5px; font-size: 13px; } }
 /* A link dressed as the app's button, for the one place a link is the action. */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
 a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
@@ -1681,7 +1683,7 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   background: #fff7e6; border: 1px solid #f1dcae; color: #5c4712;
 }
 .saved-linked {
-  display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; vertical-align: 2px;
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
   font-family: var(--font-body); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
   background: #e3f4e7; color: #23683a;
 }
@@ -1712,109 +1714,144 @@ a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
    read by being wide. The one thing here that is a paragraph, under "Ta bort
    kontot", has a measure of its own. The pages that are text to read — the
    guides, the privacy page, signing in — stay narrow and centred. */
-.saved-page h1 { font-family: var(--font-site); font-size: 26px; margin: 26px 0 18px; letter-spacing: -0.01em; }
-.saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-/* A row: the schedule's picture, its name and class, when it was changed, and
-   what can be done with it. Four columns where there is room, so the dates and
-   the buttons line up down the list; on a narrow window the date goes under
-   the name and the buttons get a row of their own. One grid for both, placed
-   by area, so the row is written once. */
-.saved-item {
-  position: relative;
-  display: grid; align-items: center; gap: 0 16px;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: "tile text when actions";
-  background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; padding: 13px 18px 13px 14px;
-  transition: border-color 0.12s, box-shadow 0.12s;
+.saved-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 26px 0 20px; }
+.saved-page h1 { font-family: var(--font-site); font-size: 30px; line-height: 1.2; margin: 0; letter-spacing: -0.015em; }
+.saved-head p { margin: 0; font-size: 14.5px; color: #62626c; }
+/* Cards, as many abreast as there is room for at 240 px. Each is its schedule's
+   week, its name, and what can be done with it, with the buttons in line along
+   the bottom however long the names are. */
+.saved-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
-.saved-text { grid-area: text; min-width: 0; }
-.saved-title { font-family: var(--font-site); font-weight: 700; font-size: 16.5px; line-height: 1.3; margin: 0; color: #1a1a1a; overflow-wrap: anywhere; }
-.saved-text .hint { margin: 2px 0 0; overflow-wrap: anywhere; }
-.saved-when { grid-area: when; margin: 0 14px 0 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.saved-actions, .saved-item > .confirm { grid-area: actions; }
-.saved-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.saved-actions .quiet, .saved-item .confirm { margin-left: 0; }
-.saved-item .confirm { flex-wrap: wrap; justify-content: flex-end; }
-/* The whole row opens the schedule. "Öppna" is the control, and this is its
-   reach: laid over the row, under the other two buttons. So a click anywhere
-   that is not "Kopiera" or "Ta bort" is a click on "Öppna", for a mouse, a
-   finger and a keyboard alike, and there is still one thing to tab to. The
-   price is that a name in the list cannot be selected as text. */
-.saved-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.saved-item {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: #fff; border: 1px solid #e4e4ea; border-radius: 18px; padding: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.saved-when { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 24px; }
+.saved-text { flex: 1; min-width: 0; padding: 14px 8px 0; }
+.saved-title { font-family: var(--font-site); font-weight: 700; font-size: 17px; line-height: 1.3; margin: 0; color: #1a1a1a; overflow-wrap: anywhere; }
+.saved-text .hint { margin: 4px 0 0; line-height: 1.45; color: #62626c; overflow-wrap: anywhere; }
+.saved-actions { display: flex; align-items: center; gap: 6px; padding: 14px 8px 8px; }
+.saved-actions > button { padding-left: 16px; padding-right: 16px; white-space: nowrap; }
+.saved-actions > button.with-icon { padding-left: 13px; }
+/* The whole card opens the schedule. "Öppna" is the control, and this is its
+   reach: laid over the card, under the other buttons. So a click anywhere that
+   is not one of those is a click on "Öppna", for a mouse, a finger and a
+   keyboard alike, and there is still one thing to tab to. The price is that a
+   name in the list cannot be selected as text. */
+.saved-open::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
 .saved-actions > :not(.saved-open) { position: relative; z-index: 1; }
-/* The row answers, since it is the row that is pressed. :has(), so a browser
+/* The card answers, since it is the card that is pressed. :has(), so a browser
    without it loses the answer and nothing else. */
-.saved-item:has(.saved-open:hover:not(:disabled)) { border-color: #c2c2ce; box-shadow: 0 2px 10px rgb(20 20 40 / 0.07); }
-.saved-item:has(.saved-open:active:not(:disabled)) { box-shadow: none; }
+.saved-item:has(.saved-open:hover:not(:disabled)) { border-color: #c9c4f2; box-shadow: 0 10px 28px rgb(40 30 110 / 0.13); transform: translateY(-2px); }
+.saved-item:has(.saved-open:active:not(:disabled)) { box-shadow: none; transform: none; }
 /* Focus is drawn round what will be opened, not round the small button. */
 .saved-open:focus-visible { outline: none; }
 .saved-open:focus-visible::after { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .saved-item { transition: none; } }
 
-/* The schedule's picture: its paper, the rule under the day names, and four
-   lessons in its own colours — two days, a long lesson and a short in each.
+/* What is done now and then, behind three dots. It opens upwards, over its own
+   card, so it never falls outside the window at the bottom of the page. */
+.saved-actions > .saved-more { margin-left: auto; }
+.saved-item:has(.saved-menu) { z-index: 2; }
+.saved-dots { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-color: transparent; color: #45454f; }
+.saved-dots:hover:not(:disabled), .saved-dots[aria-expanded="true"] { background: #f0eff7; }
+.saved-menu {
+  position: absolute; right: 0; bottom: calc(100% + 6px); display: grid; min-width: 172px; padding: 6px;
+  background: #fff; border: 1px solid #dedee6; border-radius: 14px; box-shadow: 0 12px 34px rgb(20 20 50 / 0.2);
+}
+.saved-menu button {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 9px;
+  text-align: left; font-weight: 500; white-space: nowrap;
+}
+.saved-menu button:hover, .saved-menu button:focus-visible { background: #f3f2fa; }
+.saved-menu button.danger:hover, .saved-menu button.danger:focus-visible { background: #fdf0ef; }
+.saved-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.saved-sure p { flex: 1 1 100%; margin: 0; font-size: 14px; line-height: 1.5; color: #1a1a1a; }
+.saved-item > .saved-sure { padding: 12px 8px 8px; }
+.saved-item > .saved-sure button { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+
+/* The schedule's picture: its paper on a pale ground, the line where its name
+   stands, a mark for each day over a rule in the accent, and the week.
    data-theme and data-ink on it set the same variables the sheet reads, which
    is the whole of how it comes to look like the sheet. */
-.saved-tile {
-  grid-area: tile; box-sizing: border-box; width: 46px; height: 46px; padding: 7px 7px 6px;
-  display: grid; gap: 2.5px 3px;
-  grid-template-columns: 1fr 1fr; grid-template-rows: 2px repeat(5, 1fr);
-  background: var(--paper); border: 1px solid color-mix(in srgb, var(--rule) 70%, #b9b9c6); border-radius: 10px;
+.mini { display: block; padding: 16px 16px 0; border-radius: 12px; background: #efedfb; overflow: hidden; }
+.mini-sheet {
+  display: flex; flex-direction: column; box-sizing: border-box; aspect-ratio: 1.36; padding: 9px 10px 11px;
+  background: var(--paper); border-radius: 5px 5px 0 0; box-shadow: 0 2px 12px rgb(40 30 110 / 0.16);
 }
-.saved-tile-rule { grid-column: 1 / -1; grid-row: 1; background: var(--accent); border-radius: 1px; }
-.saved-tile-box { border-radius: 2.5px; background: var(--accent-soft); }
-.saved-tile-box:nth-child(2) { grid-column: 1; grid-row: 2 / 5; }
-.saved-tile-box:nth-child(3) { grid-column: 1; grid-row: 5 / 7; }
-.saved-tile-box:nth-child(4) { grid-column: 2; grid-row: 2 / 4; }
-.saved-tile-box:nth-child(5) { grid-column: 2; grid-row: 4 / 7; }
-.saved-tile[data-ink="save"] .saved-tile-box { background: none; border: 1px solid var(--box); }
+.mini-name { align-self: center; width: 30%; height: 4px; border-radius: 2px; background: var(--ink); opacity: 0.75; }
+.mini-days, .mini-week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.mini-days { margin-top: 7px; padding-bottom: 4px; border-bottom: 1.5px solid var(--accent); }
+.mini-days > span { justify-self: center; width: 46%; height: 2.5px; border-radius: 2px; background: var(--muted); opacity: 0.6; }
+.mini-week { flex: 1; min-height: 0; margin-top: 4px; }
+.mini-week > span { position: relative; }
+.mini-box {
+  position: absolute; box-sizing: border-box; border-radius: 2px;
+  background-color: var(--accent-soft); border-left: 2px solid transparent; box-shadow: 0 0 0 0.5px var(--paper);
+}
+.mini[data-ink="save"] .mini-box { background: none; border: 1px solid var(--box); }
 
-/* While the list is on its way: rows of its shape, in grey. */
-.saved-ghost { grid-template-areas: "tile text"; grid-template-columns: auto minmax(0, 1fr); }
-.saved-ghost .saved-tile { background: #ececf1; border-color: transparent; }
-.ghost-line { display: block; height: 11px; margin: 5px 0; border-radius: 6px; background: #ececf1; }
-.ghost-line + .ghost-line { height: 9px; background: #f2f2f5; }
+/* On a phone the picture stands beside the name, or five schedules were as
+   many screens to go through. */
+@media (max-width: 560px) {
+  .saved-list { gap: 12px; }
+  .saved-item { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: start; }
+  .saved-item > .mini { padding: 10px 10px 0; border-radius: 11px; }
+  .saved-item .mini-sheet { padding: 6px 6px 8px; }
+  .saved-item .mini-name { height: 3px; }
+  .saved-item .mini-days, .saved-item .mini-week { gap: 2.5px; }
+  .saved-item .mini-days { margin-top: 5px; padding-bottom: 3px; }
+  .saved-item > .saved-text { padding: 4px 6px 0 12px; }
+  .saved-item > .saved-actions, .saved-item > .saved-sure { grid-column: 1 / -1; padding: 12px 4px 4px; }
+}
+
+/* While the list is on its way: cards of its shape, in grey. */
+.saved-ghost .mini { aspect-ratio: 1.42; background: #ececf1; }
+.saved-ghost .saved-text { padding-bottom: 62px; }
+.ghost-line { display: block; height: 12px; margin: 5px 0; border-radius: 6px; background: #ececf1; }
+.ghost-line + .ghost-line { height: 9px; margin-top: 10px; background: #f2f2f5; }
+
+/* Last in the list, and the way to the next one. */
+.saved-new { display: grid; }
+.saved-new a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 120px;
+  border: 1.5px dashed #c9c7d8; border-radius: 18px; color: #45454f; text-decoration: none;
+  font-family: var(--font-site); font-size: 15.5px; font-weight: 600; transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.saved-new span {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: #e8e5fc; color: var(--brand); font-size: 25px; font-weight: 500; line-height: 1;
+}
+.saved-new a:hover { border-color: var(--brand); color: var(--brand); background: #faf9ff; }
+.saved-new a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 .saved-empty {
   display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
-  background: #fff; border: 1px dashed #d6d6de; border-radius: 14px; padding: 18px 20px; font-size: 15px; line-height: 1.55;
+  background: #fff; border: 1px dashed #d6d6de; border-radius: 18px; padding: 24px; font-size: 15px; line-height: 1.55;
 }
 .saved-empty p { margin: 0; flex: 1 1 260px; }
-
-@media (max-width: 860px) {
-  .saved-item {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "tile text" "tile when" "actions actions";
-    align-items: start; padding: 14px;
-  }
-  .saved-when { margin: 2px 0 0; }
-  .saved-actions, .saved-item > .confirm { margin-top: 12px; }
-  .saved-item .confirm { justify-content: flex-start; }
-}
-/* Four buttons since "Dela" came (13 Dec 2026), and on a phone one row for
-   them: a size down, and "Ta bort" close beside the others. */
-@media (max-width: 480px) {
-  .saved-actions { gap: 6px; }
-  .saved-actions > button { padding: 9px 12px; font-size: 13.5px; }
-  .saved-actions > button.with-icon { gap: 6px; }
-  .saved-actions > button.quiet { padding-left: 6px; padding-right: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .saved-item, .saved-new a { transition: none; }
+  .saved-item:has(.saved-open:hover:not(:disabled)) { transform: none; }
 }
 
 /* The account, under the list: three facts, each a label and what it says.
    A card like a row of the list, so the page is two things of one kind — the
    schedules and the account — and not a list followed by loose paragraphs. */
-.saved-account { margin-top: 40px; }
+.saved-account { margin-top: 48px; }
 .saved-account h2 { font-family: var(--font-site); font-size: 17px; margin: 0 0 10px; letter-spacing: -0.005em; }
-.saved-facts { margin: 0; background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; }
-.saved-facts > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 16px; padding: 14px 18px; }
+.saved-facts { margin: 0; background: #fff; border: 1px solid #e4e4ea; border-radius: 18px; }
+.saved-facts > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 14px 20px; }
 .saved-facts > div + div { border-top: 1px solid #ececf2; }
 .saved-facts dt { font-size: 14px; font-weight: 600; color: #1a1a1a; }
 .saved-facts dd { margin: 0; font-size: 14px; color: #45454f; overflow-wrap: anywhere; }
 .saved-facts a { color: var(--brand); }
 /* The last of them is something to do, with the reasons not to beside it. */
 .saved-leave { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-.saved-leave .hint { margin: 0; flex: 1 1 320px; max-width: 62ch; line-height: 1.5; }
-.saved-leave .confirm { margin-left: 0; flex-wrap: wrap; }
+.saved-leave .saved-sure { max-width: 68ch; }
+.saved-leave .saved-sure p { margin-bottom: 4px; }
 @media (max-width: 640px) {
   .saved-facts > div { grid-template-columns: minmax(0, 1fr); }
 }

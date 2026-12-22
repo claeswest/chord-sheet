@@ -32,6 +32,33 @@ export function ShoppingBagIcon() {
   );
 }
 
+/** Three dots: there is more to do with this. */
+export function MoreIcon() {
+  return (
+    <svg {...base} width={18} height={18}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />
+    </svg>
+  );
+}
+
+/** Two sheets, one behind the other. */
+export function CopyIcon() {
+  return (
+    <svg {...base}>
+      <rect x="9" y="9" width="11" height="11" rx="2.5" />
+      <path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15" />
+    </svg>
+  );
+}
+
+export function TrashIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5" />
+    </svg>
+  );
+}
+
 /** A printer: paper in, paper out. */
 export function PrintIcon() {
   return (

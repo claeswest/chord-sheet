@@ -656,23 +656,33 @@ export default function SchedulerApp({
     router.replace("/");
   }, [view, loaded, schedule, incoming, router]);
 
-  // Arriving from "Dela" in Mina scheman: step three, with the share dialog
-  // open. Step three only if nothing is left to choose — that is the rule for
-  // going there at all — but the dialog either way, since sharing is what was
-  // asked for. Taken out of the address once done, so a reload is an ordinary
-  // visit.
+  // Arriving from "Dela" or "Beställ tryck" in Mina scheman: step three, with
+  // the share dialog or the order's open. Step three only if nothing is left
+  // to choose — that is the rule for going there at all — but the share dialog
+  // either way, since sharing is what was asked for. An order waits until
+  // everything is chosen: it is print, and the button that leads to it in step
+  // two waits for the same. Taken out of the address once done, so a reload is
+  // an ordinary visit.
   const shareAsked = useRef(false);
   useEffect(() => {
     if (view !== "editor" || !loaded || !schedule || shareAsked.current) return;
     shareAsked.current = true;
     const q = new URLSearchParams(window.location.search);
-    if (q.get("dela") !== "1") return;
+    const share = q.get("dela") === "1";
+    const order = q.get("bestall") === "1";
+    if (!share && !order) return;
     q.delete("dela");
+    q.delete("bestall");
     const rest = q.toString();
     window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
-    if (unresolvedChoices(schedule) === 0) setMode("view");
-    setSharing(true);
-  }, [view, loaded, schedule]);
+    const ready = unresolvedChoices(schedule) === 0;
+    if (ready) setMode("view");
+    if (share) setSharing(true);
+    else if (ready && posters?.length) {
+      setDirectPick(true);
+      setOrdering(true);
+    }
+  }, [view, loaded, schedule, posters]);
 
   // Arriving at the editor straight from a read: pick up the photograph.
   // Arriving at the start page from a link that could not be read: say so.

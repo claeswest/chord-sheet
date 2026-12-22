@@ -1164,6 +1164,37 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   the keyboard's focus ring by eye, a real phone, an account with Plus
   (its plan line and a Plus style's picture), a browser without `:has()`
   (it loses the row's hover and nothing else).
+- **Mina scheman as cards (22 Dec 2026).** The owner asked for the page to be
+  improved. This replaces the rows and the four-box picture described above;
+  the stretched "Öppna", the account card and the rest of it stand.
+  - *The picture is the schedule's own week* (`MiniSheet` in
+    `SavedSchedules.tsx`): a box for each lesson, as tall as it is long, in
+    the subject's colour, on the style's paper. The four boxes looked the same
+    for every schedule. `look` now carries `week` instead of `colors`:
+    `listLooks` takes each lesson's times, subject and hidden switch for the
+    first week out of the stored sheet, still in one statement, and
+    `lib/miniWeek.ts` turns them into boxes in percent. What reaches the
+    browser has no names, subjects or times in it. Breaks and choices not yet
+    made are pale. Tests in `scripts/miniweek.test.mjs`.
+  - *Two buttons, and three dots.* "Öppna" and "Dela" are on the card;
+    "Beställ tryck" (only where print can be ordered), "Kopiera" and "Ta bort"
+    are behind the dots, which close on Escape, on a press elsewhere and on
+    tabbing out. "Beställ tryck" is new here: it opens the schedule at
+    `/schema?bestall=1`, which goes to step three with the order open. With
+    choices still to make it stops at step two, where the page says so.
+  - *The list ends with "Nytt schema"*, on a phone the picture stands beside
+    the name, and what deleting the account means is said when the button is
+    pressed, before the one that does it, instead of always.
+  - *An answer that is not a list is an error.* A server fault used to show
+    "Inga sparade scheman än", as if everything were gone.
+  - *The header on a phone*: signed in, "Logga ut" stood alone on a third row
+    at 390px. The plus goes at 400px and the links are a little closer under
+    380, so the links hold one row from 360 up; at 320 they take two.
+
+  Tried with a test account and five schedules in different styles at 1496,
+  820, 390 and 320px: open by the picture, share, order, copy, delete, the
+  menu, and the empty, loading and failing list. Not tried: a real phone, an
+  account with Plus.
 - **Mina scheman** (`/scheman`): open, copy, delete, and delete the account.
   Deleting the account is one row; the database removes the rest
   (`onDelete: Cascade`).

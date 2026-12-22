@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { accountsEnabled, currentAccount } from "@/lib/auth";
 import { PLANS } from "@/lib/plans";
+import { postersEnabled } from "@/lib/posters";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SavedSchedules from "@/components/SavedSchedules";
@@ -27,12 +28,15 @@ export default async function MySchedulesPage() {
     <>
       <SiteHeader current="saved" />
       <main className="app saved-page">
-      <h1>Mina scheman</h1>
-
-      {/* The list, and under it the account: who is signed in, which plan,
-          and the way to delete it all. One component, because the last of
-          those shares the list's own state. */}
-      <SavedSchedules email={user.email} planName={PLANS[user.plan].name} plus={user.plan === "plus"} />
+      {/* The heading, the list, and under it the account: who is signed in,
+          which plan, and the way to delete it all. One component, because
+          the first and the last of those share the list's own state. */}
+      <SavedSchedules
+        email={user.email}
+        planName={PLANS[user.plan].name}
+        plus={user.plan === "plus"}
+        orders={postersEnabled()}
+      />
       </main>
       <SiteFooter accounts={accountsEnabled} />
     </>

@@ -7,6 +7,8 @@
 // not have is showing one family another's.
 
 import { prisma } from "./prisma";
+import { isBreak } from "./glossary";
+import { miniWeek, type MiniBox, type MiniLesson } from "./miniWeek";
 import type { SheetState } from "./sheetState";
 
 export type SavedItem = {
@@ -38,42 +40,59 @@ export function listSchedules(userId: string): Promise<SavedItem[]> {
   });
 }
 
-/** What a schedule looks like from across the room: its style, and its colours. */
-export type Look = { theme: string; ink: boolean; colors: string[] };
+/** What a schedule looks like from across the room: its style, and its week as boxes. */
+export type Look = { theme: string; ink: boolean; week: MiniBox[][] };
+
+const text = (v: unknown) => (typeof v === "string" ? v : "");
 
 /**
- * The look of each of their schedules, by id, for the small picture beside
- * its name in the list.
+ * The look of each of their schedules, by id, for the picture of it in the
+ * list.
  *
- * Asked of the database as three values out of the stored sheet, not by
+ * Asked of the database as a few values out of the stored sheet, not by
  * reading the sheets: a sheet is some 15 kB, an account may keep hundreds, and
- * the list needs a style's name and a few colours from each. One statement,
- * which is what the HTTP driver can run (see updateSchedule).
+ * a picture needs a style, the colours, and from each lesson its times and
+ * whose colour it has. One statement, which is what the HTTP driver can run
+ * (see updateSchedule).
  *
- * Nothing in the answer is from the timetable itself — no name, class, school
- * or subject. The colours come back in no order that means anything: the
- * database keeps a sheet's keys sorted its own way.
+ * What goes on to the browser is less still: boxes, with no names, subjects or
+ * times (lib/miniWeek.ts).
  */
 export async function listLooks(userId: string): Promise<Record<string, Look>> {
-  const rows = await prisma.$queryRaw<{ id: string; theme: string | null; ink: boolean | null; colors: unknown }[]>`
+  const rows = await prisma.$queryRaw<
+    { id: string; theme: string | null; ink: boolean | null; colors: unknown; days: unknown }[]
+  >`
     SELECT "id",
            "state"->>'theme' AS "theme",
            ("state"->>'ink') = 'true' AS "ink",
-           "state"->'glossary'->'colors' AS "colors"
+           "state"->'glossary'->'colors' AS "colors",
+           (SELECT jsonb_agg((
+              SELECT coalesce(jsonb_agg(jsonb_build_array(l->>'start', l->>'end', l->>'subject', l->>'hidden') ORDER BY li), '[]'::jsonb)
+              FROM jsonb_array_elements(d->'lessons') WITH ORDINALITY AS lessons(l, li)
+            ) ORDER BY di)
+            FROM jsonb_array_elements("state"->'schedule'->'weeks'->0->'days') WITH ORDINALITY AS days(d, di)
+           ) AS "days"
     FROM "Schedule"
     WHERE "userId" = ${userId}`;
   const looks: Record<string, Look> = {};
   for (const r of rows) {
-    const found =
-      r.colors && typeof r.colors === "object" && !Array.isArray(r.colors)
-        ? Object.values(r.colors as Record<string, unknown>)
-        : [];
+    const colors =
+      r.colors && typeof r.colors === "object" && !Array.isArray(r.colors) ? (r.colors as Record<string, unknown>) : {};
     // Checked again on the way out, though cleanState checked them on the way
     // in: these end up in a style attribute.
-    const colors = [
-      ...new Set(found.filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase())),
-    ].slice(0, 4);
-    looks[r.id] = { theme: typeof r.theme === "string" ? r.theme : "", ink: r.ink === true, colors };
+    const colorOf = (subject: string) => {
+      const c = Object.hasOwn(colors, subject.trim()) ? colors[subject.trim()] : null;
+      return !isBreak(subject) && typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : null;
+    };
+    const days = (Array.isArray(r.days) ? r.days : []).map((d): MiniLesson[] =>
+      (Array.isArray(d) ? d : []).map((l) => ({
+        start: text(l?.[0]),
+        end: text(l?.[1]),
+        subject: text(l?.[2]),
+        hidden: l?.[3] === "true",
+      })),
+    );
+    looks[r.id] = { theme: text(r.theme), ink: r.ink === true, week: miniWeek(days, colorOf) };
   }
   return looks;
 }
