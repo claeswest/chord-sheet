@@ -87,6 +87,11 @@ that goes with it on the whole site.
   bottom; not on the page the PDF is printed from; not on a shared schedule
   (`/s/…`), which is somebody's sheet and has a bar of its own; not in
   `/admin`. It is `no-print`.
+  **Restyled 22 Dec 2026** at the owner's request: a strip along its top edge
+  in the mark's colours, larger headings, the contact address, and a last line
+  with who runs the site and the two pages that are terms (Kontakt och
+  köpvillkor, Integritet), which were in the list of places. On a phone the
+  places are in two columns, and every link is at least 24 px high.
 - The start page's row of small links to the guides ("Läs mer") is gone; they
   are in the foot, on every page that has one.
 - **The foot stands at the bottom of the window on a short page.** `body` is

@@ -11,6 +11,11 @@
 // Dark, in the site's own colour taken almost to black: it is the one place
 // on a page of pale blocks that says the page has ended.
 //
+// Along its top edge runs a school day in the mark's own colours, and it ends
+// in a line of its own: who runs the site, and the two pages that are terms
+// rather than places to go (22 Dec 2026). No year there: these pages are built
+// once and would go on saying the year they were built in.
+//
 // Not in the editor, where the page is a work surface with its own bar along
 // the bottom, not on the page the PDF is printed from, and not in /admin.
 // Rendered outside <main>, like SiteHeader, so that it is as wide as the
@@ -20,6 +25,7 @@
 import Link from "next/link";
 import { LogoMark, Wordmark } from "@/components/Logo";
 import { GUIDE_LINKS } from "@/lib/guideLinks";
+import { CONTACT } from "@/lib/site";
 
 export default function SiteFooter({
   accounts = false,
@@ -39,16 +45,22 @@ export default function SiteFooter({
             Fota schemat som kom hem från skolan och få ett tydligt, färgglatt schema som barnen
             faktiskt kan läsa.
           </p>
+          <a href={`mailto:${CONTACT}`} className="site-footer-mail">
+            <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+              <rect x="3" y="5" width="18" height="14" rx="3" />
+              <path d="m4 7.5 8 6 8-6" />
+            </svg>
+            {CONTACT}
+          </a>
         </div>
 
-        <nav aria-label="Sajten">
-          <h2>Fixa schemat</h2>
+        <nav aria-label="Sajten" className="site-footer-places">
+          <h2>På sajten</h2>
           <ul>
             <li>
               <Link href="/">Gör ett schema</Link>
             </li>
             <li><Link href="/produkter">Produkter</Link></li>
-            <li><Link href="/affisch#villkor">Kontakt och köpvillkor</Link></li>
             <li><Link href="/inspiration">Inspiration</Link></li>
             {accounts && (
               <li>
@@ -60,9 +72,6 @@ export default function SiteFooter({
                 <Link href="/plus">Plus</Link>
               </li>
             )}
-            <li>
-              <Link href="/integritet">Integritet</Link>
-            </li>
           </ul>
         </nav>
 
@@ -76,6 +85,16 @@ export default function SiteFooter({
             ))}
           </ul>
         </nav>
+
+        <div className="site-footer-end">
+          <p>Fixa schemat drivs av HB Clavos</p>
+          <nav aria-label="Villkor">
+            <ul>
+              <li><Link href="/affisch#villkor">Kontakt och köpvillkor</Link></li>
+              <li><Link href="/integritet">Integritet</Link></li>
+            </ul>
+          </nav>
+        </div>
       </div>
     </footer>
   );
