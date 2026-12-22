@@ -1528,11 +1528,23 @@ button.danger { color: #b3261e; border-color: #f0c9c6; }
   .site-nav a, .site-nav button { padding: 0 6px; }
   .site-nav a.site-login { padding: 0 10px; }
 }
-/* On a phone the plus is what there is not room for: with it, someone signed
-   in had "Logga ut" alone on a third row at 390px. Narrower still their links
-   stand a little closer and smaller, which keeps the four on one row at 360. */
+/* On the narrowest phones the plus is what there is not room for. */
 @media (max-width: 400px) { .site-plus { display: none; } }
-@media (max-width: 380px) { .site-nav:has(form) :is(a, button) { padding: 0 5px; font-size: 13px; } }
+/* Signed in there are four links, and on a phone they fill a row. The letters
+   are the phone's own (system-ui), and an iPhone's and an Android's are up to
+   a tenth wider than the ones on a Windows screen: measured to fit there, the
+   row had a pixel to spare at 412 and "Logga ut" could still fall to a row of
+   its own. So the size follows the window, with that tenth left over. */
+@media (max-width: 480px) {
+  .site-nav:has(form) .site-plus { display: none; }
+  .site-header .site-nav:has(form) :is(a:not(.site-admin, .header-cart), button) {
+    padding: 0 4px; font-size: clamp(12px, 3.4vw, 14px);
+  }
+}
+@media (max-width: 340px) {
+  .site-header .site-nav:has(form) { gap: 0; }
+  .site-header .site-nav:has(form) :is(a:not(.site-admin, .header-cart), button) { padding: 0 2px; }
+}
 /* A link dressed as the app's button, for the one place a link is the action. */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
 a.btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }

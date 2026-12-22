@@ -1188,9 +1188,10 @@ the other two apps are, on purpose — RecipeBookMaker's files were the template
   - *An answer that is not a list is an error.* A server fault used to show
     "Inga sparade scheman än", as if everything were gone.
   - *The header on a phone*: signed in, "Logga ut" stood alone on a third row
-    at 390px. The plus goes at 400px and the links are a little closer under
-    380, so the links hold one row from 360 up; at 320 they take two. Up to
-    600px the symbols (Admin, and the cart when it holds something) stand in
+    at 390px. Up to 480px the plus goes and the links are closer, with a size
+    that follows the window. They are in the phone's own typeface, so measure
+    with Roboto and Inter (close to an iPhone's) and not only on Windows: the
+    first try fitted in Segoe UI and hardly in the others. Up to 600px the symbols (Admin, and the cart when it holds something) stand in
     the corner of the mark's row instead of among the links, for someone
     signed in: with either of them there the four links did not fit.
   - *The account is two cards*, later the same day, when the owner found the
