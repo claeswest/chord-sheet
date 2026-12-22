@@ -371,9 +371,16 @@ a coloured line over pale fills looked like a colouring book.
 Checked with a made-up 8A week holding every symbol, in all 25 styles, in
 colour and ink-saving: no card overflows, no drawing meets a heading or a day.
 PDFs looked at from the server (Papper) and from the browser (Papper, Skymning,
-Äng, Äng ink-saving). `exempel-ang.webp` was taken again. **Not done:** the
-product pictures in `public/produkter/` still show the sample sheet with the
-old symbols. **Not printed on paper.**
+Äng, Äng ink-saving). `exempel-ang.webp` was taken again. **Not printed on paper.**
+
+**The product pictures got the new symbols the same day**, all nine PNGs in
+`public/produkter/`. Only the drawings were changed, under 1% of each picture:
+the print layout was made again on `/print` with the server's own font (Open
+Sans, from `@sparticuz/chromium`), fitted to the picture, and each symbol
+drawn over the old one in the card's colour as the photograph has it. Fabric,
+shadows, text and the hoodie's cords are as they were. The scene pictures
+(`/miljo/…`) are built from these files and follow. The hanger and the canvas
+show the A3 and A4 layouts, not their own.
 
 ### Styles and settings
 
