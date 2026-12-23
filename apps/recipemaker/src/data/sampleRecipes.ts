@@ -99,10 +99,57 @@ export const BUNS = make(
     [5, "dl", "milk"],
     [50, "g", "fresh yeast"],
     [1.5, "dl", "caster sugar"],
+    [900, "g", "plain flour"],
+    [null, "", "raisins", "two to a bun"],
   ],
   [
     "Melt the butter, add the milk, and warm to finger temperature.",
     "Crumble in the yeast, then the saffron, sugar and flour.",
     "Prove, shape, prove again, and bake hot and short.",
+  ],
+);
+
+export const STRAWBERRY_CAKE = make(
+  "strawberry-cake",
+  "Midsummer strawberry cake",
+  "Bake it in the morning, fill it while the potatoes boil.",
+  { servings: 10, prep: 40, cook: 40 },
+  [
+    [4, "", "eggs"],
+    [170, "g", "caster sugar"],
+    [60, "g", "plain flour"],
+    [80, "g", "potato starch"],
+    [2, "tsp", "baking powder"],
+    [500, "ml", "whipping cream"],
+    [750, "g", "strawberries", "hulled"],
+  ],
+  [
+    "Whisk the eggs and sugar until pale and thick.",
+    "Fold in the flour, starch and baking powder. Pour into a buttered 24 cm tin.",
+    "Bake low in the oven at 175°C for about 40 minutes. Let it cool.",
+    "Split in two. Fill with whipped cream and sliced berries, and pile the rest on top.",
+  ],
+);
+
+export const RAGU = make(
+  "ragu",
+  "Sunday ragù",
+  "Put it on after lunch and let the house do the rest.",
+  { servings: 4, prep: 20, cook: 180 },
+  [
+    [2, "tbsp", "olive oil"],
+    [1, "", "onion", "finely chopped"],
+    [1, "", "carrot", "finely chopped"],
+    [1, "stick", "celery", "finely chopped"],
+    [500, "g", "minced beef"],
+    [200, "ml", "red wine"],
+    [800, "g", "tinned tomatoes"],
+    [400, "g", "rigatoni"],
+  ],
+  [
+    "Soften the onion, carrot and celery in the oil. Take your time.",
+    "Turn up the heat and brown the beef properly.",
+    "Pour in the wine and let it boil away. Add the tomatoes.",
+    "Simmer on the lowest heat for three hours. Toss with the pasta.",
   ],
 );

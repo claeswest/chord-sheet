@@ -8,11 +8,15 @@
 // Deliberately not a guest storage layer. Recipes are saved in one place, the
 // database, and this is a corridor to it rather than a second home.
 
+import type { CanvasStyle } from "./canvasStyle";
 import type { ImportedRecipe } from "./recipeImport";
+
+/** With the look it was given on the start page, if it was given one. */
+export type PendingRecipe = ImportedRecipe & { style?: CanvasStyle };
 
 const KEY = "rbm_pending_recipe";
 
-export function stashPending(imported: ImportedRecipe): void {
+export function stashPending(imported: PendingRecipe): void {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(imported));
   } catch {
@@ -21,10 +25,10 @@ export function stashPending(imported: ImportedRecipe): void {
   }
 }
 
-export function readPending(): ImportedRecipe | null {
+export function readPending(): PendingRecipe | null {
   try {
     const raw = sessionStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as ImportedRecipe) : null;
+    return raw ? (JSON.parse(raw) as PendingRecipe) : null;
   } catch {
     return null;
   }

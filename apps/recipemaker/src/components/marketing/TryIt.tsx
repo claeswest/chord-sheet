@@ -9,12 +9,11 @@
 // It stores nothing. The parsed recipe lives in React state, and moves to
 // sessionStorage only when someone chooses to keep it — see pendingRecipe.ts.
 
-import { useState } from "react";
 import Link from "next/link";
 import RecipeView from "@/components/recipe/RecipeView";
 import { HEIRLOOM } from "@/lib/canvasStyle";
 import { stashPending } from "@/lib/pendingRecipe";
-import type { ImportedRecipe } from "@/lib/recipeImport";
+import { useTryRecipe } from "./useTryRecipe";
 
 const PLACEHOLDER = `Paste a recipe here — from a website, a message, an email from your mother.
 
@@ -23,32 +22,7 @@ Grandma's pancakes
 Whisk the flour, salt and half the milk to a smooth batter…`;
 
 export default function TryIt() {
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ImportedRecipe | null>(null);
-
-  async function run() {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/try", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error ?? "Something went wrong. Try again in a moment.");
-        return;
-      }
-      setResult(data.imported);
-    } catch {
-      setError("Couldn't reach the server. Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { text, setText, busy, error, result, run, reset } = useTryRecipe();
 
   if (result) {
     return (
@@ -82,10 +56,7 @@ export default function TryIt() {
             Keep this recipe — free
           </Link>
           <button
-            onClick={() => {
-              setResult(null);
-              setText("");
-            }}
+            onClick={reset}
             className="text-sm text-ink-faint hover:text-ink"
           >
             Try another

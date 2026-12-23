@@ -13,20 +13,21 @@ import { isAdmin } from "@/lib/admin";
 // stylesheet hides that selector, so it disappears from a printed recipe
 // without needing to know this component exists.
 
-export default async function AppHeader() {
+/** `seamless` for a page whose own colour should reach the top edge. */
+export default async function AppHeader({ seamless = false }: { seamless?: boolean }) {
   const session = await auth();
   const signedIn = Boolean(session?.user);
 
   return (
-    <header className="no-print border-b border-rule bg-paper">
-      <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3">
+    <header className={`no-print ${seamless ? "" : "border-b border-rule bg-paper"}`}>
+      <nav className={`mx-auto flex ${seamless ? "max-w-7xl" : "max-w-5xl"} flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3`}>
         <Link href={signedIn ? "/recipes" : "/"} className="font-display text-lg font-extrabold">
-          Recipe<span className="text-accent">Book</span>Maker
+          Recipe<span className={seamless ? "text-accent-ink" : "text-accent"}>Book</span>Maker
         </Link>
 
         <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {signedIn && (
-            <Link href="/recipes" className="text-ink-muted hover:text-ink">
+            <Link href="/recipes" className={`${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
               Recipes
             </Link>
           )}
@@ -34,11 +35,11 @@ export default async function AppHeader() {
               refuses everyone else anyway; hiding the link keeps it from being
               a thing everyone sees and nobody can use. */}
           {(await isAdmin()) && (
-            <Link href="/admin" className="text-ink-muted hover:text-ink">
+            <Link href="/admin" className={`${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
               Admin
             </Link>
           )}
-          <Link href="/pricing" className="text-ink-muted hover:text-ink">
+          <Link href="/pricing" className={`${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
             Pricing
           </Link>
 
@@ -52,7 +53,7 @@ export default async function AppHeader() {
                   await signOut({ redirectTo: "/" });
                 }}
               >
-                <button type="submit" className="text-ink-muted hover:text-ink">
+                <button type="submit" className={`${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
                   Sign out
                 </button>
               </form>
@@ -60,7 +61,7 @@ export default async function AppHeader() {
           ) : (
             <Link
               href="/login"
-              className="rounded-full border border-rule px-4 py-1.5 font-semibold hover:border-ink-faint"
+              className="rounded-full border border-ink/25 px-4 py-1.5 font-semibold hover:border-ink/60"
             >
               Sign in
             </Link>

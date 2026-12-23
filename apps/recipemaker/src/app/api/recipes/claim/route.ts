@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createRecipe, countRecipes } from "@/lib/recipeDb";
 import { PLANS, planFromUser, type Plan } from "@/lib/plans";
 import { ImportError, parseImported } from "@/lib/recipeImport";
+import { parseStyle } from "@/lib/canvasStyle";
 import { logActivity } from "@/lib/activity";
 
 // POST /api/recipes/claim — save the recipe someone read before signing in.
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
 
   let imported;
+  let style: object | undefined;
   try {
     // Round-tripping through JSON rather than trusting the object: it forces
     // the same path the model's reply takes, so there is one validator to get
@@ -41,6 +43,9 @@ export async function POST(req: NextRequest) {
     const raw = (body.imported ?? {}) as Record<string, unknown>;
     const content = (raw.content ?? {}) as Record<string, unknown>;
     imported = parseImported(JSON.stringify({ ...raw, ...content }));
+    // The look chosen on the start page. parseStyle keeps only what is safe in a
+    // style attribute; without one the column stays empty, as for any new recipe.
+    if (raw.style && typeof raw.style === "object") style = parseStyle(raw.style);
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof ImportError ? e.message : "That didn't look like a recipe." },
@@ -60,6 +65,7 @@ export async function POST(req: NextRequest) {
       prepMinutes: imported.prepMinutes,
       cookMinutes: imported.cookMinutes,
       source: imported.source,
+      ...(style ? { style } : {}),
     },
   });
 
