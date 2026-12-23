@@ -31,8 +31,7 @@ import FindReplaceModal from "./FindReplaceModal";
 import StylePanel, { type Picture } from "./StylePanel";
 import { transposeSong, transposeChord, semitoneLabel } from "@/lib/transpose";
 import PrintView from "./PrintView";
-import StartModal from "./StartModal";
-import TemplateModal from "./TemplateModal";
+import StartModal, { pickScene } from "./StartModal";
 import type { SongTemplate } from "@/data/templates";
 import { getSong, saveSongWithPicture, listSongs, type StoredSong } from "@/lib/storage";
 import { encodeSong, type SharedSong } from "@/lib/songUrl";
@@ -255,6 +254,9 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // The start page has a field for it too, and leaves what was typed there for us.
   const [startQuery, setStartQuery] = useState(() => (initialMode === "search" ? readStartQuery() : ""));
   useEffect(() => dropStartQuery(), []);
+  // The same for a song pasted on the start screen, or a photo dropped there.
+  const [startWith, setStartWith] = useState<{ song?: string; picture?: File }>({});
+  const [startScene] = useState(pickScene);
   // Start modal: only show on a genuinely blank new song
   const isBlankNew = !initialSong || (
     (initialSong.lines?.length ?? 0) <= 1 &&
@@ -266,7 +268,6 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // (the server only records it on create, so later saves are harmless).
   const creationOrigin = useRef<string>(initialMode === "demo" ? "demo" : "scratch");
   const [showFindReplace, setShowFindReplace] = useState(false);
-  const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [semitones, setSemitones] = useState(initialSong?.semitones ?? 0);
   const [mounted, setMounted] = useState(false);
   const [songId, setSongId] = useState(() => initialSong?.id ?? genId());
@@ -1770,12 +1771,23 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
       <PrintView title={title} artist={artist} lines={displayLines} songStyle={songStyle} watermark />
 
       {/* Start modal — full-page overlay for blank new songs */}
-      {mounted && !startModalDismissed && !showTemplateModal && (
+      {mounted && !startModalDismissed && (
         <StartModal
+          scene={startScene}
           onSearch={(query) => { trackStartChoice("search"); setStartModalDismissed(true); setStartQuery(query); setShowImport("search"); }}
-          onImport={() => { trackStartChoice("import"); setStartModalDismissed(true); setShowImport("text"); }}
+          onPhoto={(picture) => { trackStartChoice("photo"); setStartModalDismissed(true); setStartWith({ picture }); setShowImport("image"); }}
+          onPaste={(song) => { trackStartChoice("import"); setStartModalDismissed(true); setStartWith({ song }); setShowImport("text"); }}
           onWriteMyself={() => { trackStartChoice("scratch"); setStartModalDismissed(true); }}
-          onTemplate={() => { trackStartChoice("template"); setShowTemplateModal(true); }}
+          onTemplate={(t) => {
+            trackStartChoice("template");
+            creationOrigin.current = "template";
+            const built = t.build();
+            suppressAutoSave.current = true; // don't save until user actually edits
+            setLines(built);
+            historyStack.current = [built];
+            setHistoryPos(0);
+            setStartModalDismissed(true);
+          }}
           onClose={() => router.push("/songs")}
           showDemo={!hasSongs && (isLoggedIn ? true : listSongs().length === 0)}
           onDemo={() => {
@@ -1791,28 +1803,13 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
         />
       )}
 
-      {/* Template modal */}
-      {mounted && !startModalDismissed && showTemplateModal && (
-        <TemplateModal
-          onBack={() => setShowTemplateModal(false)}
-          onSelect={(t: SongTemplate) => {
-            creationOrigin.current = "template";
-            const built = t.build();
-            suppressAutoSave.current = true; // don't save until user actually edits
-            setLines(built);
-            historyStack.current = [built];
-            setHistoryPos(0);
-            setShowTemplateModal(false);
-            setStartModalDismissed(true);
-          }}
-        />
-      )}
-
       {/* Import modal */}
       {showImport && (
         <ImportModal
           defaultTab={showImport}
           initialQuery={startQuery}
+          initialText={startWith.song}
+          initialPicture={startWith.picture}
           onImport={(imported, meta, source) => {
             creationOrigin.current =
               source === "search" ? "ai-search" : source === "photo" ? "photo" : "pasted-text";
@@ -1829,13 +1826,16 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
           onClose={(didImport) => {
             setShowImport(false);
             setStartQuery("");
-            // Only redirect if the user closed without importing anything
+            setStartWith({});
+            // Closed without a song: back to the other ways in, or to the library
+            // for someone who came straight to this dialog and never saw them.
             if (!didImport) {
               const stillBlank = !title && !artist &&
                 lines.length === 1 && lines[0].type === "lyric" &&
                 (lines[0] as LyricLine).text === "" &&
                 (lines[0] as LyricLine).chords.length === 0;
-              if (stillBlank) router.push("/songs");
+              if (stillBlank && initialMode) router.push("/songs");
+              else if (stillBlank) setStartModalDismissed(false);
             }
           }}
         />

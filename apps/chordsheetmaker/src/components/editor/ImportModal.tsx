@@ -17,6 +17,9 @@ interface Props {
   defaultTab?: "search" | "text" | "image";
   /** A title already typed on the start screen: it is searched for at once. */
   initialQuery?: string;
+  /** A song pasted there, or a photo dropped there. */
+  initialText?: string;
+  initialPicture?: File;
 }
 
 const EXAMPLE = `Verse 1
@@ -105,7 +108,7 @@ function ChordPreview({ preview }: { preview: SongLine[] }) {
   );
 }
 
-export default function ImportModal({ onImport, onClose, defaultTab = "search", initialQuery = "" }: Props) {
+export default function ImportModal({ onImport, onClose, defaultTab = "search", initialQuery = "", initialText = "", initialPicture }: Props) {
   const [tab, setTab] = useState<"search" | "text" | "image">(defaultTab);
 
   const [text, setText] = useState("");
@@ -133,11 +136,14 @@ export default function ImportModal({ onImport, onClose, defaultTab = "search", 
   const [dragOver, setDragOver] = useState(false);
 
   // Once only: in development React runs a new effect twice, and a search costs money.
-  const searchedOnArrival = useRef(false);
+  const startedOnArrival = useRef(false);
   useEffect(() => {
-    if (!initialQuery.trim() || searchedOnArrival.current) return;
-    searchedOnArrival.current = true;
-    handleSearch();
+    if (startedOnArrival.current) return;
+    startedOnArrival.current = true;
+    if (initialQuery.trim()) handleSearch();
+    // As if it had been pasted here: it is tidied up at once.
+    else if (initialText) { pendingAutoClean.current = true; setText(initialText); }
+    else if (initialPicture) loadImageFile(initialPicture);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

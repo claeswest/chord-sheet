@@ -9,7 +9,6 @@ export interface SongTemplate {
   id: string;
   name: string;
   description: string;
-  emoji: string;
   build: () => SongLine[];
 }
 
@@ -18,7 +17,6 @@ export const TEMPLATES: SongTemplate[] = [
     id: "standard",
     name: "Standard Song",
     description: "Verse · Chorus · Verse · Chorus · Bridge · Chorus",
-    emoji: "🎵",
     build: () => [
       sec("Verse 1"),  ...blanks(4),
       sec("Chorus"),   ...blanks(4),
@@ -32,7 +30,6 @@ export const TEMPLATES: SongTemplate[] = [
     id: "verse-chorus",
     name: "Verse / Chorus",
     description: "Simple two-section structure",
-    emoji: "🎶",
     build: () => [
       sec("Verse"),  ...blanks(4),
       sec("Chorus"), ...blanks(4),
@@ -42,7 +39,6 @@ export const TEMPLATES: SongTemplate[] = [
     id: "blues",
     name: "12-Bar Blues",
     description: "Intro · Verses · Solo · Outro",
-    emoji: "🎸",
     build: () => [
       sec("Intro"),   ...blanks(2),
       sec("Verse 1"), ...blanks(3),
@@ -55,7 +51,6 @@ export const TEMPLATES: SongTemplate[] = [
     id: "aaba",
     name: "AABA (Jazz)",
     description: "Classic jazz form: A · A · B · A",
-    emoji: "🎹",
     build: () => [
       sec("A"),          ...blanks(4),
       sec("A"),          ...blanks(4),

@@ -11,7 +11,7 @@ const LYRIC = "Flour on the floor and the radio low";
 /** Writes a one-line song from scratch and saves it. Ends in the editor. */
 async function writeAndSaveSong(page: Page) {
   await page.goto("/editor/new");
-  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Write it yourself/ }).click();
   await page.getByRole("textbox", { name: "Song title" }).fill(TITLE);
   await page.getByRole("textbox", { name: "Type lyrics here…" }).fill(LYRIC);
   await page.getByRole("button", { name: "Save" }).click();
@@ -34,8 +34,8 @@ test("a new song starts by asking how, with every way in on offer", async ({ pag
   await page.goto("/editor/new");
   const dialog = page.getByRole("dialog", { name: "New chord sheet" });
   // The first way is a field to type a title in, and that is where typing starts.
-  await expect(dialog.getByRole("textbox", { name: "Find a song with AI" })).toBeFocused();
-  for (const way of [/I already have chords/, /Use a template/, /Build from scratch/, /Explore with a demo song/]) {
+  await expect(dialog.getByRole("textbox", { name: "Song title and artist" })).toBeFocused();
+  for (const way of [/Snap a photo/, /Paste your chords/, /Write it yourself/, /Start from a template/, /Open a demo song/]) {
     await expect(dialog.getByRole("button", { name: way })).toBeVisible();
   }
 });
@@ -52,7 +52,7 @@ test("a title typed on the start screen is searched for at once", async ({ page 
   await page.route("**/api/ai/parse", (route) => route.fulfill({ json: found }));
 
   await page.goto("/editor/new");
-  const search = page.getByRole("textbox", { name: "Find a song with AI" });
+  const search = page.getByRole("textbox", { name: "Song title and artist" });
   await search.fill("paper lanterns");
   await search.press("Enter");
 
@@ -101,6 +101,61 @@ test("the start page's photo link opens the photo import", async ({ page }) => {
   await expect(page.getByText("Click to upload, drag & drop, or paste")).toBeVisible();
 });
 
+test("a song pasted on the start screen is taken as a song, not as a title", async ({ page }) => {
+  const read: string[] = [];
+  await page.route("**/api/ai/parse", (route) => {
+    read.push(route.request().postDataJSON().text);
+    return route.fulfill({ json: { title: "Paper Lanterns", artist: "The Tests", text: "Verse 1\n[Am]Paper lanterns [G]on the water" } });
+  });
+  await page.goto("/editor/new");
+  const paste = (text: string) => page.getByRole("textbox", { name: "Song title and artist" }).evaluate((field, value) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", value);
+    return field.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, text);
+
+  // A title is left to the field it was pasted in.
+  expect(await paste("Paper Lanterns")).toBe(true);
+  await expect(page.getByRole("dialog", { name: "New chord sheet" })).toBeVisible();
+
+  await paste("Am        G\nPaper lanterns on the water");
+  await expect(page.getByText("Chords found")).toBeVisible();
+  expect(read).toEqual(["Am        G\nPaper lanterns on the water"]);
+});
+
+test("a photo dropped on the start screen is ready to be read", async ({ page }) => {
+  await page.goto("/editor/new");
+  await page.getByRole("dialog", { name: "New chord sheet" }).evaluate((screen) => {
+    const dataTransfer = new DataTransfer();
+    const dot = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
+    dataTransfer.items.add(new File([dot], "chart.png", { type: "image/png" }));
+    screen.dispatchEvent(new DragEvent("drop", { dataTransfer, bubbles: true, cancelable: true }));
+  });
+  await expect(page.getByRole("img", { name: "Chord sheet" })).toBeVisible();
+});
+
+test("closing an import leads back to the other ways to start", async ({ page }) => {
+  await page.goto("/editor/new");
+  const start = page.getByRole("dialog", { name: "New chord sheet" });
+  await start.getByRole("button", { name: /Paste your chords/ }).click();
+  await expect(start).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(start).toBeVisible();
+  await expect(page).toHaveURL(/\/editor\/new$/);
+});
+
+test("a template lays out the parts of the song", async ({ page }) => {
+  await page.goto("/editor/new");
+  const start = page.getByRole("dialog", { name: "New chord sheet" });
+  await start.getByRole("button", { name: /Start from a template/ }).click();
+  // Escape goes one step back, not all the way out.
+  await page.keyboard.press("Escape");
+  await start.getByRole("button", { name: /Start from a template/ }).click();
+  await start.getByRole("button", { name: /12-Bar Blues/ }).click();
+  await expect(start).toHaveCount(0);
+  await expect(page.getByText("Solo", { exact: true }).first()).toBeVisible();
+});
+
 test("Escape leaves the start screen for the library", async ({ page }) => {
   await page.goto("/editor/new");
   await expect(page.getByRole("dialog", { name: "New chord sheet" })).toBeVisible();
@@ -110,7 +165,7 @@ test("Escape leaves the start screen for the library", async ({ page }) => {
 
 test("a chord picked in the palette is placed on a lyric line", async ({ page }) => {
   await page.goto("/editor/new");
-  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Write it yourself/ }).click();
   const line = page.getByRole("textbox", { name: "Type lyrics here…" });
   await line.fill(LYRIC);
   await expect(page.getByRole("button", { name: "Remove chord" })).toHaveCount(0);
@@ -125,7 +180,7 @@ test("a chord picked in the palette is placed on a lyric line", async ({ page })
 /** The editor with one line of words and the chord panel beside it. */
 async function openPanel(page: Page) {
   await page.goto("/editor/new");
-  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Write it yourself/ }).click();
   await page.getByRole("textbox", { name: "Type lyrics here…" }).fill(LYRIC);
   return page.getByRole("complementary");
 }
@@ -241,7 +296,7 @@ test("a style preset changes the song's look and is marked as the one in use", a
 
 test("closing the page right after an edit saves the song and does not warn", async ({ page }) => {
   await page.goto("/editor/new");
-  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+  await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Write it yourself/ }).click();
   await page.getByRole("textbox", { name: "Song title" }).fill(TITLE);
   await page.getByRole("textbox", { name: "Type lyrics here…" }).fill(LYRIC);
 
@@ -400,7 +455,7 @@ test.describe("on a phone", () => {
 
   test("the bigger-screen tip gives way to the offer to style the song", async ({ page }) => {
     await page.goto("/editor/new");
-    await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
+    await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Write it yourself/ }).click();
     const tip = page.getByText("editing is easiest on a bigger screen");
     const offer = page.getByRole("status").filter({ hasText: "Give this song a look" });
 
