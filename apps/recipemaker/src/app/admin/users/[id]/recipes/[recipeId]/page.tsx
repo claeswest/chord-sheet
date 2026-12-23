@@ -9,7 +9,7 @@ import RecipeView from "@/components/recipe/RecipeView";
 
 // A customer's recipe, for reading.
 //
-// It is drawn by RecipeView, the same component as their cook view and their
+// It is drawn by RecipeView, the same component as their recipe page and their
 // share links, in the style they chose — so this is what they see, not a dump
 // of the row. RecipeView has no controls of its own and none are passed in:
 // there is no editor here, no share button and no print button, and nothing

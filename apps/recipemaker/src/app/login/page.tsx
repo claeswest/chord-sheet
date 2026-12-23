@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { signIn, googleEnabled, emailEnabled } from "@/lib/auth";
+import SignInIntro from "@/components/marketing/SignInIntro";
 
 export const metadata = { title: "Sign in" };
 
@@ -7,10 +9,10 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6 py-16">
-      <h1 className="font-display text-2xl font-extrabold">
-        Sign in to RecipeBookMaker
-      </h1>
-      <p className="mt-2 text-sm text-ink-muted">Your recipes, kept in one place.</p>
+      <Link href="/" className="font-display mb-8 text-lg font-extrabold">
+        Recipe<span className="text-accent">Book</span>Maker
+      </Link>
+      <SignInIntro />
 
       {nothingConfigured && (
         // Visible only in local development before OAuth is set up — better than
@@ -32,7 +34,7 @@ export default function LoginPage() {
         >
           <button
             type="submit"
-            className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper-raised"
+            className="w-full rounded-full bg-ink px-6 py-3 cursor-pointer font-semibold text-paper-raised"
           >
             Continue with Google
           </button>
@@ -55,16 +57,20 @@ export default function LoginPage() {
             type="email"
             required
             placeholder="you@example.com"
-            className="w-full rounded-full border border-rule px-5 py-3 text-sm"
+            aria-label="Your email address"
+            autoComplete="email"
+            className="w-full rounded-full border border-rule bg-paper-raised px-5 py-3 text-base"
           />
           <button
             type="submit"
-            className="w-full rounded-full border border-rule px-6 py-3 text-sm font-semibold"
+            className="w-full rounded-full border border-rule px-6 py-3 cursor-pointer font-semibold"
           >
             Email me a sign-in link
           </button>
         </form>
       )}
+
+      <p className="mt-6 text-sm text-ink-muted">New here? Signing in makes your account too. It is free, and no card is needed.</p>
     </main>
   );
 }

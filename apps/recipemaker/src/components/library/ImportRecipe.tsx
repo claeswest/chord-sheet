@@ -109,9 +109,9 @@ export default function ImportRecipe({
         window.location.reload();
         return;
       }
-      // Straight into the editor — the import is a starting point, not a
-      // finished recipe, and it reads better once you can see it.
-      router.push(`/recipes/${data.id}`);
+      // To the finished page: it is what they came for, and the quickest way to
+      // see whether something was read wrong.
+      router.push(`/recipes/${data.id}?imported=1`);
     } catch {
       setError("Couldn't reach the server. Check your connection and try again.");
     } finally {
@@ -129,27 +129,26 @@ export default function ImportRecipe({
       <button
         onClick={() => setOpen(true)}
         disabled={disabled}
-        className="w-full rounded-card border border-dashed border-rule px-6 py-4 text-left text-sm text-ink-muted hover:border-ink hover:text-ink disabled:opacity-50"
+        className="flex w-full cursor-pointer flex-wrap items-baseline gap-x-3 rounded-2xl bg-ink px-6 py-5 text-left text-paper-raised transition-colors hover:bg-accent-ink disabled:cursor-default disabled:opacity-50"
       >
-        <span className="font-semibold">Paste a recipe</span>
-        <span className="text-ink-faint"> — or photograph one. From a website, a message, an email.</span>
+        <span className="font-display text-lg font-bold">Bring in a recipe</span>
+        <span className="font-body text-paper-raised/85">Paste it, give a link, or take a photo</span>
       </button>
     );
   }
 
   return (
     <div className="rounded-card border border-rule bg-paper-raised p-6 shadow-card">
-      <h2 className="font-display text-lg font-bold">Paste a recipe</h2>
-      <p className="font-body mt-1 text-sm text-ink-muted">
-        A link, or the text itself — from a website, a message, an email. It gets sorted into
-        ingredients and steps for you.
+      <h2 className="font-display text-xl font-bold">Bring in a recipe</h2>
+      <p className="font-body mt-1 text-ink-muted">
+        A link, a photo, or the text itself. It gets sorted into ingredients and steps for you.
       </p>
 
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         disabled={disabled || busy}
-        rows={5}
+        rows={7}
         placeholder={
           "https://example.com/the-recipe\n\n— or the text itself:\n\n3 dl flour\n½ tsp salt\n6 dl milk\n\nWhisk to a smooth batter and let it rest…"
         }

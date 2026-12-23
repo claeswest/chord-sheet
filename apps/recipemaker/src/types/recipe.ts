@@ -104,6 +104,17 @@ export function totalMinutes(r: Pick<RecipeMeta, "prepMinutes" | "cookMinutes">)
   return (r.prepMinutes ?? 0) + (r.cookMinutes ?? 0);
 }
 
+/** 45 → "45 min", 200 → "3 h 20 min". */
+export function formatMinutes(m: number): string {
+  if (m < 90) return `${m} min`;
+  return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`;
+}
+
+/** Nothing in it yet: no ingredients and no steps. */
+export function isEmptyContent(c: RecipeContent): boolean {
+  return !c.ingredientGroups.some((g) => g.items.length > 0) && !c.stepGroups.some((g) => g.items.length > 0);
+}
+
 /** An empty recipe — one unnamed group each, so the editor always has a row. */
 export function emptyContent(): RecipeContent {
   return {

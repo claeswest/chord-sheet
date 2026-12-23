@@ -128,7 +128,7 @@ export function trialEmailContent(t: TrialEmail, u: Recipient): EmailContent {
         ],
         [
           "Cook from it",
-          "open Cook view on a phone or tablet — big type, no clutter, and the screen stays awake",
+          "open a recipe on a phone or tablet — big type, no clutter, and the screen stays awake",
         ],
       ],
       ctaLabel: "Open your recipes →",

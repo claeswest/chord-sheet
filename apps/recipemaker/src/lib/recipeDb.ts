@@ -11,6 +11,8 @@ export type RecipeListItem = {
   title: string;
   description: string | null;
   imageUrl: string | null;
+  /** Untyped JSON; read it with parseStyle. */
+  style: unknown;
   servings: number | null;
   prepMinutes: number | null;
   cookMinutes: number | null;
@@ -56,6 +58,7 @@ export async function listRecipes(
       title: true,
       description: true,
       imageUrl: true,
+      style: true,
       servings: true,
       prepMinutes: true,
       cookMinutes: true,

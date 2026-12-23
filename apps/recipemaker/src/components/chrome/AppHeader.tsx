@@ -20,14 +20,16 @@ export default async function AppHeader({ seamless = false }: { seamless?: boole
 
   return (
     <header className={`no-print ${seamless ? "" : "border-b border-rule bg-paper"}`}>
-      <nav className={`mx-auto flex ${seamless ? "max-w-7xl" : "max-w-5xl"} flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3`}>
+      <nav className={`mx-auto flex ${seamless ? "max-w-7xl" : "max-w-6xl"} flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3`}>
         <Link href={signedIn ? "/recipes" : "/"} className="font-display text-lg font-extrabold">
           Recipe<span className={seamless ? "text-accent-ink" : "text-accent"}>Book</span>Maker
         </Link>
 
         <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          {/* Not on a phone, where it would push the bar onto two lines; the
+              name to the left goes to the same place. */}
           {signedIn && (
-            <Link href="/recipes" className={`${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
+            <Link href="/recipes" className={`hidden sm:inline ${seamless ? "text-ink" : "text-ink-muted"} hover:text-ink`}>
               Recipes
             </Link>
           )}
@@ -46,7 +48,7 @@ export default async function AppHeader({ seamless = false }: { seamless?: boole
           {signedIn ? (
             <>
               {/* Which account, in case someone has two. Quiet enough to ignore. */}
-              <span className="hidden text-ink-faint sm:inline">{session?.user?.email}</span>
+              <span className={`hidden sm:inline ${seamless ? "text-ink/75" : "text-ink-faint"}`}>{session?.user?.email}</span>
               <form
                 action={async () => {
                   "use server";

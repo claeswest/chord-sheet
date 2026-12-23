@@ -24,7 +24,7 @@ export default function NewRecipeButton({ disabled }: { disabled?: boolean }) {
       }
       if (!res.ok) throw new Error(`Could not create recipe (${res.status})`);
       const { recipe } = await res.json();
-      router.push(`/recipes/${recipe.id}`);
+      router.push(`/recipes/${recipe.id}/edit`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
@@ -37,9 +37,9 @@ export default function NewRecipeButton({ disabled }: { disabled?: boolean }) {
       <button
         onClick={create}
         disabled={busy || disabled}
-        className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-paper-raised disabled:opacity-40"
+        className="cursor-pointer rounded-full border border-ink/25 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:cursor-default disabled:opacity-40"
       >
-        {busy ? "Creating…" : "New recipe"}
+        {busy ? "Creating…" : "Write one yourself"}
       </button>
       {error && <span className="text-xs text-danger">{error}</span>}
     </div>

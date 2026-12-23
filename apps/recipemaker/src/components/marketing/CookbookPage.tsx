@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { amount, styleVars } from "@/lib/canvasStyle";
-import { totalMinutes } from "@/types/recipe";
+import { formatMinutes, totalMinutes } from "@/types/recipe";
 import type { StageRecipe } from "@/data/stageRecipes";
 
 // One of the start page's recipes, laid out like a page in a cookbook. The
@@ -26,7 +26,7 @@ export default function CookbookPage({ item }: { item: StageRecipe }) {
           <p className="mt-3 text-[17px] italic leading-relaxed" style={{ fontFamily: "var(--c-body)", color: "var(--c-muted)" }}>{recipe.description}</p>
           <p className="mt-4 flex flex-wrap gap-x-4 text-[15px]" style={{ fontFamily: "var(--c-body)", color: "var(--c-muted)" }}>
             <span>Serves {recipe.servings}</span>
-            {total != null && <span>{total >= 90 ? `${Math.floor(total / 60)} h ${total % 60 ? `${total % 60} min` : ""}` : `${total} min`}</span>}
+            {total != null && <span>{formatMinutes(total)}</span>}
           </p>
         </div>
       </div>

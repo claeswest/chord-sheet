@@ -167,8 +167,8 @@ export default function RecipeEditor({
   /**
    * Leaving by a link inside the app saves first.
    *
-   * beforeunload does not fire on client-side navigation, so "Cook view →" and
-   * "← All recipes" — both directly above the editor, and the obvious next
+   * beforeunload does not fire on client-side navigation, so "Show the recipe →" and
+   * "← Your recipes" — both directly above the editor, and the obvious next
    * click after an edit — discarded unsaved work in silence.
    *
    * Saving beats asking. A confirm dialog puts the burden back on someone who
@@ -475,7 +475,7 @@ export default function RecipeEditor({
                   </div>
 
                   {/* The note, on its own line under the ingredient.
-                      It was invisible here until now, while the cook view and
+                      It was invisible here until now, while the finished page and
                       the printed page showed it — so the importer could write
                       "2 1/2 - 3 dl" or "as written" into a recipe and leave no
                       way to read or correct it. That is the wrong half of the
@@ -775,12 +775,12 @@ export default function RecipeEditor({
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">How it looks</h2>
           <p className="mt-1 max-w-md text-sm text-ink-muted">
-            Fonts and colours for this recipe alone. &ldquo;Style this recipe&rdquo; reads what
+            Fonts and colours for this recipe alone. &ldquo;Let the AI choose&rdquo; reads what
             it is — the title, what&apos;s in it, where it came from — and picks a palette to
             suit.
           </p>
           <div className="mt-3">
-            <StylePicker recipeId={draft.id} />
+            <StylePicker recipeId={draft.id} current={workingStyle} />
           </div>
         </div>
         {/* The recipe's own first lines, so the panel's claim that this is
@@ -803,7 +803,7 @@ export default function RecipeEditor({
       </details>
 
       {/* Deleting belongs at the end of the page, not beside a count of
-          ingredients at the top under the "Cook view" link.
+          ingredients at the top under the "Show the recipe" link.
 
           It used to be introduced with "Finished with this recipe?", which
           reads as "done cooking it" — an invitation to tick something off,

@@ -65,8 +65,6 @@ export const BOTANICAL: CanvasStyle = {
 
 export const DEFAULT_STYLE = HEIRLOOM;
 
-export const PRESETS: Record<string, CanvasStyle> = { HEIRLOOM, NORDIC, BOTANICAL };
-
 /**
  * The fonts a generated style may use.
  *
@@ -92,6 +90,27 @@ export const FONT_STACKS: Record<string, string> = {
   worksans: 'var(--font-work-sans), ui-sans-serif, system-ui, sans-serif',
   caveat: "var(--font-caveat), 'Segoe Script', cursive", // handwriting
 };
+
+// The looks on the start page, which the AI made for three of its recipes. Here
+// so that a look someone chose before signing in is one they can find again.
+const SUMMER: CanvasStyle = {
+  bg: "#fcf6f2", ink: "#2b2224", muted: "#6e555b", accent: "#a82e3e", qty: "#7a2835", rule: "#eadbd7",
+  display: FONT_STACKS.fraunces, body: FONT_STACKS.lora,
+};
+const HANDWRITTEN: CanvasStyle = {
+  bg: "#faf5ec", ink: "#2d241e", muted: "#6b5c52", accent: "#8c2d33", qty: "#783e1f", rule: "#e6ddce",
+  display: FONT_STACKS.caveat, body: FONT_STACKS.lora,
+};
+const SAFFRON: CanvasStyle = {
+  bg: "#fbf6ee", ink: "#291e17", muted: "#6e5849", accent: "#a04705", qty: "#834015", rule: "#e8dfd0",
+  display: FONT_STACKS.fraunces, body: FONT_STACKS.lora,
+};
+
+/** Keys are stored nowhere, but /api/ai/style takes them from the browser. */
+export const PRESETS: Record<string, CanvasStyle> = { HEIRLOOM, SUMMER, HANDWRITTEN, SAFFRON, BOTANICAL, NORDIC };
+
+export const sameStyle = (a: CanvasStyle, b: CanvasStyle) =>
+  a.bg === b.bg && a.accent === b.accent && a.display === b.display && a.body === b.body;
 
 export const FONT_KEYS = Object.keys(FONT_STACKS);
 
@@ -135,6 +154,16 @@ export function contrast(a: string, b: string): number {
   const [hi, lo] = la > lb ? [la, lb] : [lb, la];
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/** Someone can choose a dark paper. A picture must not be multiplied into one. */
+export const isDark = (s: CanvasStyle) => isHexColor(s.bg) && luminance(s.bg) < 0.3;
+
+/**
+ * What a styled recipe lies on: its own paper with some of its accent in it.
+ * Always light, since the app's own dark text and buttons stand on it.
+ */
+export const groundOf = (s: CanvasStyle) =>
+  `color-mix(in oklab, ${s.accent} 20%, ${isDark(s) ? "#fbf7ef" : s.bg})`;
 
 const KEYS = ["bg", "ink", "muted", "accent", "qty", "rule", "display", "body"] as const;
 

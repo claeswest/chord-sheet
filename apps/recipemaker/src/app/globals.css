@@ -120,6 +120,16 @@ body {
     background: #fff;
   }
 
+  /* What the recipe lies on stays on the screen. */
+  .recipe-ground {
+    background: none !important;
+  }
+
+  .recipe-ground main {
+    padding: 0;
+    max-width: none;
+  }
+
   body {
     /* Printers default to shrinking to fit; 12pt keeps the worktop-readable
      * body size from globals rather than dropping to browser default. */
@@ -132,7 +142,9 @@ body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     margin: 0;
-    padding: 0;
+    padding: 7mm 8mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     box-shadow: none;
     border: none;
     max-width: none;
@@ -144,6 +156,17 @@ body {
   .print-row {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  /* One column on paper; see RecipeView.tsx. */
+  .recipe-cols {
+    display: block !important;
+  }
+
+  /* Room for the ingredients on the same sheet. */
+  .recipe-picture {
+    width: auto;
+    max-height: 75mm;
   }
 
   .print-section h2 {

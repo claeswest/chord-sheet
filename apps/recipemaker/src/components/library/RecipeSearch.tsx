@@ -25,7 +25,7 @@ export default function RecipeSearch({
         defaultValue={q}
         placeholder="Search your recipes…"
         aria-label="Search your recipes"
-        className="w-56 rounded-full border border-rule bg-paper-raised px-4 py-1.5 text-sm focus:border-ink focus:outline-none"
+        className="w-full min-w-0 rounded-full sm:w-56 border border-rule bg-paper-raised px-4 py-1.5 text-sm focus:border-ink focus:outline-none"
       />
       <button className="rounded-full border border-rule px-4 py-1.5 text-sm font-semibold hover:bg-paper-sunken">
         Search

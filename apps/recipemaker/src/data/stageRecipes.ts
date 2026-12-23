@@ -8,7 +8,7 @@
 
 import type { StaticImageData } from "next/image";
 import type { CanvasStyle } from "@/lib/canvasStyle";
-import { BOTANICAL, FONT_STACKS, NORDIC } from "@/lib/canvasStyle";
+import { FONT_STACKS, PRESETS } from "@/lib/canvasStyle";
 import type { Recipe } from "@/types/recipe";
 import { BUNS, PANCAKES, RAGU, STRAWBERRY_CAKE } from "@/data/sampleRecipes";
 import buns from "@/images/stage/saffransbullar.jpg";
@@ -28,12 +28,12 @@ export const STAGE: StageRecipe[] = [
   {
     recipe: STRAWBERRY_CAKE, picture: cake, ground: "#f8d5d3",
     alt: "Drawing of a layered cake with cream and strawberries on a stand",
-    style: { bg: "#fcf6f2", ink: "#2b2224", muted: "#6e555b", accent: "#a82e3e", qty: "#7a2835", rule: "#eadbd7", display: FONT_STACKS.fraunces, body: FONT_STACKS.lora },
+    style: PRESETS.SUMMER,
   },
   {
     recipe: PANCAKES, picture: pancakes, ground: "#f7e2a9",
     alt: "Drawing of a stack of thin pancakes with melting butter",
-    style: { bg: "#faf5ec", ink: "#2d241e", muted: "#6b5c52", accent: "#8c2d33", qty: "#783e1f", rule: "#e6ddce", display: FONT_STACKS.caveat, body: FONT_STACKS.lora },
+    style: PRESETS.HANDWRITTEN,
   },
   {
     recipe: RAGU, picture: ragu, ground: "#eecdb0",
@@ -43,7 +43,7 @@ export const STAGE: StageRecipe[] = [
   {
     recipe: BUNS, picture: buns, ground: "#f6cf7f",
     alt: "Drawing of saffron buns piled on a stand",
-    style: { bg: "#fbf6ee", ink: "#291e17", muted: "#6e5849", accent: "#a04705", qty: "#834015", rule: "#e8dfd0", display: FONT_STACKS.fraunces, body: FONT_STACKS.lora },
+    style: PRESETS.SAFFRON,
   },
 ];
 
@@ -52,6 +52,6 @@ export const LOOKS: { name: string; style: CanvasStyle; ground: string }[] = [
   { name: "Summer", style: STAGE[0].style, ground: STAGE[0].ground },
   { name: "Handwritten", style: STAGE[1].style, ground: STAGE[1].ground },
   { name: "Saffron", style: STAGE[3].style, ground: STAGE[3].ground },
-  { name: "Botanical", style: BOTANICAL, ground: "#d3e0c8" },
-  { name: "Nordic", style: NORDIC, ground: "#d9e2e7" },
+  { name: "Botanical", style: PRESETS.BOTANICAL, ground: "#d3e0c8" },
+  { name: "Nordic", style: PRESETS.NORDIC, ground: "#d9e2e7" },
 ];

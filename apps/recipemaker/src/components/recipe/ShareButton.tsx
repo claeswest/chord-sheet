@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 // Publish a recipe as a link, and take it back down.
@@ -81,14 +82,22 @@ export default function ShareButton({
     }
   }
 
+  // A greyed-out button explains itself only to a mouse that waits over it.
+  if (!token && !canShare) {
+    return (
+      <Link href="/pricing" className="no-print inline-block py-2.5 sm:px-4 text-sm font-semibold underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+        Share a link (paid plan)
+      </Link>
+    );
+  }
+
   if (!token) {
     return (
       <span className="no-print inline-flex items-center gap-2">
         <button
           onClick={share}
-          disabled={busy || !canShare}
-          title={canShare ? undefined : "Sharing is part of the paid plan"}
-          className="rounded-full border border-rule px-4 py-1.5 text-sm font-semibold hover:bg-paper-sunken disabled:opacity-40"
+          disabled={busy}
+          className="cursor-pointer rounded-full border border-ink/25 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-ink disabled:opacity-40"
         >
           {busy ? "Creating…" : "Share a link"}
         </button>
@@ -103,7 +112,7 @@ export default function ShareButton({
         readOnly
         value={url}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-64 rounded-lg border border-rule px-3 py-1.5 text-xs"
+        className="w-64 rounded-lg border border-rule bg-paper-raised px-3 py-1.5 text-xs"
         aria-label="Public link to this recipe"
       />
       <button onClick={copy} className="rounded-full border border-rule px-3 py-1.5 text-sm">

@@ -144,7 +144,7 @@ export const LANDING_PAGES: LandingPage[] = [
     faq: [
       ["Can a recipe be in two collections?", "Yes. Most useful ones are."],
       ["What happens to the original link?", "It's kept as the source, so you can always go back to where it came from."],
-      ["Does it work on a phone?", "Yes, and there's a cook view meant for exactly that — big type, and the screen stays awake."],
+      ["Does it work on a phone?", "Yes. An open recipe has big type, and the screen stays awake while you cook."],
     ],
     sample: { recipe: SOUP, style: BOTANICAL },
   },
