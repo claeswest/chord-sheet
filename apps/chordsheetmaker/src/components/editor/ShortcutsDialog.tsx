@@ -17,10 +17,12 @@ const EDITING: Row[] = [
 
 const PLAYING: Row[] = [
   ["Space", "Play / pause auto-scroll"],
+  ["↓ / ↑", "Turn the page (pedals too)"],
   ["← / →", "Scroll slower / faster"],
   ["+ / −", "Bigger / smaller text"],
   ["C", "Hide / show chords"],
   ["T", "Back to top"],
+  ["F", "Full screen"],
 ];
 
 const SETLIST: Row = ["N / B", "Next / previous song in the setlist"];

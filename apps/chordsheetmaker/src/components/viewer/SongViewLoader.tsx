@@ -25,13 +25,12 @@ function SongView({ encoded }: { encoded: string | null }) {
   // The list the song was opened from, if the library left one (lib/playQueue.ts).
   const queue = useMemo(() => queuePosition(song?.id), [song?.id]);
 
-  const [ready, setReady] = useState(false);
   const [songStyle, setSongStyle] = useState<SongStyle | undefined>(song?.style);
 
   // Fetch full style (incl. backgroundImage) from DB if we have an ID
   useEffect(() => {
     const id = song?.id;
-    if (!id) { setReady(true); return; }
+    if (!id) return;
     // Seed from sessionStorage cache immediately so background shows without waiting for fetch
     const cached = sessionStorage.getItem(`bgImg:${id}`);
     if (cached) setSongStyle(prev => ({ ...(prev ?? {} as SongStyle), backgroundImage: cached }));
@@ -51,8 +50,7 @@ function SongView({ encoded }: { encoded: string | null }) {
           if (local) setSongStyle((prev) => ({ ...(prev ?? ({} as SongStyle)), backgroundImage: local }));
         }
       })
-      .catch(() => {})
-      .finally(() => setReady(true));
+      .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -70,7 +68,7 @@ function SongView({ encoded }: { encoded: string | null }) {
   const editUrl = `/editor/new?song=${encoded}`;
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden relative">
+    <div className="h-dvh flex flex-col overflow-hidden relative">
       <SongViewer
         title={song.title}
         artist={song.artist}
@@ -78,7 +76,6 @@ function SongView({ encoded }: { encoded: string | null }) {
         songStyle={songStyle}
         songId={song.id}
         onEdit={() => router.push(editUrl)}
-        loading={!ready}
         queue={queue}
         onQueueGo={(url) => router.push(url)}
       />

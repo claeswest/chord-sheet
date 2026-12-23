@@ -20,7 +20,7 @@ interface Props {
 
 export default function ShareViewer({ title, artist, lines, style, token, promo, pdf = true }: Props) {
   return (
-    <div className="h-screen flex flex-col overflow-hidden">
+    <div className="h-dvh flex flex-col overflow-hidden">
       <SongViewer
         title={title}
         artist={artist}
