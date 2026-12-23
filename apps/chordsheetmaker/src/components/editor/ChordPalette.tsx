@@ -1,377 +1,269 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { guitarShape, pitchOf, readChord, tidyChord, voicing } from "@/lib/chordTheory";
+import { prettyAccidentals } from "@/lib/chordFormat";
+import { strum } from "@/lib/strum";
+import { chordsInKey } from "@/lib/transpose";
+import GuitarShape from "./GuitarShape";
+import PianoKeys from "./PianoKeys";
 
-const ROOTS = ["C", "D", "E", "F", "G", "A", "B"];
+// The chord panel: what chord is in the hand, and three ways to get one — type
+// it, take one that is in the song or fits its key, or build it on the piano.
+// Whatever is picked is shown at the top as notes, as a guitar shape and, if
+// wanted, as sound, so it can be told from its neighbours before it is placed.
 
-const ACCIDENTALS = [
-  { label: "♯", value: "#", name: "Sharp" },
-  { label: "♭", value: "b", name: "Flat" },
-];
+// Ordered roughly by how often each is met in popular music.
+const QUALITIES = ["", "m", "7", "m7", "maj7", "sus4", "sus2", "add9", "6", "9", "dim", "dim7"];
+/** Behind "More chords": extended and altered, mostly for jazz. */
+const MORE_QUALITIES = ["maj9", "m9", "13", "11", "m7b5", "aug", "7b9", "7#9", "m11", "m13", "6/9", "7alt"];
 
-// Ordered roughly by how often each quality appears in popular music
-// (most common first). 12 entries = 3 full rows of 4.
-const QUALITIES = [
-  { label: "maj",   value: ""     }, // major triad
-  { label: "m",     value: "m"    }, // minor triad
-  { label: "7",     value: "7"    }, // dominant 7th
-  { label: "m7",    value: "m7"   }, // minor 7th
-  { label: "maj7",  value: "maj7" }, // major 7th
-  { label: "sus4",  value: "sus4" }, // suspended 4th
-  { label: "sus2",  value: "sus2" }, // suspended 2nd
-  { label: "add9",  value: "add9" }, // added 9th
-  { label: "6",     value: "6"    }, // major 6th
-  { label: "9",     value: "9"    }, // dominant 9th
-  { label: "dim",   value: "dim"  }, // diminished
-  { label: "dim7",  value: "dim7" }, // diminished 7th
-];
+/** What a beginner can play on a guitar, and most songs are made of. */
+const FIRST_CHORDS = ["G", "C", "D", "Em", "Am", "E", "A", "F"];
 
-// Extended / altered jazz qualities, hidden behind the "More" toggle.
-// 12 entries = 3 full rows of 4.
-const ADVANCED_QUALITIES = [
-  { label: "maj9",  value: "maj9" }, // major 9th
-  { label: "m9",    value: "m9"   }, // minor 9th
-  { label: "13",    value: "13"   }, // dominant 13th
-  { label: "11",    value: "11"   }, // dominant 11th
-  { label: "m7♭5",  value: "m7b5" }, // half-diminished
-  { label: "aug",   value: "aug"  }, // augmented
-  { label: "7♭9",   value: "7b9"  }, // dominant flat 9
-  { label: "7♯9",   value: "7#9"  }, // dominant sharp 9 ("Hendrix")
-  { label: "m11",   value: "m11"  }, // minor 11th
-  { label: "m13",   value: "m13"  }, // minor 13th
-  { label: "6/9",   value: "6/9"  }, // six-nine
-  { label: "7alt",  value: "7alt" }, // altered dominant
-];
+interface Parts { root: string; quality: string; bass: string | null }
+const nameOf = (p: Parts) => `${p.root}${p.quality}${p.bass ? `/${p.bass}` : ""}`;
 
-/** What the builder has picked so far. There is a chord once there is a root. */
-interface Parts {
-  root: string | null;
-  accidental: string;
-  quality: string;
-  /** The note under a slash chord: the F♯ of D/F♯. */
-  bass: string | null;
-  bassAccidental: string;
+/** The reverse of nameOf, for whatever begins as a chord does. */
+function partsOf(chord: string | null): Parts | null {
+  const m = chord ? /^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/.exec(chord) : null;
+  return m ? { root: m[1], quality: m[2], bass: m[3] ?? null } : null;
 }
 
-const NOTHING_PICKED: Parts = { root: null, accidental: "", quality: "", bass: null, bassAccidental: "" };
+const recall = (key: string) => { try { return localStorage.getItem(key) === "1"; } catch { return false; } };
+const remember = (key: string, on: boolean) => { try { localStorage.setItem(key, on ? "1" : "0"); } catch { /* optional */ } };
+const MORE_KEY = "chordPalette:showAdvanced";
+const SOUND_KEY = "chordPalette:sound";
 
-function chordName(p: Parts): string | null {
-  if (!p.root) return null;
-  const bass = p.bass ? `/${p.bass}${p.bassAccidental}` : "";
-  return `${p.root}${p.accidental}${p.quality}${bass}`;
-}
+const heading = "text-[13px] font-semibold text-stone-600";
+const quiet = "cursor-pointer rounded-lg text-[13px] font-medium text-chord transition-colors hover:bg-chord/8 focus-visible:outline-2 focus-visible:outline-chord";
+const chipBase = "h-10 min-w-11 cursor-pointer rounded-full px-3.5 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chord";
 
-const BUILDABLE_QUALITIES = [...QUALITIES, ...ADVANCED_QUALITIES].map((q) => q.value);
-
-/** The reverse of chordName, for a chord the builder could have made. Null for any other. */
-function partsOf(chord: string): Parts | null {
-  const m = chord.match(/^([A-G])([#b]?)(.*?)(?:\/([A-G])([#b]?))?$/);
-  if (!m || !BUILDABLE_QUALITIES.includes(m[3])) return null;
-  return { root: m[1], accidental: m[2], quality: m[3], bass: m[4] ?? null, bassAccidental: m[5] ?? "" };
-}
-
-// The panel is paper, and a chord is blue ink on it (globals.css): warm rules
-// instead of grey ones, and blue wherever something is a chord or will make one.
-const btnBase = "px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-colors duration-150";
-const btnActive = "bg-chord border-chord text-white shadow-sm shadow-chord/30";
-const btnIdle = "bg-white border-rule text-ink hover:border-chord/50 hover:bg-chord/5 hover:text-chord";
-// Not usable yet, but still readable: these wait for an earlier step, and a
-// faded-out grid looked broken rather than waiting.
-const btnWaiting = "bg-paper-deep/60 border-transparent text-stone-500 cursor-not-allowed";
-// A chord that is already in the song, written the way the song writes it.
-const chipIdle = "bg-chord/[0.07] border-transparent text-chord hover:bg-chord/15";
-const card = "rounded-2xl border border-rule bg-white shadow-sm";
-const heading = "flex items-center text-[11px] font-semibold uppercase tracking-widest text-stone-600";
-const aside = "text-[11px] font-normal normal-case tracking-normal text-stone-500";
-
-/** The number of a step in building a chord. It fills in once the step has been taken. */
-function Step({ n, done }: { n: number; done: boolean }) {
+function Chips({ chords, active, onPick, inSong = false }: { chords: string[]; active: string | null; onPick: (chord: string) => void; inSong?: boolean }) {
   return (
-    <span aria-hidden className={`mr-2 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold tracking-normal transition-colors ${
-      done ? "bg-chord text-white" : "bg-chord/10 text-chord"
-    }`}>{n}</span>
-  );
-}
-
-/** A button that stays down while its choice is in the chord. */
-function btn(pressed: boolean, waiting = false): string {
-  return `${btnBase} ${waiting ? btnWaiting : pressed ? btnActive : btnIdle}`;
-}
-
-/**
- * The seven notes and, under them, sharp and flat. Used for the root and again
- * for the bass, whose buttons say so in their names: otherwise there would be
- * two buttons called "G".
- */
-function NotePicker({ note, accidental, onNote, onAccidental, waiting = false, bass = false }: {
-  note: string | null;
-  accidental: string;
-  onNote: (note: string) => void;
-  onAccidental: (value: string) => void;
-  waiting?: boolean;
-  bass?: boolean;
-}) {
-  return (
-    <>
-      <div className="grid grid-cols-7 gap-1">
-        {ROOTS.map((n) => (
-          <button key={n} type="button" onClick={() => onNote(n)}
-            disabled={waiting}
-            aria-pressed={note === n}
-            aria-label={bass ? `Bass ${n}` : undefined}
-            className={`${btn(note === n, waiting)} !px-0 text-center`}
-          >{n}</button>
-        ))}
-      </div>
-      <div className="flex items-center gap-1.5 mt-1.5">
-        {ACCIDENTALS.map((a) => {
-          const pressed = !!note && accidental === a.value;
-          return (
-            <button key={a.value} type="button" onClick={() => onAccidental(a.value)}
-              disabled={!note}
-              aria-pressed={pressed}
-              aria-label={bass ? `Bass ${a.name.toLowerCase()}` : a.name}
-              style={{ fontFamily: "'Noto Music', sans-serif", fontSize: 17 }}
-              className={`${btn(pressed, !note)} w-12 text-center`}
-            >{a.label}</button>
-          );
-        })}
-        <span className="text-[11px] text-stone-500 ml-1">sharp / flat</span>
-      </div>
-    </>
+    <div className="flex flex-wrap gap-1.5">
+      {chords.map((chord) => (
+        <button key={chord} type="button" onClick={() => onPick(chord)} aria-pressed={active === chord} aria-label={chord}
+          className={`${chipBase} ${active === chord ? "bg-chord text-white" : inSong ? "bg-[#e3e9f6] text-chord hover:bg-[#d3dcf0]" : "bg-white text-chord ring-1 ring-inset ring-rule hover:bg-chord/8 hover:ring-chord/40"}`}
+        >{prettyAccidentals(chord)}</button>
+      ))}
+    </div>
   );
 }
 
 interface Props {
   activeChord: string | null;
   onSelectChord: (chord: string | null) => void;
+  /** The chord is settled on: on a phone, back to the song to place it. */
   onConfirmChord?: () => void;
+  /** Every chord in the song as it is shown, in order, with repeats. */
   songChords?: string[];
   asideClassName?: string;
 }
 
 export default function ChordPalette({ activeChord, onSelectChord, onConfirmChord, songChords = [], asideClassName }: Props) {
-  const [parts, setParts] = useState<Parts>(NOTHING_PICKED);
-  const [customChord, setCustomChord] = useState("");
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const { root, accidental, quality, bass, bassAccidental } = parts;
+  const parts = partsOf(activeChord);
+  const chord = useMemo(() => (activeChord ? readChord(activeChord) : null), [activeChord]);
+  const shape = useMemo(() => (activeChord ? guitarShape(activeChord) : null), [activeChord]);
 
-  // Keep the advanced row visible whenever an advanced quality is selected.
-  const qualityIsAdvanced = ADVANCED_QUALITIES.some((q) => q.value === quality);
+  const inSong = useMemo(() => [...new Set(songChords)], [songChords]);
+  const home = useMemo(() => chordsInKey(songChords), [songChords]);
+  const alsoFits = home ? home.chords.filter((c) => !inSong.includes(c)) : FIRST_CHORDS;
 
-  // Remember the user's "More chords" preference across sessions.
-  const ADV_KEY = "chordPalette:showAdvanced";
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(ADV_KEY) === "1") setShowAdvanced(true);
-    } catch { /* ignore */ }
-  }, []);
-  const toggleAdvanced = () => {
-    const next = !(showAdvanced || qualityIsAdvanced);
-    setShowAdvanced(next);
-    try { localStorage.setItem(ADV_KEY, next ? "1" : "0"); } catch { /* ignore */ }
+  const [more, setMore] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [bassOpen, setBassOpen] = useState(false);
+  // How the black keys are named: as the song's key has them until somebody says otherwise.
+  const [flatsAsked, setFlatsAsked] = useState<boolean | null>(null);
+  // Read after mount: the server has no storage.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setMore(recall(MORE_KEY)); setSound(recall(SOUND_KEY)); }, []);
+  const flats = flatsAsked ?? home?.flats ?? false;
+  const showMore = more || (!!parts && MORE_QUALITIES.includes(parts.quality));
+
+  // What is in the field, and the chord it gave. Once another chord is in the
+  // hand, or none, it is no longer what was typed and the field is empty.
+  const [entry, setEntry] = useState<{ text: string; gave: string | null }>({ text: "", gave: null });
+  const typed = entry.gave === activeChord ? entry.text : "";
+
+  const choose = (next: string | null) => {
+    onSelectChord(next);
+    if (next && sound) strum(voicing(next));
+  };
+  const take = (next: string) => { choose(next); onConfirmChord?.(); };
+  const build = (change: Partial<Parts>) => choose(nameOf({ root: "C", quality: "", bass: null, ...parts, ...change }));
+
+  const nameBlackKeys = (asFlats: boolean) => {
+    setFlatsAsked(asFlats);
+    if (!parts) return;
+    const again = (note: string) => (note.length === 1 ? note : (asFlats ? ["Db", "Eb", "Gb", "Ab", "Bb"] : ["C#", "D#", "F#", "G#", "A#"])[[1, 3, 6, 8, 10].indexOf(pitchOf(note))] ?? note);
+    const next = nameOf({ ...parts, root: again(parts.root), bass: parts.bass && again(parts.bass) });
+    if (next !== activeChord) onSelectChord(next);
   };
 
-  // The chord is also chosen elsewhere (a chip, the Custom field, Clear), so
-  // the builder follows it: it shows the selected chord if it could have built
-  // it, and nothing otherwise. It used to keep showing the last chord built.
-  useEffect(() => {
-    setParts((current) => {
-      if (!activeChord) return NOTHING_PICKED;
-      if (chordName(current) === activeChord) return current;
-      return partsOf(activeChord) ?? NOTHING_PICKED;
-    });
-  }, [activeChord]);
-
-  // Load Noto Music for musical symbols
-  useEffect(() => {
-    const id = "noto-music-font";
-    if (!document.getElementById(id)) {
-      const link = document.createElement("link");
-      link.id = id;
-      link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=Noto+Music&display=swap";
-      document.head.appendChild(link);
-    }
-  }, []);
-
-  /** Changes one part of the chord and selects what that makes. Picking a part twice takes it away. */
-  const pick = (change: Partial<Parts>) => {
-    const next = { ...parts, ...change };
-    setParts(next);
-    onSelectChord(chordName(next));
+  const type = (value: string) => {
+    const tidy = tidyChord(value);
+    const gave = tidy && readChord(tidy) ? tidy : null;
+    setEntry({ text: value, gave });
+    if (gave !== activeChord) onSelectChord(gave);
   };
-
-  const handleCustomSubmit = (e: React.FormEvent) => {
+  const useTyped = (e: React.FormEvent) => {
     e.preventDefault();
-    if (customChord.trim()) {
-      onSelectChord(customChord.trim());
-      setParts(NOTHING_PICKED);
-      setCustomChord("");
-    }
+    const value = tidyChord(typed) ?? typed.trim();
+    if (!value) return;
+    // Whatever it says: "N.C." is written over a line too.
+    setEntry({ text: typed, gave: value });
+    choose(value);
+    (document.activeElement as HTMLElement | null)?.blur();
+    onConfirmChord?.();
   };
 
-  const qualityButton = (q: { label: string; value: string }) => {
-    const pressed = !!root && quality === q.value;
+  const toggleSound = () => {
+    setSound(!sound);
+    remember(SOUND_KEY, !sound);
+    if (!sound) strum(voicing(activeChord ?? "G"));
+  };
+
+  const speaker = (
+    <button type="button" onClick={toggleSound} aria-pressed={sound} aria-label="Hear the chords you pick"
+      title={sound ? "Sound is on: you hear every chord you pick" : "Hear the chords you pick"}
+      className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-current ${activeChord ? "bg-white/12 text-white hover:bg-white/22" : "bg-chord/8 text-chord hover:bg-chord/15"}`}
+    >
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M11 5 6.5 9H3v6h3.5l4.5 4z" fill="currentColor" />
+        {sound ? <path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.5a8 8 0 0 1 0 11" /> : <path d="m15.5 9.5 5 5m0-5-5 5" />}
+      </svg>
+      Sound
+    </button>
+  );
+
+  const qualityButton = (quality: string) => {
+    const down = parts?.quality === quality;
     return (
-      <button key={q.label} type="button" onClick={() => pick({ quality: quality === q.value ? "" : q.value })}
-        disabled={!root}
-        aria-pressed={pressed}
-        className={`${btn(pressed, !root)} !px-0 text-center`}
-      >{q.label}</button>
+      <button key={quality} type="button" aria-pressed={down}
+        onClick={() => build({ quality: down ? "" : quality })}
+        title={readChord(`C${quality}`)?.words.replace(/^C /, "")}
+        className={`h-10 cursor-pointer rounded-lg text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-chord ${down ? "bg-chord text-white" : "bg-paper-deep/70 text-ink hover:bg-chord/12 hover:text-chord"}`}
+      >{quality ? prettyAccidentals(quality) : "maj"}</button>
     );
   };
 
-  return (
-    <aside className={asideClassName ?? "w-80 shrink-0 border-l border-zinc-200 bg-zinc-50 flex flex-col overflow-hidden"}>
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+  const shown = activeChord ? prettyAccidentals(activeChord) : "";
 
-        {/* ── Active chord display ── */}
-        {activeChord ? (
-          <div
-            className="relative overflow-hidden flex items-center justify-between rounded-xl px-4 py-3 bg-chord"
-          >
-            <div className="absolute inset-0 pointer-events-none" style={{
-              background: "radial-gradient(ellipse 60% 80% at 20% 0%, rgba(255,255,255,0.18) 0%, transparent 60%)",
-            }} />
-            <div className="relative">
-              <p className="text-[11px] uppercase tracking-widest text-indigo-200 mb-0.5">Selected chord</p>
-              <p className="text-3xl font-extrabold text-white leading-none drop-shadow-sm">{activeChord}</p>
-            </div>
-            <div className="relative text-right flex flex-col items-end gap-1.5">
-              <p className="text-xs text-indigo-100">
-                <span className="sm:hidden">Tap</span>
-                <span className="hidden sm:inline">Click</span>{" "}
-                a lyric line to place
-              </p>
-              <div className="flex gap-1.5">
-                <button
-                  onClick={() => onSelectChord(null)}
-                  className="text-xs text-indigo-100 hover:text-white transition-colors border border-white/30 hover:border-white/70 hover:bg-white/10 rounded-lg px-2.5 py-1"
-                >Clear</button>
-                {onConfirmChord && (
-                  <button
-                    onClick={onConfirmChord}
-                    className="sm:hidden text-xs bg-white text-indigo-600 font-semibold rounded-lg px-2.5 py-1 hover:bg-indigo-50 transition-colors shadow-sm"
-                  >Place →</button>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2.5 rounded-xl border border-rule bg-white px-3.5 py-2.5">
-            <span className="flex w-7 h-7 shrink-0 items-center justify-center rounded-full bg-paper-deep text-chord text-sm">♪</span>
-            <div className="text-xs text-zinc-600 leading-relaxed">
-              <p>
-                Pick a root note, then{" "}
-                <span className="sm:hidden">tap</span>
-                <span className="hidden sm:inline">click</span>{" "}
-                a lyric line to place it.
-              </p>
-              {/* Only once there is a chord to move: before that it is noise. */}
-              {songChords.length > 0 && (
-                <p className="mt-1 text-stone-500">Drag a placed chord to move it, double-click to rename it.</p>
+  return (
+    <aside className={asideClassName ?? "flex w-80 shrink-0 flex-col overflow-hidden border-l border-rule bg-paper"}>
+      {/* ── The chord in the hand. As tall with one as without, so that nothing
+             below it moves under the pointer when the first is picked. ── */}
+      <div className="shrink-0 space-y-2.5 px-4 pb-3 pt-4 font-sans">
+        <div className={`flex h-[10.5rem] gap-2 rounded-2xl p-4 ${activeChord ? "bg-chord text-white shadow-md shadow-chord/25" : "bg-white text-ink ring-1 ring-inset ring-rule"}`}>
+          <div className="flex min-w-0 flex-1 flex-col items-start">
+            {activeChord ? (
+              <>
+                <button type="button" onClick={() => strum(voicing(activeChord))} disabled={!chord} aria-label={`Hear ${activeChord}`} title={chord ? "Hear it" : undefined}
+                  className={`max-w-full cursor-pointer truncate rounded text-left font-display font-semibold leading-[1.15] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-default ${shown.length > 7 ? "text-2xl" : shown.length > 4 ? "text-3xl" : "text-[2.4rem]"}`}
+                >{shown}</button>
+                <p className="mt-1 text-[13px] leading-snug text-white/85">
+                  {chord ? chord.words.replace(/\b([A-G])#/g, "$1♯").replace(/\b([A-G])b/g, "$1♭") : "Placed as it is written"}
+                </p>
+                {chord && <p className="mt-1 flex flex-wrap gap-x-2 text-sm font-semibold">{chord.notes.map((n) => <span key={n}>{prettyAccidentals(n)}</span>)}</p>}
+              </>
+            ) : (
+              <>
+                <p className="font-display text-xl font-semibold leading-tight">Pick a chord</p>
+                <p className="mt-1.5 text-[13px] leading-snug text-stone-600">
+                  Then <span className="sm:hidden">tap</span><span className="hidden sm:inline">click</span> a lyric line to place it.
+                  {/* Only once there is a chord to move: before that it is noise. */}
+                  {inSong.length > 0 && " Drag a placed one to move it."}
+                </p>
+              </>
+            )}
+            <div className="mt-auto flex gap-1.5">
+              {speaker}
+              {activeChord && (
+                <button type="button" onClick={() => { setEntry({ text: "", gave: null }); onSelectChord(null); }}
+                  className="h-9 cursor-pointer rounded-lg px-2.5 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white">Clear</button>
               )}
             </div>
           </div>
+          <div className="flex shrink-0 flex-col items-end justify-between">
+            <GuitarShape shape={shape} label={shape ? `${activeChord} on guitar: ${shape.map((f) => f ?? "x").join(" ")}` : undefined}
+              className={`-mr-1 h-[104px] w-[102px] ${shape ? "" : activeChord ? "opacity-30" : "text-stone-400"}`} />
+            {activeChord && onConfirmChord && (
+              <button type="button" onClick={onConfirmChord} className="h-9 rounded-lg bg-white px-3 text-[13px] font-semibold text-chord md:hidden">Place →</button>
+            )}
+          </div>
+        </div>
+
+        <form onSubmit={useTyped} className="relative">
+          <input
+            value={typed}
+            onChange={(e) => type(e.target.value)}
+            aria-label="Type a chord"
+            placeholder="Type a chord, like F♯m7 or D/A"
+            autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={16}
+            className="h-11 w-full rounded-xl border border-rule bg-white px-3.5 text-base text-ink outline-none placeholder:text-stone-500 focus:border-chord focus:ring-2 focus:ring-chord/20 md:text-[15px]"
+          />
+          {typed.trim() && !chord && <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center bg-white pl-2 text-[13px] text-stone-600">Enter to use as is</span>}
+        </form>
+      </div>
+
+      <div className="flex-1 space-y-5 overflow-y-auto border-t border-rule px-4 py-4 font-sans">
+        {inSong.length > 0 && (
+          <section>
+            <h3 className={`${heading} mb-2`}>In this song</h3>
+            <Chips chords={inSong} active={activeChord} onPick={take} inSong />
+          </section>
+        )}
+        {alsoFits.length > 0 && (
+          <section>
+            <h3 className={`${heading} mb-2`}>{home ? `Also at home in ${prettyAccidentals(home.name.replace(/m$/, ""))}${home.name.endsWith("m") ? " minor" : ""}` : "Good ones to start with"}</h3>
+            <Chips chords={alsoFits} active={activeChord} onPick={take} />
+          </section>
         )}
 
-        {/* ── Chords in this song ── */}
-        {songChords.length > 0 && (
-          <div className={`${card} px-3.5 py-3`}>
-            <p className={`${heading} mb-2`}>In this song</p>
-            <div className="flex gap-1.5 flex-wrap">
-              {songChords.map((chord) => (
-                <button key={chord} type="button" onClick={() => { onSelectChord(chord); onConfirmChord?.(); }}
-                  aria-pressed={activeChord === chord}
-                  className={`${btnBase} !rounded-full px-3 ${activeChord === chord ? btnActive : chipIdle}`}
-                >{chord}</button>
+        <section>
+          <div className="mb-2 flex h-8 items-center justify-between">
+            <h3 className={heading}>{parts ? "Build it" : "Or build one from its root"}</h3>
+            <div role="group" aria-label="Names of the black keys" className="flex rounded-lg bg-paper-deep p-0.5">
+              {[false, true].map((f) => (
+                <button key={String(f)} type="button" aria-pressed={flats === f} aria-label={f ? "Flats" : "Sharps"} onClick={() => nameBlackKeys(f)}
+                  className={`h-7 w-9 cursor-pointer rounded-md text-base font-semibold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-chord ${flats === f ? "bg-white text-chord shadow-sm" : "text-stone-600 hover:text-ink"}`}
+                >{f ? "♭" : "♯"}</button>
               ))}
             </div>
           </div>
-        )}
+          <PianoKeys says="Root" picked={parts?.root ?? null} lit={chord ? [...chord.pitches, chord.lowest] : []} flats={flats}
+            onPick={(note) => (parts?.root === note ? choose(null) : build({ root: note }))} />
 
-        {/* ── Chord builder card ── */}
-        <div className={`${card} overflow-hidden`}>
-
-          {/* Root + accidental — one visual step */}
-          <div className="px-3.5 py-3 border-b border-rule/60">
-            <p className={`${heading} mb-2`}><Step n={1} done={!!root} />Root</p>
-            <NotePicker
-              note={root}
-              accidental={accidental}
-              onNote={(n) => pick({ root: root === n ? null : n })}
-              onAccidental={(v) => pick({ accidental: accidental === v ? "" : v })}
-            />
-          </div>
-
-          {/* Quality */}
-          <div className="px-3.5 py-3 border-b border-rule/60">
-            <p className={`${heading} mb-2`}>
-              <Step n={2} done={!!root} />Quality
-              {!root && <span className={`${aside} ml-auto`}>Pick a root first</span>}
-            </p>
-            <div className="grid grid-cols-4 gap-1">
-              {QUALITIES.map(qualityButton)}
-            </div>
-
-            {/* Advanced jazz qualities */}
-            {(showAdvanced || qualityIsAdvanced) && (
-              <div className="grid grid-cols-4 gap-1 mt-1">
-                {ADVANCED_QUALITIES.map(qualityButton)}
+          {/* What can be made of the root, once there is one */}
+          {parts && (
+            <>
+              <div className="mt-3 grid grid-cols-4 gap-1.5" role="group" aria-label="Kind of chord">
+                {QUALITIES.map(qualityButton)}
+                {showMore && MORE_QUALITIES.map(qualityButton)}
               </div>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleAdvanced}
-              className="mt-2 w-full flex items-center justify-center gap-1 text-xs font-medium text-chord hover:bg-chord/5 rounded-lg transition-colors py-1.5"
-            >
-              {showAdvanced || qualityIsAdvanced ? "Fewer chords" : "More chords"}
-              <svg className={`w-3 h-3 transition-transform ${showAdvanced || qualityIsAdvanced ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Bass: the note after the slash */}
-          <div className="px-3.5 py-3">
-            <p className={`${heading} mb-2`}>
-              <Step n={3} done={!!bass} />Bass note
-              <span className={`${aside} ml-auto`}>optional, as in D/F♯</span>
-            </p>
-            <NotePicker
-              bass
-              waiting={!root}
-              note={bass}
-              accidental={bassAccidental}
-              onNote={(n) => pick(bass === n ? { bass: null, bassAccidental: "" } : { bass: n })}
-              onAccidental={(v) => pick({ bassAccidental: bassAccidental === v ? "" : v })}
-            />
-          </div>
-        </div>
-
-        {/* ── Custom chord card ── */}
-        <div className={`${card} px-3.5 py-3`}>
-          <p className={`${heading} mb-2`}>Custom</p>
-          <form onSubmit={handleCustomSubmit} className="flex gap-1.5">
-            <input
-              value={customChord}
-              onChange={(e) => setCustomChord(e.target.value)}
-              aria-label="Custom chord"
-              placeholder="Badd11, G7sus4…"
-              className="flex-1 min-w-0 text-sm border border-rule rounded-lg px-2.5 py-1.5 outline-none focus:border-chord focus:ring-2 focus:ring-chord/15 bg-white transition-shadow"
-            />
-            {/* Quiet until there is something to use: it is the least used control here. */}
-            <button type="submit"
-              disabled={!customChord.trim()}
-              className={`shrink-0 text-xs px-3.5 py-1.5 rounded-lg border font-semibold transition-colors ${
-                customChord.trim() ? "bg-chord border-chord text-white hover:brightness-110" : btnWaiting
-              }`}
-            >Use</button>
-          </form>
-        </div>
-
+              <div className="mt-1.5 flex justify-between">
+                <button type="button" aria-expanded={showMore} onClick={() => { setMore(!showMore); remember(MORE_KEY, !showMore); }} className={`${quiet} -ml-2 px-2 py-2`}>
+                  {showMore ? "Fewer chords" : "More chords"}
+                </button>
+                {!parts.bass && (
+                  <button type="button" aria-expanded={bassOpen} onClick={() => setBassOpen(!bassOpen)} className={`${quiet} -mr-2 px-2 py-2`}>
+                    {bassOpen ? "No bass note" : `Add a bass note, ${prettyAccidentals(parts.root)}/…`}
+                  </button>
+                )}
+              </div>
+              {(bassOpen || parts.bass) && (
+                <div className="mt-2">
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className={heading}>Bass note</h3>
+                    {parts.bass && <button type="button" onClick={() => { setBassOpen(false); build({ bass: null }); }} className={`${quiet} -mr-2 px-2 py-1`}>Remove</button>}
+                  </div>
+                  <PianoKeys says="Bass" low picked={parts.bass} flats={flats} onPick={(note) => build({ bass: parts.bass === note ? null : note })} />
+                </div>
+              )}
+            </>
+          )}
+        </section>
       </div>
     </aside>
   );

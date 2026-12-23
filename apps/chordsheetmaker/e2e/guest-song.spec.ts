@@ -122,31 +122,83 @@ test("a chord picked in the palette is placed on a lyric line", async ({ page })
   await expect(page.getByRole("button", { name: "Remove chord" })).toHaveCount(1);
 });
 
-test("a slash chord is built from a root and a bass note", async ({ page }) => {
+/** The editor with one line of words and the chord panel beside it. */
+async function openPanel(page: Page) {
   await page.goto("/editor/new");
   await page.getByRole("dialog", { name: "New chord sheet" }).getByRole("button", { name: /Build from scratch/ }).click();
   await page.getByRole("textbox", { name: "Type lyrics here…" }).fill(LYRIC);
-  const palette = page.getByRole("complementary");
-  const bassF = palette.getByRole("button", { name: "Bass F", exact: true });
+  return page.getByRole("complementary");
+}
 
-  // The bass notes wait for a root.
-  await expect(bassF).toBeDisabled();
-  await palette.getByRole("button", { name: "D", exact: true }).click();
-  await bassF.click();
-  await palette.getByRole("button", { name: "Bass sharp" }).click();
-  await expect(bassF).toHaveAttribute("aria-pressed", "true");
+test("a slash chord is built from a root and a bass note", async ({ page }) => {
+  const panel = await openPanel(page);
+  // What can be made of a root waits until there is one.
+  await expect(panel.getByRole("button", { name: "m7", exact: true })).toHaveCount(0);
+  await panel.getByRole("button", { name: "Root D", exact: true }).click();
+  await panel.getByRole("button", { name: /^Add a bass note/ }).click();
+  const bass = panel.getByRole("button", { name: "Bass F#", exact: true });
+  await bass.click();
+  await expect(bass).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByText("D major over F♯")).toBeVisible();
+  await expect(panel.getByRole("img", { name: "D/F# on guitar: 2 0 0 2 3 2" })).toBeVisible();
 
   await page.getByTitle('Click to place "D/F#"').click();
   await expect(page.getByRole("button", { name: "Remove chord" })).toHaveCount(1);
   // Once placed it is one of the song's chords, a click away from the next line.
-  const chip = palette.getByRole("button", { name: "D/F#", exact: true });
+  const chip = panel.getByRole("button", { name: "D/F#", exact: true });
   await expect(chip).toBeVisible();
 
   // Choosing it there shows it in the builder too, ready to be changed.
-  await palette.getByRole("button", { name: "Clear" }).click();
-  await expect(bassF).toHaveAttribute("aria-pressed", "false");
+  await panel.getByRole("button", { name: "Clear" }).click();
+  await expect(bass).toHaveCount(0);
   await chip.click();
-  await expect(bassF).toHaveAttribute("aria-pressed", "true");
+  await expect(bass).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a sharp is one press on the piano, and can be a flat instead", async ({ page }) => {
+  const panel = await openPanel(page);
+  await panel.getByRole("button", { name: "Root G#", exact: true }).click();
+  await panel.getByRole("button", { name: "m", exact: true }).click();
+  await expect(page.getByTitle('Click to place "G#m"')).toBeVisible();
+  await expect(panel.getByText("G♯ minor")).toBeVisible();
+
+  await panel.getByRole("button", { name: "Flats" }).click();
+  await expect(page.getByTitle('Click to place "Abm"')).toBeVisible();
+  // The same key again lets go of it.
+  await panel.getByRole("button", { name: "Root Ab", exact: true }).click();
+  await expect(panel.getByText("Pick a chord")).toBeVisible();
+});
+
+test("a chord can be typed as it comes, and anything else is placed as it is", async ({ page }) => {
+  const panel = await openPanel(page);
+  const field = panel.getByRole("textbox", { name: "Type a chord" });
+  await field.fill("f#m7");
+  await expect(panel.getByRole("button", { name: "Hear F#m7" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "m7", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  // Another chord in the hand is not what was typed any more.
+  await panel.getByRole("button", { name: "Em", exact: true }).click();
+  await expect(field).toHaveValue("");
+
+  await field.fill("N.C.");
+  await field.press("Enter");
+  await page.getByTitle('Click to place "N.C."').click();
+  await expect(page.getByRole("button", { name: "Remove chord" })).toHaveCount(1);
+});
+
+test("the panel offers the chords of the song's key, and follows it when it is transposed", async ({ page }) => {
+  await page.goto("/editor/new?start=demo");
+  const panel = page.getByRole("complementary");
+  const chord = (name: string) => panel.getByRole("button", { name, exact: true });
+  // The demo is in A minor and has every chord of it but the seventh that leads home.
+  await expect(panel.getByText("Also at home in A minor")).toBeVisible();
+  await expect(chord("E7")).toBeVisible();
+  await expect(chord("Am")).toBeVisible();
+
+  await page.getByRole("button", { name: "+", exact: true }).first().click();
+  await expect(panel.getByText("Also at home in B♭ minor")).toBeVisible();
+  await expect(chord("Bbm")).toBeVisible();
+  await expect(chord("Am")).toHaveCount(0);
 });
 
 test("a background picture that was replaced can be brought back", async ({ page }) => {

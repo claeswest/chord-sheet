@@ -169,6 +169,28 @@ export function songKey(lines: SongLine[], semitones = 0): string | null {
   return key.minor ? `${nameInKey(mod12(tonic + 9), keyPosition)}m` : nameInKey(tonic, keyPosition);
 }
 
+/** What is built on each step of a key, most used first: I IV V vi ii iii, and the seventh that leads home. */
+const AT_HOME_MAJOR: [number, string][] = [[0, ""], [5, ""], [7, ""], [9, "m"], [2, "m"], [4, "m"], [7, "7"]];
+/** The same from its relative minor, where the chord that leads home is borrowed from the major. */
+const AT_HOME_MINOR: [number, string][] = [[9, "m"], [2, "m"], [4, "m"], [0, ""], [5, ""], [7, ""], [4, "7"]];
+
+/**
+ * The chords that belong to the key these are in, spelled for it. null when
+ * there are too few to tell a key from: one chord is at home in several.
+ */
+export function chordsInKey(chords: string[]): { name: string; flats: boolean; chords: string[] } | null {
+  if (new Set(chords).size < 2) return null;
+  const key = detectKey(chords);
+  if (!key) return null;
+  const position = key.tonic === 6 && key.minor ? -6 : KEY_POSITION[key.tonic];
+  const named = ([step, quality]: [number, string]) => nameInKey(mod12(key.tonic + step), position) + quality;
+  return {
+    name: named(key.minor ? [9, "m"] : [0, ""]),
+    flats: position < 0,
+    chords: (key.minor ? AT_HOME_MINOR : AT_HOME_MAJOR).map(named),
+  };
+}
+
 /** Human-readable key name from semitone offset, e.g. +2 = "up 2" */
 export function semitoneLabel(semitones: number): string {
   if (semitones === 0) return "Transpose";

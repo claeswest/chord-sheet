@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SongLine } from "@/types/song";
-import { songKey, transposeChord, transposeSong } from "./transpose";
+import { chordsInKey, songKey, transposeChord, transposeSong } from "./transpose";
 
 /** A song from rows of chords: one lyric line per row, with a section header first. */
 function song(...rows: string[][]): SongLine[] {
@@ -121,5 +121,21 @@ describe("songKey", () => {
 
   it("has no answer for a song without chords", () => {
     expect(songKey(song([]))).toBeNull();
+  });
+});
+
+describe("chordsInKey", () => {
+  it("gives the chords of a major key", () => {
+    expect(chordsInKey(["G", "C", "D", "G"])).toEqual({ name: "G", flats: false, chords: ["G", "C", "D", "Em", "Am", "Bm", "D7"] });
+  });
+  it("gives those of a minor key, with the seventh that leads home", () => {
+    expect(chordsInKey(["Am", "F", "C", "G", "Am"])).toMatchObject({ name: "Am", chords: ["Am", "Dm", "Em", "C", "F", "G", "E7"] });
+  });
+  it("spells for the key", () => {
+    expect(chordsInKey(["Bb", "Eb", "F", "Bb"])).toMatchObject({ name: "Bb", flats: true, chords: ["Bb", "Eb", "F", "Gm", "Cm", "Dm", "F7"] });
+  });
+  it("does not tell a key from a single chord", () => {
+    expect(chordsInKey(["G", "G"])).toBeNull();
+    expect(chordsInKey([])).toBeNull();
   });
 });

@@ -1139,7 +1139,7 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
 
       {/* Chord placement mode — floating status pill with an exit */}
       {activeChord && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full text-white shadow-2xl border border-white/15 backdrop-blur-md"
+        <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full ${/* on a phone the panel covers the lines it speaks of */ showRightPanel ? "max-md:hidden" : ""} text-white shadow-2xl border border-white/15 backdrop-blur-md`}
           style={{ background: "rgba(28, 25, 23, 0.94)" }}>
           <span className="text-sm whitespace-nowrap">
             Placing <strong className="font-bold text-chord-light">{activeChord}</strong>
@@ -1732,9 +1732,8 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
                     setShowRightPanel(false);
                   }
                 }}
-                songChords={Array.from(new Set(
-                  lines.flatMap(l => l.type === "lyric" ? l.chords.map(c => c.chord) : [])
-                ))}
+                // As they are shown: a song that has been transposed is no longer in the chords it is stored in.
+                songChords={displayLines.flatMap((l) => (l.type === "lyric" ? l.chords.map((c) => c.chord) : []))}
                 asideClassName="flex flex-col overflow-hidden flex-1 bg-paper"
               />
             ) : (
