@@ -32,11 +32,16 @@ export async function GET() {
     // not needed in the library view. Fetched individually when opening a song.
     const content = (s.content as Record<string, unknown>) ?? {};
     const style = content.style as Record<string, unknown> | undefined;
-    const safeContent = style
+    const picture = style?.backgroundImage;
+    // A bundled picture is only a short path, and can stay.
+    const bundled = typeof picture === "string" && picture.startsWith("/");
+    const safeContent = style && !bundled
       ? { ...content, style: { ...style, backgroundImage: undefined } }
       : content;
     return {
       ...s,
+      // The library asks for a small copy: GET /api/songs/[id]/background.
+      hasPicture: typeof picture === "string" && picture.startsWith("data:"),
       content: safeContent,
       categoryIds: s.categories.map((c) => c.categoryId),
     };

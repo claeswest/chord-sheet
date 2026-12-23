@@ -284,27 +284,67 @@ test("a saved song opens in play mode from the library", async ({ page }) => {
   await expect(page.getByText(LYRIC).filter({ visible: true })).toHaveCount(1);
 });
 
+test("the library shows songs as cards or a list, and remembers which", async ({ page }) => {
+  await writeAndSaveSong(page);
+  await page.goto("/songs");
+  // A card is the top of the sheet: the words are on it.
+  await expect(page.getByText(LYRIC)).toBeVisible();
+  await expect(page.getByText("Your songs are saved in this browser only")).toBeVisible();
+
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page.getByText(LYRIC)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "List", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: TITLE, exact: true }).click();
+  await expect(page).toHaveURL(/\/view\?song=/);
+});
+
+test("an empty library is a place to start from", async ({ page }) => {
+  await page.goto("/songs");
+  await expect(page.getByRole("heading", { level: 1, name: "What do you want to play first?" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Song title and artist" })).toBeVisible();
+  for (const way of ["snap a photo", "paste your chords", "write it yourself", "open a demo song"]) {
+    await expect(page.getByRole("link", { name: way })).toBeVisible();
+  }
+});
+
 test("deleting a song asks first, and then it is gone for good", async ({ page }) => {
   await writeAndSaveSong(page);
   await page.goto("/songs");
   const song = page.getByRole("link", { name: TITLE, exact: true });
 
+  const more = page.getByRole("button", { name: `More for ${TITLE}` });
+
   // Cancel keeps it.
-  await page.getByRole("button", { name: "Delete song permanently" }).click();
+  await more.click();
+  await page.getByRole("menuitem", { name: "Delete song" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Delete song?" });
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(song).toBeVisible();
 
-  await page.getByRole("button", { name: "Delete song permanently" }).click();
+  await more.click();
+  await page.getByRole("menuitem", { name: "Delete song" }).click();
   await dialog.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(song).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Your library is empty" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What do you want to play first?" })).toBeVisible();
 });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
+
+  test("a song in the library can be edited and deleted, in both views", async ({ page }) => {
+    await writeAndSaveSong(page);
+    await page.goto("/songs");
+    await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "List", exact: true }).click();
+    // No room for it on the row, so it is in the row's menu.
+    await page.getByRole("button", { name: `More for ${TITLE}` }).click();
+    await expect(page.getByRole("menuitem", { name: "Delete song" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(page.getByRole("textbox", { name: "Song title" })).toHaveValue(TITLE);
+  });
 
   test("the bigger-screen tip gives way to the offer to style the song", async ({ page }) => {
     await page.goto("/editor/new");

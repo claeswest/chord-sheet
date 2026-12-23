@@ -11,6 +11,8 @@ export type DbSong = {
   categoryIds?: string[];
   style?: SongStyle;
   semitones?: number;
+  /** It has a picture of its own, which the list leaves out. See songPicture in the library. */
+  hasPicture?: boolean;
 };
 
 export async function fetchSongs(): Promise<DbSong[]> {
@@ -103,5 +105,6 @@ function rowToDbSong(row: any): DbSong {
     categoryIds: row.categoryIds ?? [],
     style: content.style ?? undefined,
     semitones: content.semitones ?? 0,
+    hasPicture: row.hasPicture === true,
   };
 }

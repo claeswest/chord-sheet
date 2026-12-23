@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { trackCtaTryFree } from "@/lib/analytics";
 import { keepStartQuery } from "@/lib/startQuery";
+import "./songSearch.css";
 
 /**
  * The shortest way in: a title, Enter, and the editor opens already looking

@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import WelcomeModal from "./WelcomeModal";
+import AddSongs from "./AddSongs";
+import EmptyLibrary from "./EmptyLibrary";
+import SongMenu from "./SongMenu";
+import { SongCard, SongRow } from "./SongTile";
+import { playUrl, setlistTone, type LibrarySong as Song } from "./songLook";
 import GuestImportBanner from "./GuestImportBanner";
-import { encodeSong } from "@/lib/songUrl";
-import { fetchSongs, removeSong, duplicateSong, reorderAllSongs, upsertSong, SongLimitError, type DbSong } from "@/lib/songDb";
+import { fetchSongs, removeSong, duplicateSong, reorderAllSongs, upsertSong, SongLimitError } from "@/lib/songDb";
 import { listSongs, deleteSong } from "@/lib/storage";
 import {
   fetchCategories, createCategory, renameCategory, deleteCategory,
@@ -20,94 +22,21 @@ import { LANDING_FONTS } from "@/components/landing/fonts";
 import { Wordmark } from "@/components/landing/kit";
 import { songKey } from "@/lib/transpose";
 import { savePlayQueue } from "@/lib/playQueue";
+import { loadStyleFonts } from "@/lib/songStyle";
 import type { SongLine } from "@/types/song";
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-// One palette entry per setlist slot — full class strings so purging works.
-// Seven muted tones that sit on paper. A setlist shows as a dot in its tone,
-// in the sidebar and on every song that is in it.
-const CATEGORY_COLORS = [
-  { dot: "bg-[#5b7393]", sidebarSelected: "border-l-[#5b7393]" }, // slate
-  { dot: "bg-[#6f8a5b]", sidebarSelected: "border-l-[#6f8a5b]" }, // moss
-  { dot: "bg-[#c29a3e]", sidebarSelected: "border-l-[#c29a3e]" }, // ochre
-  { dot: "bg-[#b5675a]", sidebarSelected: "border-l-[#b5675a]" }, // clay
-  { dot: "bg-[#4f8f8b]", sidebarSelected: "border-l-[#4f8f8b]" }, // teal
-  { dot: "bg-[#8a6a93]", sidebarSelected: "border-l-[#8a6a93]" }, // plum
-  { dot: "bg-[#c07a43]", sidebarSelected: "border-l-[#c07a43]" }, // rust
-];
-
-/** Relative luminance of a #rgb or #rrggbb colour; null for anything else. */
-function luminance(color: string | null | undefined): number | null {
-  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((color ?? "").trim());
-  if (!m) return null;
-  const hex = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * `wanted` if it can be read on `background`, else ink or paper, whichever
- * can. A song's colours are chosen for its page, often over a picture; here
- * they sit on the bare page colour, where a white title may be on white.
- */
-function readableOn(background: string, wanted: string | null | undefined, min = 3): string {
-  const bg = luminance(background) ?? 1;
-  const ratio = (l: number) => (Math.max(bg, l) + 0.05) / (Math.min(bg, l) + 0.05);
-  const fg = luminance(wanted);
-  if (wanted && fg !== null && ratio(fg) >= min) return wanted;
-  return ratio(0.955) > ratio(0.011) ? "#faf6ee" : "#1c1917"; // paper, ink
-}
 
 // Dialogs, in the page's own paper and ink.
 const VEIL = "fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-[2px]";
-const DIALOG = "bg-paper rounded-xl border border-rule shadow-xl p-6 w-full max-w-sm mx-4";
+const DIALOG = "bg-paper rounded-3xl border border-rule shadow-xl p-6 w-full max-w-sm mx-4";
 const DIALOG_TITLE = "font-display font-medium text-xl tracking-[-0.01em] text-ink";
-const BTN_QUIET = "px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-rule hover:border-ink/40 hover:text-ink rounded-lg transition-colors";
-const BTN_DANGER = "px-4 py-2 text-sm font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors";
-
-// A setlist's name on a song: its colour as a dot, as in the sidebar.
-const CHIP = "inline-flex items-center text-xs py-0.5 rounded-full whitespace-nowrap border border-rule bg-white text-stone-600";
+const BTN_QUIET = "px-4 py-2 text-sm font-medium text-stone-700 bg-white border border-rule hover:border-ink/40 hover:text-ink rounded-full transition-colors";
+const BTN_MAIN = "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 font-semibold text-paper whitespace-nowrap transition-colors hover:bg-chord";
+const BTN_LINE = "inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-ink/25 px-5 font-semibold text-ink whitespace-nowrap transition-colors hover:border-ink/60";
+const BTN_DANGER = "px-4 py-2 text-sm font-semibold text-white bg-red-700 hover:bg-red-800 rounded-full transition-colors";
 
 // The page's one column. On a very wide screen a row's title, setlists and
 // date would otherwise sit a hand's width apart.
 const COLUMN = "mx-auto w-full max-w-[1240px]";
-
-/** "Today", "3 days ago", "12 Nov" — when a song was last changed. */
-function editedLabel(iso: string): string {
-  const then = new Date(iso);
-  if (isNaN(then.getTime())) return "";
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const days = Math.round((startOfDay(new Date()) - startOfDay(then)) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  const sameYear = then.getFullYear() === new Date().getFullYear();
-  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
-}
-
-/** The little arrow in a sortable column heading. */
-function SortMark({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={`w-3 h-3 ${active ? "text-chord" : "text-stone-300"}`} aria-hidden>
-      {active ? (dir === "asc" ? <path d="M12 8l-6 6h12l-6-6Z" /> : <path d="M12 16l6-6H6l6 6Z" />) : <path d="M12 5l-5 6h10l-5-6Zm0 14 5-6H7l5 6Z" />}
-    </svg>
-  );
-}
-
-function getCatColor(catId: string, cats: DbCategory[]) {
-  const idx = cats.findIndex((c) => c.id === catId);
-  const i = ((idx < 0 ? 0 : idx) % CATEGORY_COLORS.length);
-  return CATEGORY_COLORS[i];
-}
-
-type Song = Omit<DbSong, "categoryIds"> & { source: "db" | "local"; categoryIds: string[] };
 
 interface Props {
   isLoggedIn: boolean;
@@ -119,49 +48,52 @@ interface Props {
   userCreatedAt?: string | null;
 }
 
-export default function SongLibraryPage({ isLoggedIn, userName, userImage, songLimit = null, userCreatedAt = null }: Props) {
-  const searchParams = useSearchParams();
-  const forceWelcome = searchParams.get("welcome") === "1";
+/** The strip above the songs. Only ever one, so that it is read. */
+function Notice({ title, children, action, onDismiss }: { title: string; children: React.ReactNode; action: React.ReactNode; onDismiss?: () => void }) {
+  return (
+    <aside className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-paper-deep px-5 py-4 sm:px-7 sm:py-5">
+      <p className="min-w-0 flex-1 basis-72 leading-relaxed text-stone-700"><strong className="block font-semibold text-ink">{title}</strong>{children}</p>
+      <span className="flex items-center gap-2">
+        {action}
+        {onDismiss && <button type="button" onClick={onDismiss} className="h-11 cursor-pointer rounded-full px-4 font-medium text-stone-600 hover:text-ink">Not now</button>}
+      </span>
+    </aside>
+  );
+}
 
+export default function SongLibraryPage({ isLoggedIn, userName, userImage, songLimit = null, userCreatedAt = null }: Props) {
   const [songs, setSongs] = useState<Song[]>([]);
   const [categories, setCategories] = useState<DbCategory[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
-  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
-  // Free-plan upgrade bar — dismissible per session (path to subscribe stays in the header).
-  const [upgradeBarDismissed, setUpgradeBarDismissed] = useState(false);
-  useEffect(() => {
-    try { if (sessionStorage.getItem("upgradeBarDismissed") === "1") setUpgradeBarDismissed(true); } catch { /* ignore */ }
-  }, []);
   const [importBannerKey, setImportBannerKey] = useState(0); // bump to re-evaluate after import
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"date" | "title" | "artist" | null>(null);
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  // Cards show what each song looks like, so they come first. Whoever prefers
+  // the list says so once: the choice is kept.
+  const [viewMode, setViewMode] = useState<"list" | "grid">("grid");
+  useEffect(() => {
+    try { if (localStorage.getItem("libraryView") === "list") setViewMode("list"); } catch { /* cards it is */ }
+  }, []);
+  const chooseView = (v: "list" | "grid") => {
+    setViewMode(v);
+    try { localStorage.setItem("libraryView", v); } catch { /* for this visit, then */ }
+  };
+  const [addingSongs, setAddingSongs] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<{ id: string; title: string; source: "db" | "local" } | null>(null);
   // A category takes its subcategories with it and cannot be undone, so it
   // asks first — unless it is empty, when there is nothing to lose.
   const [confirmDeleteCategory, setConfirmDeleteCategory] = useState<{ id: string; name: string; subCount: number; songCount: number } | null>(null);
   const searchRef   = useRef<HTMLInputElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const [searchBarStuck, setSearchBarStuck] = useState(false);
 
   // Switch category and clear any active sort; close sidebar on mobile
   const selectCategory = (id: string | null) => {
     setSelectedCategoryId(id);
     setSortBy(null);
+    setSearch("");
     if (window.innerWidth < 1024) setSidebarOpen(false);
-  };
-
-  const handleSortClick = (opt: "date" | "title" | "artist") => {
-    if (opt === sortBy) {
-      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    } else {
-      setSortBy(opt);
-      setSortDir(opt === "date" ? "desc" : "asc"); // natural defaults
-    }
   };
 
   const showToast = (msg: string) => {
@@ -205,17 +137,26 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
   const [dragOverCatReorderId, setDragOverCatReorderId] = useState<string | null>(null);
   const touchCatDragRef = useRef<{ catId: string; startY: number } | null>(null);
 
-  // Expanded row menu (small screens)
-  const [expandedSongId, setExpandedSongId] = useState<string | null>(null);
-  const [catPickerSongId, setCatPickerSongId] = useState<string | null>(null);
-
   // Sidebar open/close — hidden by default on mobile, open on desktop
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // It slides when somebody opens or closes it, not every time the page loads.
+  const [sidebarSlides, setSidebarSlides] = useState(false);
   // Categories discovery tip — almost nobody finds the feature on their own
   const [categoriesTipDismissed, setCategoriesTipDismissed] = useState(
     () => typeof window !== "undefined" && localStorage.getItem("categoriesTipDismissed") === "1"
   );
+  const dismissTip = () => {
+    setCategoriesTipDismissed(true);
+    try { localStorage.setItem("categoriesTipDismissed", "1"); } catch { /* it may come back */ }
+  };
+  const tipShows = isLoggedIn && !loading && !categoriesTipDismissed && songs.length >= 3 && categories.length === 0;
   const categoriesTipFired = useRef(false);
+  useEffect(() => {
+    if (!tipShows || categoriesTipFired.current) return;
+    categoriesTipFired.current = true;
+    trackCategoriesTip("shown");
+  }, [tipShows]);
+  const closeAddSongs = useCallback(() => setAddingSongs(false), []);
   useEffect(() => {
     if (window.innerWidth >= 1024) setSidebarOpen(true);
   }, []);
@@ -316,18 +257,6 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
     }
     load();
   }, [isLoggedIn]);
-
-  // ── Detect when search bar is stuck (scrolled past sentinel) ─────────────────
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setSearchBarStuck(!entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
 
   // ── Delete song ──────────────────────────────────────────────────────────────
   const handleDelete = async (id: string, source: "db" | "local") => {
@@ -491,6 +420,27 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
     await addSongToCategory(categoryId, songId);
   };
 
+  const toggleInSetlist = async (songId: string, setlistId: string) => {
+    const song = songs.find((s) => s.id === songId);
+    if (!song) return;
+    if (song.categoryIds.includes(setlistId)) { await handleRemoveFromCategory(songId, setlistId); return; }
+    setSongs((prev) => prev.map((s) => (s.id === songId ? { ...s, categoryIds: [...s.categoryIds, setlistId] } : s)));
+    setCategories((prev) => prev.map((c) => (c.id === setlistId ? { ...c, songIds: [...c.songIds, songId] } : c)));
+    await addSongToCategory(setlistId, songId);
+  };
+
+  /** Swaps a song with the one before or after it in the setlist on screen. */
+  const moveInSetlist = (songId: string, otherId: string) => {
+    const cat = categories.find((c) => c.id === selectedCategoryId);
+    if (!cat) return;
+    const order = [...cat.songIds];
+    const a = order.indexOf(songId), b = order.indexOf(otherId);
+    if (a < 0 || b < 0) return;
+    [order[a], order[b]] = [order[b], order[a]];
+    setCategories((cats) => cats.map((c) => (c.id === cat.id ? { ...c, songIds: order } : c)));
+    reorderSongsInCategory(cat.id, order).catch((err) => showToast(`Failed: ${err?.message ?? "unknown error"}`));
+  };
+
   const moveCategoryStep = (catId: string, direction: "up" | "down") => {
     const parentId = categories.find((c) => c.id === catId)?.parentId ?? null;
     const siblings = categories.filter((c) => c.parentId === parentId);
@@ -558,10 +508,10 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
         }
         return 0;
       }
-      const dir = sortDir === "asc" ? 1 : -1;
-      if (sortBy === "title")  return dir * a.title.localeCompare(b.title);
-      if (sortBy === "artist") return dir * (a.artist ?? "").localeCompare(b.artist ?? "");
-      return dir * (new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
+      if (sortBy === "title")  return a.title.localeCompare(b.title);
+      // Songs without an artist last, not first.
+      if (sortBy === "artist") return (a.artist || "\uffff").localeCompare(b.artist || "\uffff") || a.title.localeCompare(b.title);
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
   // Play mode steps through the list that is on screen — a setlist in its
@@ -576,7 +526,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
         .map((s) => ({
           id: s.id,
           title: s.title || "Untitled song",
-          url: `/view?song=${encodeSong({ id: s.id, title: s.title, artist: s.artist, lines: s.lines, style: s.style, semitones: s.semitones || undefined })}`,
+          url: playUrl(s),
         })),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -589,18 +539,59 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
     [songs],
   );
 
+  // Cards wear their song's own typefaces.
+  useEffect(() => {
+    if (viewMode === "grid" && !selectedCategoryId) songs.forEach((s) => { if (s.style) loadStyleFonts(s.style); });
+  }, [songs, viewMode, selectedCategoryId]);
+
+  // A setlist is a running order, and is always shown as one.
+  const asCards = viewMode === "grid" && !selectedCategoryId;
+  const firstToPlay = filtered.find((s) => !lockedSongIds.has(s.id));
+  const topSetlists = categories.filter((c) => !c.parentId);
+  // An order made by hand can only be changed while all of it is on screen.
+  const canReorder = isLoggedIn && !sortBy && !search;
+
+  /** What a card and a row have in common. */
+  const partsOf = (song: Song, idx: number) => {
+    const locked = lockedSongIds.has(song.id);
+    const prev = filtered[idx - 1], next = filtered[idx + 1];
+    const ownOrder = selectedCategory && selectedCategory.songIds.includes(song.id) && canReorder;
+    return {
+      song,
+      songKey: songKeys.get(song.id) ?? null,
+      setlists: categories,
+      onLocked: locked ? () => setShowUpgradeModal(true) : undefined,
+      faded: dragSongId === song.id,
+      drag: {
+        draggable: isLoggedIn && !locked,
+        onDragStart: (e: React.DragEvent) => { if (!locked) handleDragStart(e, song.id); },
+        onDragEnd: handleDragEnd,
+      },
+      menu: (
+        <SongMenu
+          song={song}
+          setlists={isLoggedIn && !locked ? categories : []}
+          onSetlist={(id) => toggleInSetlist(song.id, id)}
+          onDuplicate={song.source === "db" && !locked && duplicatingId !== song.id ? () => handleDuplicate(song) : undefined}
+          withEdit={!locked && !asCards}
+          onDelete={() => setConfirmDelete({ id: song.id, title: song.title, source: song.source })}
+          onMove={ownOrder ? {
+            up: prev && selectedCategory.songIds.includes(prev.id) ? () => moveInSetlist(song.id, prev.id) : undefined,
+            down: next && selectedCategory.songIds.includes(next.id) ? () => moveInSetlist(song.id, next.id) : undefined,
+          } : undefined}
+        />
+      ),
+    };
+  };
+
   return (
-    <div className={`${LANDING_FONTS} min-h-screen bg-paper text-ink flex flex-col`}>
-      {/* Welcome modal — shown when library is empty OR when landing via ?welcome=1 */}
-      {!loading && (forceWelcome || songs.length === 0) && !welcomeDismissed && (
-        <WelcomeModal onDismiss={() => setWelcomeDismissed(true)} />
-      )}
+    <div className={`${LANDING_FONTS} font-sans min-h-screen bg-paper text-ink flex flex-col`}>
 
       {/* Header */}
-      <header className="bg-paper border-b border-rule px-4 h-14 flex items-center gap-3 shrink-0">
+      <header className="bg-paper border-b border-rule px-4 sm:px-6 h-16 flex items-center gap-3 shrink-0">
         {isLoggedIn && (
           <button
-            onClick={() => setSidebarOpen((o) => !o)}
+            onClick={() => { setSidebarSlides(true); setSidebarOpen((o) => !o); }}
             className="p-1.5 rounded-md text-stone-500 hover:text-ink hover:bg-ink/5 transition-colors shrink-0"
             title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
@@ -610,12 +601,12 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
             </svg>
           </button>
         )}
-        <Link href="/"><Wordmark className="text-xl" /></Link>
+        <Link href="/" aria-label="ChordSheetMaker — home"><Wordmark className="text-[1.2rem] sm:text-2xl" /></Link>
         <div className="flex-1" />
         {isLoggedIn && songLimit !== null && (
           <Link
             href="/pricing"
-            className="inline-flex items-center text-sm font-semibold bg-ink text-paper hover:bg-stone-700 px-3 sm:px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+            className="inline-flex items-center text-sm font-semibold bg-ink text-paper hover:bg-chord px-4 h-10 rounded-full transition-colors whitespace-nowrap"
             title="Go unlimited — start a 7-day free trial"
           >
             Upgrade
@@ -634,55 +625,17 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
               </Link>
               <Link
                 href="/login?next=/songs&from=save"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold bg-ink text-paper hover:bg-stone-700 px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold bg-ink text-paper hover:bg-chord px-4 h-10 rounded-full transition-colors whitespace-nowrap"
               >
-                Sign up <span aria-hidden>→</span>
+                Sign up free
               </Link>
             </div>
           )
         }
       </header>
 
-      {/* Free-plan signpost — makes the path to subscribe clear & always available */}
-      {isLoggedIn && songLimit !== null && !upgradeBarDismissed && (
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-2 bg-paper-deep border-b border-rule text-sm shrink-0">
-          <span className="truncate min-w-0 text-stone-600">
-            <strong className="font-semibold text-ink">Free plan</strong>
-            <span> · {Math.min(songs.length, songLimit)} of {songLimit} songs used — go unlimited with PDF export &amp; sharing.</span>
-          </span>
-          <div className="flex items-center gap-1 shrink-0">
-            <Link
-              href="/pricing"
-              className="inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink px-2 py-1.5 text-xs sm:text-sm transition-colors whitespace-nowrap"
-            >
-              Start free trial <span aria-hidden>→</span>
-            </Link>
-            <button
-              onClick={() => { setUpgradeBarDismissed(true); try { sessionStorage.setItem("upgradeBarDismissed", "1"); } catch { /* ignore */ } }}
-              className="w-7 h-7 flex items-center justify-center rounded-md text-stone-500 hover:text-ink hover:bg-ink/5 transition-colors"
-              aria-label="Dismiss"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Guest signup nudge — mobile/tablet only (the desktop sidebar card is hidden there) */}
-      {!isLoggedIn && songs.length > 0 && (
-        <Link
-          href="/login?next=/songs&from=save"
-          className="lg:hidden flex items-center gap-2 px-4 py-2.5 bg-paper-deep border-b border-rule text-sm text-stone-600 active:bg-stone-200 transition-colors shrink-0"
-        >
-          <span className="flex-1 min-w-0 leading-snug">
-            <strong className="font-semibold text-ink">Your songs are saved on this device only.</strong>{" "}
-            <span>Tap to create a free account and keep them everywhere.</span>
-          </span>
-          <svg className="w-4 h-4 text-stone-500 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" /></svg>
-        </Link>
-      )}
-
       <div className="flex flex-1 relative">
+        {isLoggedIn && (<>
         {/* Mobile backdrop */}
         {sidebarOpen && (
           <div
@@ -692,15 +645,14 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
         )}
 
         {/* Sidebar — full-screen overlay on mobile, inline on desktop */}
-        <aside className={`shrink-0 bg-paper-deep border-r border-rule flex flex-col py-3 overflow-hidden transition-all duration-200
+        <aside className={`shrink-0 bg-paper-deep border-r border-rule flex flex-col py-3 overflow-hidden ${sidebarSlides ? "transition-all duration-200" : ""}
           ${sidebarOpen
             ? "fixed inset-0 z-40 w-full overflow-y-auto overscroll-contain lg:relative lg:inset-auto lg:z-auto lg:w-64 xl:lg:w-80 lg:overflow-hidden"
             : "w-0 py-0 border-r-0 lg:w-0"
           }`}>
-        {isLoggedIn ? (<>
             {/* Mobile close button */}
             <div className="lg:hidden flex items-center justify-between px-4 pb-3 border-b border-rule mb-1">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-stone-500">Library</span>
+              <span className="font-display text-xl font-medium">Library</span>
               <button
                 onClick={() => setSidebarOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-full text-stone-600 hover:text-ink hover:bg-ink/5 transition-colors"
@@ -713,7 +665,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
 
             <button
               onClick={() => selectCategory(null)}
-              className={`flex items-center gap-2 pl-3 pr-3 py-1.5 text-sm w-full text-left transition-colors border-l-4 ${
+              className={`flex items-center gap-2 pl-3 pr-3 py-2.5 text-[15px] w-full text-left transition-colors border-l-4 ${
                 selectedCategoryId === null
                   ? "bg-white text-ink font-semibold border-l-ink"
                   : "text-stone-600 hover:bg-ink/5 border-l-transparent"
@@ -721,11 +673,11 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
             >
               <span className="w-2 h-2 rounded-full shrink-0 bg-ink/30" />
               <span className="flex-1">All songs</span>
-              <span className="font-mono text-[11px] tabular-nums text-stone-500 shrink-0">{songs.length}</span>
+              <span className="text-[13px] tabular-nums text-stone-500 shrink-0">{songs.length}</span>
             </button>
 
             <div className="flex items-center gap-2 px-4 pt-3 pb-1">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-stone-500">Setlists &amp; collections</span>
+              <span className="text-sm font-semibold text-stone-600">Setlists &amp; collections</span>
             </div>
 
 
@@ -760,7 +712,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                         handleDrop(e, cat.id);
                       }}
                       className={`group relative flex items-center gap-1 pl-3 pr-3 transition-all duration-100 border-l-4 ${
-                        dragSongId ? "py-3" : "py-1.5"
+                        dragSongId ? "py-3.5" : "py-2"
                       } ${
                         dragOverCatReorderId === cat.id
                           ? "bg-white ring-2 ring-inset ring-ink/30 border-l-transparent"
@@ -771,7 +723,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                           : dragCatId === cat.id
                           ? "opacity-40 border-l-transparent"
                           : selectedCategoryId === cat.id
-                          ? `bg-white ${getCatColor(cat.id, categories).sidebarSelected}`
+                          ? "bg-white border-l-ink"
                           : "hover:bg-ink/5 border-l-transparent"
                       }`}
                     >
@@ -832,7 +784,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                             className={`flex-1 flex items-center gap-2 text-left text-sm min-w-0 ${selectedCategoryId === cat.id ? "text-ink font-semibold" : "text-stone-600"}`}
                             title="Double-click to rename"
                           >
-                            <span className={`w-2 h-2 rounded-full shrink-0 ${getCatColor(cat.id, categories).dot}`} />
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: setlistTone(cat.id, categories) }} />
                             <span className="truncate">{cat.name}</span>
                             {children.length > 0 && (
                               <span
@@ -867,7 +819,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                       <button onClick={() => askDeleteCategory(cat)}
                         className="opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 pointer-coarse:px-2 pointer-coarse:py-1 text-stone-400 hover:text-red-600 transition-opacity shrink-0 text-base leading-none"
                         title="Delete">×</button>
-                      <span className="font-mono text-[11px] tabular-nums text-stone-500 shrink-0 min-w-[1.25rem] text-right">{totalCount}</span>
+                      <span className="text-[13px] tabular-nums text-stone-500 shrink-0 min-w-[1.25rem] text-right">{totalCount}</span>
                     </div>
 
                     {/* Subcategory rows + add input — wrapped in a tree-line container */}
@@ -904,7 +856,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                                 className={`flex-1 flex items-center gap-1.5 text-left text-xs truncate min-w-0 ${selectedCategoryId === sub.id ? "text-ink font-semibold" : "text-stone-600"}`}
                                 title="Double-click to rename"
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getCatColor(sub.id, categories).dot}`} />
+                                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: setlistTone(sub.id, categories) }} />
                                 {sub.name}
                               </button>
                             )}
@@ -918,7 +870,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                             <button onClick={() => askDeleteCategory(sub)}
                               className="opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 pointer-coarse:px-2 pointer-coarse:py-1 text-stone-400 hover:text-red-600 transition-opacity shrink-0 text-base leading-none"
                               title="Delete">×</button>
-                            <span className="font-mono text-[11px] tabular-nums text-stone-500 shrink-0 min-w-[1.25rem] text-right">{sub.songIds.length}</span>
+                            <span className="text-[13px] tabular-nums text-stone-500 shrink-0 min-w-[1.25rem] text-right">{sub.songIds.length}</span>
                           </div>
                         ))}
 
@@ -959,7 +911,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
                 </div>
               ) : (
                 <button onClick={() => setShowAddCategory(true)}
-                  className="flex items-center gap-2 w-full pl-3 pr-3 py-1.5 text-sm text-stone-500 hover:text-ink hover:bg-ink/5 transition-colors border-l-4 border-l-transparent mt-1"
+                  className="flex items-center gap-2 w-full pl-3 pr-3 py-2.5 text-[15px] text-stone-600 hover:text-ink hover:bg-ink/5 transition-colors border-l-4 border-l-transparent mt-1"
                 >
                   <span className="w-2 shrink-0 flex items-center justify-center text-base leading-none" aria-hidden>+</span>
                   Add a setlist
@@ -967,184 +919,20 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
               )}
 
             </div>
-          </>) : (
-            /* Guest — value-first create actions, account pitch below */
-            <div className="flex flex-col flex-1 px-4 py-6 gap-5 overflow-y-auto">
-
-              {/* Create actions — first */}
-              <div className="space-y-2.5">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-stone-500 px-1">Create a chord chart</p>
-
-                {/* Find with AI — primary */}
-                <Link
-                  href="/editor/new?start=search"
-                  onClick={atLimit ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-ink text-paper hover:bg-stone-700 transition-colors"
-                >
-                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <circle cx="11" cy="11" r="8" /><path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35" />
-                  </svg>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm">Find a song with AI</p>
-                    <p className="text-[11px] text-stone-300">Type a title — chords in seconds</p>
-                  </div>
-                </Link>
-
-                {/* Import */}
-                <Link
-                  href="/editor/new?start=import"
-                  onClick={atLimit ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-white text-ink border border-rule hover:border-ink/40 transition-colors"
-                >
-                  <svg className="w-4 h-4 shrink-0 text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 8-3-3m3 3 3-3" />
-                  </svg>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm">I already have chords</p>
-                    <p className="text-[11px] text-stone-500">Paste, or snap a photo</p>
-                  </div>
-                </Link>
-
-                {/* Try demo */}
-                <Link
-                  href="/editor/new?start=demo"
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-white text-ink border border-rule hover:border-ink/40 transition-colors"
-                >
-                  <svg className="w-4 h-4 shrink-0 text-stone-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 5v14l11-7z" />
-                  </svg>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm">Try the demo</p>
-                    <p className="text-[11px] text-stone-500">See a finished chart</p>
-                  </div>
-                </Link>
-              </div>
-
-              {/* Account pitch — secondary, below the value */}
-              <div className="rounded-lg border border-rule bg-white p-4 mt-auto">
-                <p className="text-sm font-semibold text-ink mb-2.5">Save your work</p>
-                <ul className="space-y-1.5 mb-3.5">
-                  {["Keep your charts forever", "Sync across all devices", "Build setlists for gigs"].map((b) => (
-                    <li key={b} className="flex items-baseline gap-2 text-xs text-stone-600">
-                      <span aria-hidden className="font-semibold text-chord">✓</span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/login"
-                  className="flex items-center justify-center gap-1.5 w-full text-sm font-semibold rounded-lg px-4 py-2.5 bg-ink text-paper hover:bg-stone-700 transition-colors"
-                >
-                  Create free account <span aria-hidden>→</span>
-                </Link>
-                <p className="text-center text-[11px] text-stone-500 mt-2">Free forever · No credit card</p>
-              </div>
-            </div>
-          )}
         </aside>
+        </>)}
 
         {/* Main content */}
-        <main className="flex-1 px-6 pt-3 pb-6 min-w-0 scroll-smooth">
-          <div>
-            {/* Sentinel: when this leaves the viewport the search bar is "stuck" */}
-            <div ref={sentinelRef} className="h-0" />
-            {/* Search + sort + count — sticky so it stays visible while scrolling */}
-            <div className={`sticky top-0 z-20 bg-paper ${searchBarStuck ? "pt-4" : "pt-0"} pb-4 -mx-6 px-6 border-b border-rule transition-[padding] duration-150 ${loading ? "invisible" : ""}`}>
-              <div className={`${COLUMN} flex items-center gap-3 flex-wrap`}>
-              <div className="relative w-full max-w-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none">
-                  <path d="M10.5 2a8.5 8.5 0 1 0 5.262 15.176l3.53 3.531a1 1 0 0 0 1.415-1.414l-3.53-3.53A8.5 8.5 0 0 0 10.5 2Zm-6.5 8.5a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0Z"/>
-                </svg>
-                <input
-                  ref={searchRef}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Escape") return;
-                    if (search) setSearch(""); else e.currentTarget.blur();
-                  }}
-                  placeholder="Search songs…"
-                  className="peer w-full text-sm bg-white border border-rule rounded-lg pl-9 pr-9 py-2 outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 transition-[border-color,box-shadow]"
-                />
-                {search ? (
-                  <button
-                    onClick={() => { setSearch(""); searchRef.current?.focus(); }}
-                    aria-label="Clear the search"
-                    title="Clear"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-md text-stone-400 hover:text-ink hover:bg-ink/5 transition-colors"
-                  >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                  </button>
-                ) : (
-                  /* The key that jumps here. Only where there is a keyboard to press it on. */
-                  <kbd aria-hidden className="hidden pointer-fine:flex absolute right-2 top-1/2 -translate-y-1/2 h-5 min-w-5 px-1 items-center justify-center rounded border border-rule bg-paper font-mono text-[11px] text-stone-500 pointer-events-none transition-opacity peer-focus:opacity-0">/</kbd>
-                )}
-              </div>
-              <div className="flex-1" />
-              {atLimit ? (
-                <button
-                  onClick={() => setShowUpgradeModal(true)}
-                  className="flex items-center gap-1.5 text-sm bg-white border border-rule text-stone-500 px-4 py-2 rounded-lg font-medium shrink-0 cursor-pointer hover:border-ink/40 hover:text-ink transition-colors"
-                  title={`Free plan limit: ${songLimit} songs`}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 shrink-0">
-                    <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/>
-                  </svg>
-                  New song
-                </button>
-              ) : (
-                <Link
-                  href="/editor/new"
-                  className="flex items-center gap-1.5 text-sm bg-ink text-paper hover:bg-stone-700 px-4 py-2 rounded-lg transition-colors font-semibold shrink-0"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 shrink-0">
-                    <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/>
-                  </svg>
-                  New song
-                </Link>
-              )}
-              {/* List / Grid toggle */}
-              {!loading && (
-                <div className="flex items-center gap-0.5 bg-white border border-rule rounded-lg p-0.5 shrink-0">
-                  <button onClick={() => setViewMode("list")} title="List view"
-                    className={`p-1.5 rounded-md transition-colors ${viewMode === "list" ? "bg-paper-deep text-stone-700" : "text-stone-400 hover:text-stone-600"}`}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                      <path d="M3 13h2v-2H3v2Zm0 4h2v-2H3v2Zm0-8h2V7H3v2Zm4 4h14v-2H7v2Zm0 4h14v-2H7v2ZM7 7v2h14V7H7Z"/>
-                    </svg>
-                  </button>
-                  <button onClick={() => setViewMode("grid")} title="Card view"
-                    className={`p-1.5 rounded-md transition-colors ${viewMode === "grid" ? "bg-paper-deep text-stone-700" : "text-stone-400 hover:text-stone-600"}`}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                      <path d="M3 3h8v8H3V3Zm0 10h8v8H3v-8Zm10-10h8v8h-8V3Zm0 10h8v8h-8v-8Z"/>
-                    </svg>
-                  </button>
-                </div>
-              )}
-              </div>
+        <main className="flex-1 min-w-0 px-4 sm:px-8 pb-24">
+          {loading ? (
+            <div className="flex items-center justify-center" style={{ height: "60vh" }}>
+              {/* The same rising notes as the wait for an AI import. */}
+              <WorkingNotes title="Loading your songs…" />
             </div>
-
-            <div className={COLUMN}>
-            {/* Plan limit banner */}
-            {!loading && atLimit && isLoggedIn && (
-              <div className="mt-4 flex items-center gap-3 rounded-lg border border-rule border-l-2 border-l-chord bg-white px-4 py-3">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-chord shrink-0">
-                  <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/>
-                </svg>
-                <p className="flex-1 text-sm text-stone-600">
-                  <strong className="font-semibold text-ink">Free plan limit reached.</strong> You can keep your existing songs, but need to upgrade to add more.
-                  {lockedSongIds.size > 0 && <span> Your {lockedSongIds.size} older song{lockedSongIds.size !== 1 ? "s are" : " is"} locked below.</span>}
-                </p>
-                <button
-                  onClick={() => setShowUpgradeModal(true)}
-                  className="shrink-0 text-sm font-semibold bg-ink text-paper hover:bg-stone-700 px-3 py-1.5 rounded-lg transition-colors"
-                >
-                  Upgrade
-                </button>
-              </div>
-            )}
-
+          ) : (
+          <div className={COLUMN}>
             {/* Guest song import banner — shown to logged-in users who have orphaned localStorage songs */}
-            {isLoggedIn && !loading && typeof window !== "undefined" && !sessionStorage.getItem("guestImportSnoozed") && (
+            {isLoggedIn && typeof window !== "undefined" && !sessionStorage.getItem("guestImportSnoozed") && (
               <GuestImportBanner
                 key={importBannerKey}
                 onImported={() => {
@@ -1157,549 +945,187 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
               />
             )}
 
-            {/* Categories discovery tip — 3+ songs, zero categories, once per device */}
-            {isLoggedIn && !loading && !categoriesTipDismissed && songs.length >= 3 && categories.length === 0 && (() => {
-              if (!categoriesTipFired.current) { categoriesTipFired.current = true; trackCategoriesTip("shown"); }
-              return (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 rounded-lg border border-rule border-l-2 border-l-chord bg-white px-4 py-3 mt-4">
-                  <span className="flex items-start sm:items-center gap-2.5 min-w-0 text-sm text-stone-600">
-                    <span>
-                      <strong className="font-semibold text-stone-800">Your songs can live in setlists.</strong>{" "}
-                      One for each gig, or collections for practice. Drag any song onto a setlist to file it.
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                    <button
-                      onClick={() => {
-                        trackCategoriesTip("clicked");
-                        setCategoriesTipDismissed(true);
-                        localStorage.setItem("categoriesTipDismissed", "1");
-                        setSidebarOpen(true);       // mobile: reveal the drawer
-                        setShowAddCategory(true);   // focus the "Add category" input
-                      }}
-                      className="bg-ink text-paper hover:bg-stone-700 font-semibold rounded-lg px-3 py-1.5 text-xs sm:text-sm transition-colors"
-                    >
-                      Create a setlist
-                    </button>
-                    <button
-                      onClick={() => {
-                        trackCategoriesTip("dismissed");
-                        setCategoriesTipDismissed(true);
-                        localStorage.setItem("categoriesTipDismissed", "1");
-                      }}
-                      aria-label="Dismiss"
-                      className="text-stone-400 hover:text-stone-600 px-1.5 py-1 transition-colors"
-                    >
-                      ✕
-                    </button>
-                  </span>
-                </div>
-              );
-            })()}
-
-            {!loading && songs.length > 0 && (
-              <div className="flex items-baseline gap-3 mt-6 min-w-0">
-                {selectedCategory && (
-                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 self-center ${getCatColor(selectedCategory.id, categories).dot}`} aria-hidden />
-                )}
-                <h1 className="font-display font-medium text-[28px] leading-tight tracking-[-0.02em] text-ink truncate">
-                  {selectedCategory ? selectedCategory.name : "All songs"}
-                </h1>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-stone-500 whitespace-nowrap">
-                  {filtered.length} {filtered.length === 1 ? "song" : "songs"}{search ? " found" : ""}
-                </span>
-              </div>
-            )}
-
-            {loading ? (
-              <div className="flex items-center justify-center pb-40" style={{ height: "50vh" }}>
-                {/* The same rising notes as the wait for an AI import. */}
-                <WorkingNotes title="Loading your songs…" />
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="text-center py-24 text-stone-400">
-                {songs.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-24 px-6">
-                    <div className="text-6xl mb-6 select-none text-chord" aria-hidden>𝄞</div>
-                    <h2 className="font-display font-medium text-3xl tracking-[-0.02em] text-ink mb-2">Your library is empty</h2>
-                    <p className="text-sm text-stone-400 mb-8 max-w-xs text-center leading-relaxed">
-                      Search any song by name and artist — AI will build a chord sheet in seconds.
-                    </p>
-                    <Link href="/editor/new"
-                      className="bg-ink text-paper hover:bg-stone-700 px-6 py-3 rounded-lg text-sm font-semibold transition-colors">
-                      Add your first song <span aria-hidden>→</span>
-                    </Link>
-                  </div>
-                ) : selectedCategoryId && !search ? (
-                  /* Named category is empty — show drag hint */
-                  (() => {
-                    const catName = categories.find((c) => c.id === selectedCategoryId)?.name ?? "this category";
-                    return (
-                      <div className="flex flex-col items-center gap-4">
-                        {/* Drag illustration */}
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48" fill="none" className="w-20 h-12 text-stone-300">
-                          {/* Song pill on the right */}
-                          <rect x="44" y="10" width="32" height="14" rx="7" fill="currentColor"/>
-                          <rect x="48" y="14" width="16" height="3" rx="1.5" fill="white" opacity="0.7"/>
-                          <rect x="48" y="19" width="10" height="2" rx="1" fill="white" opacity="0.5"/>
-                          {/* Arrow pointing left */}
-                          <path d="M38 17 L14 17 M14 17 L20 12 M14 17 L20 22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                          {/* Target folder/category on the left */}
-                          <rect x="2" y="8" width="10" height="8" rx="2" fill="currentColor" opacity="0.5"/>
-                          <rect x="2" y="14" width="10" height="8" rx="2" fill="currentColor" opacity="0.8"/>
-                        </svg>
-                        <div>
-                          <p className="font-display text-2xl tracking-[-0.02em] text-ink">Nothing in {catName} yet</p>
-                          <p className="text-sm mt-2 text-stone-500 max-w-sm mx-auto">Go to <span className="font-medium text-stone-500">All songs</span>, then drag a song and drop it onto this setlist in the sidebar.</p>
-                        </div>
-                      </div>
-                    );
-                  })()
-                ) : search ? (
-                  /* Search returned nothing */
-                  <div className="flex flex-col items-center gap-3">
-                    <p className="font-display text-2xl tracking-[-0.02em] text-ink max-w-full truncate">Nothing matches &ldquo;{search}&rdquo;</p>
-                    <p className="text-sm text-stone-500">
-                      Titles and artists are searched{selectedCategory ? <>, here in {selectedCategory.name} only</> : null}.
-                    </p>
-                    <button
-                      onClick={() => { setSearch(""); searchRef.current?.focus(); }}
-                      className="text-sm font-semibold text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors"
-                    >
-                      Clear the search
-                    </button>
-                  </div>
-                ) : (
-                  <p className="text-sm">No songs match your filter.</p>
-                )}
-              </div>
-            ) : viewMode === "grid" ? (
-              /* ── Card / Grid view ─────────────────────────────────────── */
-              <div key={`${selectedCategoryId}-${search}`} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-4 song-list-enter">
-                {filtered.map((song) => {
-                  const encoded = encodeSong({ id: song.id, title: song.title, artist: song.artist, lines: song.lines, style: song.style, semitones: song.semitones || undefined });
-                  const editUrl = `/editor/new?song=${encoded}`;
-                  const viewUrl = `/view?song=${encoded}`;
-                  const isDuplicating = duplicatingId === song.id;
-                  // The song's own colours, where they can be read on its page colour.
-                  const cardBg = song.style?.background ?? "#f2ecdf";
-                  const titleColor = readableOn(cardBg, song.style?.title?.color);
-                  const ownArtist = song.style?.artist?.color;
-                  const artistColor = readableOn(cardBg, ownArtist);
-                  const keyColor = readableOn(cardBg, song.style?.chords?.color ?? "#4f46e5");
-                  const cardKey = songKeys.get(song.id);
-
-                  const isLocked = lockedSongIds.has(song.id);
-
-                  return (
-                    <div
-                      key={song.id}
-                      draggable={isLoggedIn && !isLocked}
-                      onDragStart={(e) => !isLocked && handleDragStart(e, song.id)}
-                      onDragEnd={handleDragEnd}
-                      className={`group relative rounded-xl border overflow-hidden bg-white transition-all ${
-                        isLocked
-                          ? "opacity-50 border-rule hover:opacity-70 hover:border-ink/30 cursor-pointer"
-                          : "border-rule hover:shadow-md"
-                      } ${dragSongId === song.id ? "opacity-40" : ""}`}
-                      onClick={isLocked ? () => setShowUpgradeModal(true) : undefined}
-                    >
-                      {/* Lock overlay for grid cards */}
-                      {isLocked && (
-                        <div className="absolute top-2 left-2 z-10 pointer-events-none">
-                          <div className="bg-ink rounded-full p-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-paper">
-                              <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/>
-                            </svg>
-                          </div>
-                        </div>
-                      )}
-                      {/* Coloured top area */}
-                      <Link href={isLocked ? "#" : viewUrl} onClick={isLocked ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined} className="block">
-                        <div className="relative px-4 pt-4 pb-9 min-h-[112px]" style={{ backgroundColor: cardBg }}>
-                          <p className="font-display text-[19px] font-medium leading-snug tracking-[-0.01em] line-clamp-2" style={{ color: titleColor }}>
-                            {song.title || "Untitled song"}
-                          </p>
-                          {song.artist && (
-                            <p className="text-xs mt-1 truncate" style={{ color: artistColor, opacity: artistColor === ownArtist ? 1 : 0.7 }}>
-                              {song.artist}
-                            </p>
-                          )}
-                          {cardKey && (
-                            <span className="absolute left-4 bottom-3 font-mono text-xs font-semibold" style={{ color: keyColor }} title={`Key of ${cardKey}`}>
-                              {cardKey}
-                            </span>
-                          )}
-                        </div>
-                      </Link>
-
-                      {/* Meta bar */}
-                      <div className="px-4 py-2 border-t border-rule flex items-center gap-2 min-h-[36px]">
-                        <span className="text-xs text-stone-500" title={formatDate(song.updatedAt)}>{editedLabel(song.updatedAt)}</span>
-                        <div className="flex-1" />
-                        {/* Category colour dots */}
-                        <div className="flex gap-1">
-                          {song.categoryIds.slice(0, 4).map((catId) => (
-                            <span key={catId} className={`w-2 h-2 rounded-full shrink-0 ${getCatColor(catId, categories).dot}`} />
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Hover action overlay — top-right corner */}
-                      <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link href={editUrl} title="Edit"
-                          className="p-1.5 rounded-lg bg-white/90 backdrop-blur shadow-sm text-stone-500 hover:text-ink transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.08a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
-                          </svg>
-                        </Link>
-                        {song.source === "db" && (
-                          <button onClick={() => handleDuplicate(song)} disabled={isDuplicating} title="Duplicate"
-                            className="p-1.5 rounded-lg bg-white/90 backdrop-blur shadow-sm text-stone-500 hover:text-ink transition-colors disabled:opacity-30">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                              <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/>
-                            </svg>
-                          </button>
-                        )}
-                        <button onClick={() => setConfirmDelete({ id: song.id, title: song.title, source: song.source })} title="Delete permanently"
-                          className="p-1.5 rounded-lg bg-white/90 backdrop-blur shadow-sm text-stone-500 hover:text-red-500 transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                            <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              /* ── List view (default) ──────────────────────────────────── */
-              <div key={`${selectedCategoryId}-${search}`} className="bg-white rounded-lg border border-rule overflow-hidden mt-3 song-list-enter">
-                {/* Column headers. The columns share the row's widths: a fixed
-                    tile, title and setlists in proportion, then fixed ends —
-                    so on a wide screen the title is not a screen away from
-                    everything else. */}
-                <div className="sticky top-0 z-10 flex items-center gap-4 px-5 py-2 border-b border-rule bg-paper-deep font-mono text-[11px] font-medium text-stone-600 uppercase tracking-[0.16em]">
-                  {isLoggedIn && <div className="w-3 shrink-0" />}
-                  <span className="w-10 shrink-0 text-center">Key</span>
-                  <div className={`min-w-0 flex items-center gap-4 ${isLoggedIn ? "flex-[5]" : "flex-1"}`}>
-                    <button onClick={() => handleSortClick("title")} className="flex items-center gap-1 uppercase tracking-[0.16em] hover:text-ink transition-colors">
-                      Song <SortMark active={sortBy === "title"} dir={sortDir} />
-                    </button>
-                    <button onClick={() => handleSortClick("artist")} className="flex items-center gap-1 uppercase tracking-[0.16em] text-stone-500 hover:text-ink transition-colors">
-                      Artist <SortMark active={sortBy === "artist"} dir={sortDir} />
-                    </button>
-                  </div>
-                  {isLoggedIn && <span className="hidden lg:block flex-[4] min-w-0">Setlists</span>}
-                  <button onClick={() => handleSortClick("date")} className="hidden md:flex w-[104px] shrink-0 items-center gap-1 uppercase tracking-[0.16em] hover:text-ink transition-colors">
-                    Edited <SortMark active={sortBy === "date"} dir={sortDir} />
+            {songs.length === 0 ? <EmptyLibrary signedIn={isLoggedIn} /> : (<>
+            {/* ── One notice at a time, the most pressing first ── */}
+            {atLimit ? (
+              <Notice
+                title={lockedSongIds.size > 0 ? `${lockedSongIds.size} ${lockedSongIds.size === 1 ? "song is" : "songs are"} locked` : `Your ${songLimit} free songs are in use`}
+                action={<button type="button" onClick={() => setShowUpgradeModal(true)} className={BTN_MAIN}>Get unlimited songs</button>}
+              >
+                {lockedSongIds.size > 0
+                  ? <>The free plan keeps {songLimit} songs open. Pro opens all of them, and nothing has been deleted.</>
+                  : <>To add another, go Pro. The first 7 days are free.</>}
+              </Notice>
+            ) : !isLoggedIn ? (
+              <Notice
+                title="Your songs are saved in this browser only"
+                action={<Link href="/login?next=/songs&from=save" className={BTN_MAIN}>Create free account</Link>}
+              >
+                A free account keeps them safe, opens them on your other devices and gives you setlists.
+              </Notice>
+            ) : !categoriesTipDismissed && songs.length >= 3 && categories.length === 0 ? (
+              <Notice
+                title="Playing a gig, or practising a set?"
+                action={(
+                  <button type="button" className={BTN_MAIN} onClick={() => { trackCategoriesTip("clicked"); dismissTip(); setSidebarOpen(true); setShowAddCategory(true); }}>
+                    Make a setlist
                   </button>
-                  <div className="xl:pointer-fine:hidden w-7 shrink-0" />
-                  <div className="hidden xl:pointer-fine:block w-[150px] shrink-0 ml-4" />
-                </div>
-                {filtered.map((song, idx) => {
-                  const encoded = encodeSong({ id: song.id, title: song.title, artist: song.artist, lines: song.lines, style: song.style, semitones: song.semitones || undefined });
-                  const editUrl = `/editor/new?song=${encoded}`;
-                  const viewUrl = `/view?song=${encoded}`;
-                  const isDuplicating = duplicatingId === song.id;
+                )}
+                onDismiss={() => { trackCategoriesTip("dismissed"); dismissTip(); }}
+              >
+                Put songs in order in a setlist, press play, and the next one is always a tap away.
+              </Notice>
+            ) : null}
 
-                  const titleColor = "#1c1917";
-                  const artistColor = "#78716c";
-                  const isReorderTarget = dragOverSongId === song.id;
+            {/* ── What is on screen, and the main thing to do with it ── */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-4 pt-8">
+              <h1 className="flex min-w-0 flex-1 basis-48 items-baseline gap-3 font-display text-[2rem] font-medium leading-tight tracking-[-0.022em] sm:text-[2.75rem]">
+                <span className="line-clamp-2 [overflow-wrap:anywhere]">{selectedCategory ? selectedCategory.name : "Your songs"}</span>
+                <span className="shrink-0 font-sans text-base font-normal tracking-normal text-stone-600">
+                  {isLoggedIn && songLimit !== null && !selectedCategory && !search && !atLimit
+                    ? `${songs.length} of ${songLimit} free`
+                    : `${filtered.length} ${filtered.length === 1 ? "song" : "songs"}`}
+                </span>
+              </h1>
+              {selectedCategory ? (
+                <>
+                  <button type="button" onClick={() => setAddingSongs(true)} className={BTN_LINE}>Add songs</button>
+                  {firstToPlay && (
+                    <Link href={playUrl(firstToPlay)} className={BTN_MAIN}>
+                      <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden><path d="M6.5 3.9v12.2a.9.9 0 0 0 1.4.75l9-6.1a.9.9 0 0 0 0-1.5l-9-6.1a.9.9 0 0 0-1.4.75z" /></svg>
+                      Play setlist
+                    </Link>
+                  )}
+                </>
+              ) : atLimit ? (
+                <button type="button" onClick={() => setShowUpgradeModal(true)} className={BTN_LINE} title={`Free plan limit: ${songLimit} songs`}>New song</button>
+              ) : (
+                <Link href="/editor/new" className={BTN_MAIN}>New song</Link>
+              )}
+            </div>
 
+            {/* On a small screen the setlists are behind the menu button, so the
+                way to them is here as well. */}
+            {isLoggedIn && topSetlists.length > 0 && (
+              <nav aria-label="Setlists" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:hidden">
+                {[{ id: null, name: "All songs" }, ...topSetlists].map((c) => (
+                  <button
+                    key={c.id ?? "all"} type="button" aria-pressed={selectedCategoryId === c.id} onClick={() => selectCategory(c.id)}
+                    className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[15px] ${selectedCategoryId === c.id ? "border-ink bg-ink text-paper" : "border-rule bg-white text-ink"}`}
+                  >
+                    {c.id && <span className="h-2.5 w-2.5 rounded-full" style={{ background: setlistTone(c.id, categories) }} />}
+                    {c.name}
+                  </button>
+                ))}
+              </nav>
+            )}
 
-                  // Quick-info stats (computed once per row)
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  const allLines = (song.lines as any[]) ?? [];
-                  const lyricLines = allLines.filter((l) => l.type === "lyric");
-                  const lineCount  = lyricLines.length;
-                  const chordCount = allLines.reduce((n: number, l: any) => n + (l.chords?.length ?? 0), 0);
-                  const wordCount  = lyricLines.reduce((n: number, l: any) => {
-                    const t = (l.text ?? "").trim();
-                    return n + (t ? t.split(/\s+/).length : 0);
-                  }, 0);
-                  const firstChord = allLines.find((l: any) => l.chords?.length > 0)?.chords?.[0]?.chord ?? null;
-
-                  const isLocked = lockedSongIds.has(song.id);
-
-                  return (
-                    <React.Fragment key={song.id}>
-                    <div
-                      draggable={isLoggedIn && !isLocked}
-                      onDragStart={(e) => !isLocked && handleDragStart(e, song.id)}
-                      onDragEnd={handleDragEnd}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        if (dragSongId && dragSongId !== song.id) {
-                          setDragOverSongId(song.id);
-                        }
-                      }}
-                      onDragLeave={() => setDragOverSongId(null)}
-                      onDrop={(e) => handleDropOnSong(e, song.id)}
-                      onClick={() => isLocked ? setShowUpgradeModal(true) : (window.location.href = viewUrl)}
-                      className={`group relative flex items-center gap-4 px-5 py-2.5 transition-colors cursor-pointer ${
-                        isLocked ? "opacity-50 hover:opacity-70 hover:bg-paper" : "hover:bg-paper"
-                      } ${
-                        idx !== 0 || expandedSongId !== null ? "border-t border-rule" : ""
-                      } ${dragSongId === song.id ? "opacity-40" : ""} ${
-                        isReorderTarget ? "ring-2 ring-inset ring-chord" : ""
-                      }`}
-                    >
-                      {/* Lock icon for over-limit songs */}
-                      {isLocked && (
-                        <div className="absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-ink">
-                            <path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"/>
-                          </svg>
-                        </div>
-                      )}
-
-                      {/* Drag handle */}
-                      {isLoggedIn && (
-                        <div className="w-3 shrink-0 text-stone-200 group-hover:text-stone-500 cursor-grab active:cursor-grabbing transition-colors select-none text-sm leading-none">
-                          ⠿
-                        </div>
-                      )}
-
-                      {/* The song's key, on the song's own colours: page colour
-                          behind, chord colour for the letter. It is the row's
-                          one picture of how the song looks (the list is not
-                          sent the background pictures). */}
-                      <span
-                        className="shrink-0 w-10 h-10 rounded-lg border border-ink/10 flex items-center justify-center font-mono text-xs font-semibold"
-                        style={{ background: song.style?.background ?? "#ffffff", color: readableOn(song.style?.background ?? "#ffffff", song.style?.chords?.color ?? "#4f46e5", 2.5) }}
-                        title={songKeys.get(song.id) ? `Key of ${songKeys.get(song.id)}` : "No chords yet"}
-                      >
-                        {songKeys.get(song.id) ?? "–"}
-                      </span>
-
-                      {/* Title, with the artist under it */}
-                      <div className={`min-w-0 ${isLoggedIn ? "flex-[5]" : "flex-1"}`}>
-                        <Link
-                          href={isLocked ? "#" : viewUrl}
-                          onClick={isLocked ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined}
-                          className="block min-w-0 group/title"
-                        >
-                          <div className="font-display text-[17px] leading-snug font-medium tracking-[-0.01em] truncate group-hover/title:underline underline-offset-4 decoration-ink/30" style={{ color: titleColor }}>
-                            {song.title
-                              ? song.title
-                              : song.artist
-                              ? <span className="italic" style={{ color: "#78716c" }}>{song.artist}</span>
-                              : <span className="italic" style={{ color: "#a8a29e" }}>Untitled song</span>}
-                          </div>
-                          {song.title && song.artist && (
-                            <div className="text-xs truncate" style={{ color: artistColor }}>
-                              {song.artist}
-                            </div>
-                          )}
-                        </Link>
-                      </div>
-
-                      {/* Setlist chips */}
-                      {isLoggedIn && (
-                        <div className="hidden lg:flex flex-nowrap gap-1 flex-[4] min-w-0 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                          {song.categoryIds.map((catId) => {
-                            const cat = categories.find((c) => c.id === catId);
-                            if (!cat) return null;
-                            const color = getCatColor(catId, categories);
-                            return (
-                              <span key={catId} className={`group/chip ${CHIP} gap-1 pl-1.5 pr-2.5`}>
-                                {/* The dot is the setlist's colour; under the pointer
-                                    it becomes the way out of the setlist. On a touch
-                                    screen it stays a dot: removing is in the row's menu. */}
-                                <button
-                                  onClick={() => handleRemoveFromCategory(song.id, catId)}
-                                  className="relative shrink-0 w-4 h-4 flex items-center justify-center rounded-full hover:bg-ink/10 pointer-coarse:pointer-events-none"
-                                  title={`Remove from ${cat.name}`}
-                                  aria-label={`Remove from ${cat.name}`}
-                                >
-                                  <span className={`w-1.5 h-1.5 rounded-full ${color.dot} transition-opacity group-hover/chip:opacity-0`} />
-                                  <span className="absolute inset-0 flex items-center justify-center text-[13px] leading-none text-stone-600 opacity-0 transition-opacity group-hover/chip:opacity-100" aria-hidden>×</span>
-                                </button>
-                                {cat.name}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Last edited */}
-                      <div className="hidden md:block w-[104px] shrink-0 text-xs text-stone-500 whitespace-nowrap" title={formatDate(song.updatedAt)}>
-                        {editedLabel(song.updatedAt)}
-                      </div>
-
-                      {/* ⋯ / × button — visible below xl, for all users */}
-                      <button
-                        className="xl:pointer-fine:hidden shrink-0 p-1.5 rounded-md text-stone-400 hover:text-stone-700 hover:bg-paper-deep transition-colors"
-                        title={expandedSongId === song.id ? "Close" : "More options"}
-                        onClick={(e) => { e.stopPropagation(); setExpandedSongId(expandedSongId === song.id ? null : song.id); setCatPickerSongId(null); }}
-                      >
-                        {expandedSongId === song.id ? (
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                            <path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-                          </svg>
-                        )}
+            {/* ── Finding ── */}
+            <div className="sticky top-0 z-20 -mx-4 mt-3 flex items-center gap-2 bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:gap-3 sm:px-8">
+              <div className="relative min-w-0 flex-1 sm:max-w-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-500" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>
+                <input
+                  ref={searchRef}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== "Escape") return;
+                    if (search) setSearch(""); else e.currentTarget.blur();
+                  }}
+                  placeholder={selectedCategory ? "Search this setlist" : "Search your songs"}
+                  aria-label="Search your songs"
+                  className="peer h-11 w-full rounded-full border border-rule bg-white pl-11 pr-10 outline-none transition-[border-color,box-shadow] placeholder:text-stone-500 focus:border-chord focus:ring-2 focus:ring-chord/20"
+                />
+                {search ? (
+                  <button onClick={() => { setSearch(""); searchRef.current?.focus(); }} aria-label="Clear the search" className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-stone-600 hover:bg-ink/5 hover:text-ink">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" viewBox="0 0 24 24" aria-hidden><path d="M6 18 18 6M6 6l12 12" /></svg>
+                  </button>
+                ) : (
+                  /* The key that jumps here. Only where there is a keyboard to press it on. */
+                  <kbd aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 hidden h-6 min-w-6 -translate-y-1/2 items-center justify-center rounded-md border border-rule bg-paper px-1 text-[13px] text-stone-600 peer-focus:opacity-0 pointer-fine:flex">/</kbd>
+                )}
+              </div>
+              {!selectedCategory && (
+                <>
+                  <span className="hidden flex-1 sm:block" />
+                  <label className="relative shrink-0">
+                    <span className="sr-only">Sort by</span>
+                    <select value={sortBy ?? ""} onChange={(e) => setSortBy((e.target.value || null) as typeof sortBy)} className="h-11 w-11 cursor-pointer appearance-none rounded-full border border-rule bg-white text-[15px] text-transparent outline-none focus-visible:ring-2 focus-visible:ring-chord/40 sm:w-auto sm:pl-4 sm:pr-10 sm:text-ink [&>option]:text-ink">
+                      <option value="">{isLoggedIn ? "My order" : "Newest first"}</option>
+                      {isLoggedIn && <option value="date">Last edited</option>}
+                      <option value="title">Title</option>
+                      <option value="artist">Artist</option>
+                    </select>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2" aria-hidden><path d="M8 5v14m0 0-3-3m3 3 3-3M16 19V5m0 0-3 3m3-3 3 3" /></svg>
+                  </label>
+                  <div role="group" aria-label="Show as" className="flex h-11 shrink-0 items-center rounded-full border border-rule bg-white p-1">
+                    {(["grid", "list"] as const).map((v) => (
+                      <button key={v} type="button" onClick={() => chooseView(v)} aria-pressed={viewMode === v} aria-label={v === "grid" ? "Cards" : "List"} title={v === "grid" ? "Cards" : "List"} className={`grid h-9 w-9 cursor-pointer place-items-center rounded-full transition-colors sm:w-10 ${viewMode === v ? "bg-ink text-paper" : "text-stone-600 hover:text-ink"}`}>
+                        <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden><path d={v === "grid" ? "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" : "M4 5h16v3H4V5Zm0 5.5h16v3H4v-3ZM4 16h16v3H4v-3Z"} /></svg>
                       </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
 
-                      {/* Actions — always in sight, quiet until the row is under the
-                          pointer. A click on the row plays the song, so Edit must
-                          not be something you only find by hovering. */}
-                      <div className="hidden xl:pointer-fine:flex shrink-0 items-center justify-end ml-4 w-[150px] opacity-55 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center gap-0 rounded-lg p-0.5 border border-transparent group-hover:bg-paper-deep group-hover:border-rule transition-colors duration-150">
-                        {/* View — locked songs route to the upgrade modal */}
-                        <Link href={isLocked ? "#" : viewUrl} title="View"
-                          onClick={isLocked ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined}
-                          className="p-1.5 rounded-md text-stone-500 hover:text-ink hover:bg-white transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5ZM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
-                          </svg>
-                        </Link>
-                        {/* Edit */}
-                        <Link href={isLocked ? "#" : editUrl} title="Edit"
-                          onClick={isLocked ? (e) => { e.preventDefault(); setShowUpgradeModal(true); } : undefined}
-                          className="p-1.5 rounded-md text-stone-500 hover:text-ink hover:bg-white transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.08a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
-                          </svg>
-                        </Link>
-                        {/* Duplicate */}
-                        {song.source === "db" && !isLocked && (
-                          <button onClick={() => handleDuplicate(song)} disabled={isDuplicating}
-                            title="Duplicate"
-                            className="p-1.5 rounded-md text-stone-500 hover:text-ink hover:bg-white transition-colors disabled:opacity-30">
-                            {isDuplicating ? (
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 animate-spin">
-                                <path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/>
-                              </svg>
-                            ) : (
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                                <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/>
-                              </svg>
-                            )}
-                          </button>
-                        )}
-                        {/* Remove from category */}
-                        {selectedCategoryId && (
-                          <button onClick={() => handleRemoveFromCategory(song.id, selectedCategoryId)}
-                            title="Remove from this setlist"
-                            className="p-1.5 rounded-md text-stone-500 hover:text-ink hover:bg-white transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                              <path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-4 8H8v-2h8v2Z"/>
-                            </svg>
-                          </button>
-                        )}
-                        {/* Delete */}
-                        <button onClick={() => setConfirmDelete({ id: song.id, title: song.title, source: song.source })}
-                          title="Delete song permanently"
-                          className="p-1.5 rounded-md text-stone-500 hover:text-red-500 hover:bg-white transition-colors">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                            <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/>
-                          </svg>
-                        </button>
-                        </div>
-                      </div>{/* end actions */}
-                    </div>
-
-                    {/* Expanded panel — edit/duplicate/delete + categories (< xl only, all users) */}
-                    {expandedSongId === song.id && (
-                      <div className="xl:pointer-fine:hidden border-t border-rule bg-paper px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                        {/* Action buttons */}
-                        <div className="flex items-center gap-2 flex-wrap mb-2">
-                          <Link href={isLocked ? "#" : editUrl}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-rule text-stone-700 hover:border-ink/40 hover:text-ink transition-colors shadow-sm"
-                            onClick={isLocked
-                              ? (e) => { e.preventDefault(); setExpandedSongId(null); setShowUpgradeModal(true); }
-                              : () => setExpandedSongId(null)}>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25Zm17.71-10.08a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
-                            </svg>
-                            Edit
-                          </Link>
-                          {song.source === "db" && !isLocked && (
-                            <button
-                              onClick={() => { handleDuplicate(song); setExpandedSongId(null); }}
-                              disabled={isDuplicating}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-rule text-stone-700 hover:border-ink/40 hover:text-ink transition-colors shadow-sm disabled:opacity-40">
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                                <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/>
-                              </svg>
-                              Duplicate
-                            </button>
-                          )}
-                          <button
-                            onClick={() => { setConfirmDelete({ id: song.id, title: song.title, source: song.source }); setExpandedSongId(null); }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-rule text-red-500 hover:border-red-300 hover:bg-red-50 transition-colors shadow-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5">
-                              <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/>
-                            </svg>
-                            Delete
-                          </button>
-                        </div>
-                        {/* Categories + add picker */}
-                        {isLoggedIn && (
-                          <div className="mt-2">
-                            <div className="flex flex-wrap gap-1 mb-1.5">
-                              {song.categoryIds.map((catId) => {
-                                const cat = categories.find((c) => c.id === catId);
-                                if (!cat) return null;
-                                const color = getCatColor(catId, categories);
-                                return (
-                                  <span key={catId} className={`${CHIP} gap-1.5 pl-2.5 pr-1`}>
-                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${color.dot}`} aria-hidden />
-                                    {cat.name}
-                                    <button onClick={() => handleRemoveFromCategory(song.id, catId)} aria-label={`Remove from ${cat.name}`} className="w-5 h-5 -my-0.5 flex items-center justify-center rounded-full text-stone-400 hover:text-ink hover:bg-ink/10 text-sm leading-none transition-colors">×</button>
-                                  </span>
-                                );
-                              })}
-                              <button
-                                onClick={() => setCatPickerSongId(catPickerSongId === song.id ? null : song.id)}
-                                className="inline-flex items-center gap-0.5 text-xs px-2.5 py-0.5 rounded-full bg-white text-stone-600 hover:text-ink transition-colors border border-dashed border-stone-300 hover:border-ink/50"
-                              >
-                                + Setlist
-                              </button>
-                            </div>
-                            {catPickerSongId === song.id && (
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {categories.filter((c) => !song.categoryIds.includes(c.id)).map((cat) => {
-                                  const color = getCatColor(cat.id, categories);
-                                  return (
-                                    <button
-                                      key={cat.id}
-                                      onClick={async () => {
-                                        setSongs((prev) => prev.map((s) => s.id === song.id ? { ...s, categoryIds: [...s.categoryIds, cat.id] } : s));
-                                        setCategories((prev) => prev.map((c) => c.id === cat.id ? { ...c, songIds: [...c.songIds, song.id] } : c));
-                                        setCatPickerSongId(null);
-                                        await addSongToCategory(cat.id, song.id);
-                                      }}
-                                      className={`${CHIP} gap-1.5 px-2.5 hover:border-ink/40 hover:text-ink transition-colors`}
-                                    >
-                                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${color.dot}`} aria-hidden />
-                                      {cat.name}
-                                    </button>
-                                  );
-                                })}
-                                {categories.filter((c) => !song.categoryIds.includes(c.id)).length === 0 && (
-                                  <span className="text-xs text-stone-400">In every setlist already</span>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    </React.Fragment>
+            {/* ── The songs ── */}
+            {filtered.length === 0 ? (
+              <div className="mx-auto max-w-md py-20 text-center">
+                {search ? (
+                  <>
+                    <p className="font-display text-3xl font-medium tracking-[-0.02em] [overflow-wrap:anywhere]">Nothing matches &ldquo;{search}&rdquo;</p>
+                    <p className="mb-6 mt-3 text-stone-600">Titles and artists are searched{selectedCategory ? <>, here in {selectedCategory.name} only</> : null}.</p>
+                    <button type="button" onClick={() => { setSearch(""); searchRef.current?.focus(); }} className={BTN_LINE}>Clear the search</button>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-display text-3xl font-medium tracking-[-0.02em]">Nothing in {selectedCategory?.name ?? "here"} yet</p>
+                    <p className="mb-6 mt-3 text-stone-600">Pick the songs, put them in order, and play them one after the other.</p>
+                    <button type="button" onClick={() => setAddingSongs(true)} className={BTN_MAIN}>Add songs</button>
+                  </>
+                )}
+              </div>
+            ) : asCards ? (
+              <ul key={search} className="song-list-enter mt-3 grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-5 gap-y-7">
+                {filtered.map((song, idx) => <SongCard key={song.id} {...partsOf(song, idx)} />)}
+              </ul>
+            ) : (
+              <ul key={`${selectedCategoryId}-${search}`} className="song-list-enter mt-2 space-y-1 sm:-mx-2">
+                {filtered.map((song, idx) => {
+                  const parts = partsOf(song, idx);
+                  return (
+                    <SongRow
+                      key={song.id}
+                      {...parts}
+                      place={selectedCategory && !search ? idx + 1 : undefined}
+                      showSetlists={!selectedCategory && categories.length > 0}
+                      target={dragOverSongId === song.id}
+                      drag={canReorder ? {
+                        ...parts.drag,
+                        onDragOver: (e) => { e.preventDefault(); if (dragSongId && dragSongId !== song.id) setDragOverSongId(song.id); },
+                        onDragLeave: () => setDragOverSongId(null),
+                        onDrop: (e) => handleDropOnSong(e, song.id),
+                      } : parts.drag}
+                    />
                   );
                 })}
-              </div>
+              </ul>
             )}
-            </div>
+            </>)}
           </div>
+          )}
         </main>
       </div>
+
+      {addingSongs && selectedCategory && (
+        <AddSongs
+          setlist={selectedCategory}
+          songs={songs.filter((s) => !lockedSongIds.has(s.id))}
+          onToggle={(id) => toggleInSetlist(id, selectedCategory.id)}
+          onClose={closeAddSongs}
+        />
+      )}
 
       {/* Upgrade modal */}
       {showUpgradeModal && (
@@ -1731,14 +1157,14 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
               {isLoggedIn ? (
                 <Link
                   href="/pricing"
-                  className="flex-1 px-4 py-2 text-sm font-semibold bg-ink text-paper hover:bg-stone-700 rounded-lg transition-colors text-center"
+                  className="flex-1 px-4 py-2 text-sm font-semibold bg-ink text-paper hover:bg-chord rounded-full transition-colors text-center"
                 >
                   Start free trial →
                 </Link>
               ) : (
                 <Link
                   href="/login?next=/pricing&from=save"
-                  className="flex-1 px-4 py-2 text-sm font-semibold bg-ink text-paper hover:bg-stone-700 rounded-lg transition-colors text-center"
+                  className="flex-1 px-4 py-2 text-sm font-semibold bg-ink text-paper hover:bg-chord rounded-full transition-colors text-center"
                 >
                   Create free account →
                 </Link>
@@ -1808,7 +1234,7 @@ export default function SongLibraryPage({ isLoggedIn, userName, userImage, songL
         </div>
       )}
 
-      <ScrollToTop tone="ink" />
+      <ScrollToTop tone="ink" late />
 
       {/* Toast notification */}
       <div

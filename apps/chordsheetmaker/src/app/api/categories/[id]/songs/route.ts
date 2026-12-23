@@ -17,9 +17,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   ]);
   if (!category || !song) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  // Last in the running order. Without a place of its own every added song got
+  // 0, and jumped to the top of the setlist the next time it was opened.
   await prisma.$executeRaw`
-    INSERT INTO "SongCategory" ("songId", "categoryId")
-    VALUES (${songId}, ${categoryId})
+    INSERT INTO "SongCategory" ("songId", "categoryId", "order")
+    SELECT ${songId}, ${categoryId}, COALESCE(MAX("order"), -1) + 1
+    FROM "SongCategory" WHERE "categoryId" = ${categoryId}
     ON CONFLICT DO NOTHING
   `;
 
@@ -59,6 +62,10 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
   const { id: categoryId } = await params;
   const { songId } = await req.json();
+
+  // Only from a setlist of their own.
+  const category = await prisma.category.findFirst({ where: { id: categoryId, userId: session.user.id }, select: { id: true } });
+  if (!category) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   await prisma.songCategory.deleteMany({ where: { songId, categoryId } });
   return NextResponse.json({ ok: true });

@@ -1,0 +1,26 @@
+/* The song search field and the row of other ways in under it. Colours come from
+   --s-… when it stands in a song's scene, and are paper and ink otherwise. */
+.lp-search {
+  display: flex; align-items: center; width: 100%; max-width: 33rem; padding: 0.375rem;
+  background: #fff; color: #1c1917; border-radius: 999px;
+  box-shadow: 0 0 0 1px rgb(28 25 23 / 0.14), 0 18px 40px -20px rgb(0 0 0 / 0.5);
+}
+.lp-search:focus-within { box-shadow: 0 0 0 3px var(--s-accent, var(--color-chord, #1c4a94)), 0 18px 40px -20px rgb(0 0 0 / 0.5); }
+.lp-search svg { width: 1.25rem; flex: none; margin-left: 1rem; color: #6b645d; }
+.lp-search input[type="text"] { flex: 1; min-width: 0; height: 3.125rem; padding-inline: 0.75rem; font-size: 1.0625rem; background: none; }
+.lp-search input::placeholder { color: #6b645d; }
+.lp-search input[type="text"]:focus-visible { outline: none; }
+.lp-search button {
+  flex: none; height: 3.125rem; padding-inline: 1.5rem; border-radius: 999px; font-weight: 600; cursor: pointer;
+  background: var(--s-button, var(--color-ink)); color: var(--s-button-ink, var(--color-paper)); transition: filter 0.2s, background-color 0.7s, color 0.7s;
+}
+.lp-search button:hover { filter: brightness(1.12); }
+@media (max-width: 30rem) {
+  .lp-search { flex-wrap: wrap; border-radius: 1.6rem; }
+  .lp-search input[type="text"] { height: 3rem; }
+  .lp-search button { width: 100%; }
+}
+.lp-ways { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; margin-top: 1.1rem; }
+.lp-ways > * { padding-block: 0.3rem; }
+.lp-ways a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); transition: text-decoration-color 0.2s; }
+.lp-ways a:hover { text-decoration-color: currentColor; }
