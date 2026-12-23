@@ -72,6 +72,35 @@ test("a title typed on the start screen is searched for at once", async ({ page 
   expect(asked).toEqual(["paper lanterns", "paper lanterns"]);
 });
 
+test("a title typed on the start page is searched for in the editor, once", async ({ page }) => {
+  // As above, the test answers in the AI's place.
+  const asked: string[] = [];
+  const found = { title: "Paper Lanterns", artist: "The Tests", text: "Verse 1\n[Am]Paper lanterns [G]on the water" };
+  await page.route("**/api/ai/search", (route) => {
+    asked.push(route.request().postDataJSON().query);
+    return route.fulfill({ json: found });
+  });
+  await page.route("**/api/ai/parse", (route) => route.fulfill({ json: found }));
+
+  await page.goto("/");
+  const field = page.getByRole("textbox", { name: "Song title and artist" }).first();
+  await field.fill("paper lanterns");
+  await field.press("Enter");
+  await expect(page.getByText("Chords found")).toBeVisible();
+  // What was looked for stays out of the address…
+  expect(page.url()).not.toContain("lanterns");
+  // …and a reload does not pay for the same search again.
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Artist and song" })).toHaveValue("");
+  expect(asked).toEqual(["paper lanterns"]);
+});
+
+test("the start page's photo link opens the photo import", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "snap a photo" }).click();
+  await expect(page.getByText("Click to upload, drag & drop, or paste")).toBeVisible();
+});
+
 test("Escape leaves the start screen for the library", async ({ page }) => {
   await page.goto("/editor/new");
   await expect(page.getByRole("dialog", { name: "New chord sheet" })).toBeVisible();

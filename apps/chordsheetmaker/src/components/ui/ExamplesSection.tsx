@@ -1,5 +1,4 @@
 import Image from "next/image";
-import CtaLink from "./CtaLink";
 import { EXAMPLE_SONGS } from "@/data/exampleSongs";
 
 // Live examples — each card opens the song in play mode, where a visitor can
@@ -60,34 +59,5 @@ export function ExampleCards() {
         </a>
       ))}
     </div>
-  );
-}
-
-export default function ExamplesSection({ cta }: { cta: { href: string; label: string } }) {
-  return (
-    <section id="examples" className="bg-paper-deep border-b border-rule scroll-mt-16">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-4 lg:gap-16 lg:items-end mb-10 sm:mb-14">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-chord mb-4">Made with ChordSheetMaker</p>
-            <h2 className="font-display font-medium text-4xl sm:text-5xl tracking-[-0.02em] text-ink text-balance">Your sheets can look like this</h2>
-          </div>
-          <p className="text-lg text-stone-600 leading-relaxed lg:pb-1.5">
-            Three original songs. For each, the AI read the lyrics, chose the fonts and made the
-            picture behind them. Open one and press{" "}
-            <strong className="font-semibold text-ink">play</strong> to feel the auto-scroll.
-          </p>
-        </div>
-
-        <ExampleCards />
-
-        <div className="mt-12 sm:mt-14 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/15 pt-8">
-          <CtaLink from="home-examples" href={cta.href} className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink text-paper hover:bg-stone-700 px-7 py-3.5 text-[15px] font-semibold transition-colors">
-            {cta.label} <span aria-hidden>→</span>
-          </CtaLink>
-          <p className="text-sm text-stone-600">No account needed to start.</p>
-        </div>
-      </div>
-    </section>
   );
 }

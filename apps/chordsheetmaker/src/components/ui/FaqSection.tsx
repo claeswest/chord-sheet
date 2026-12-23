@@ -86,9 +86,8 @@ export default function FaqSection() {
   return (
     <section id="faq" className="bg-paper-deep border-t border-rule scroll-mt-16">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-24 grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16">
+      <div className="max-w-[78rem] mx-auto px-5 sm:px-8 py-16 sm:py-28 grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-chord mb-4">FAQ</p>
           <h2 className="font-display font-medium text-4xl sm:text-5xl tracking-[-0.02em] text-ink">
             Common questions
           </h2>
@@ -107,7 +106,7 @@ export default function FaqSection() {
         <div className="space-y-10 sm:space-y-12">
           {GROUPS.map((g, gi) => (
             <div key={g.label}>
-              <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-stone-500 pb-3">
+              <h3 className="text-[15px] font-semibold text-stone-600 pb-3">
                 {g.label}
               </h3>
               <div className="border-b border-ink/15">

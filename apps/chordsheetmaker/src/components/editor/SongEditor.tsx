@@ -38,6 +38,7 @@ import { getSong, saveSongWithPicture, listSongs, type StoredSong } from "@/lib/
 import { encodeSong, type SharedSong } from "@/lib/songUrl";
 import { upsertSong, fetchSongStyle, SongLimitError } from "@/lib/songDb";
 import { getSongLimit } from "@/lib/plans";
+import { dropStartQuery, readStartQuery } from "@/lib/startQuery";
 import { DEFAULT_STYLE, DEFAULT_BG_STYLE, SHEET_HALO, backgroundStyle, haloVariable, loadStyleFonts } from "@/lib/songStyle";
 import type { SongStyle } from "@/lib/songStyle";
 import { generateBackground } from "@/lib/generateBackground";
@@ -193,7 +194,7 @@ interface SongEditorProps {
   initialSong?: SharedSong | null;
   isLoggedIn?: boolean;
   hasSongs?: boolean;
-  initialMode?: "search" | "import" | "write" | "demo" | null;
+  initialMode?: "search" | "import" | "photo" | "write" | "demo" | null;
 }
 
 export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs = false, initialMode }: SongEditorProps = {}) {
@@ -248,10 +249,12 @@ export default function SongEditor({ initialSong, isLoggedIn = false, hasSongs =
   // "+ Section" picker at the end of the sheet
   const [showEndSectionPicker, setShowEndSectionPicker] = useState(false);
   const [showImport, setShowImport] = useState<"search" | "text" | "image" | false>(
-    initialMode === "search" ? "search" : initialMode === "import" ? "text" : false
+    initialMode === "search" ? "search" : initialMode === "import" ? "text" : initialMode === "photo" ? "image" : false
   );
   // A title typed on the start screen, handed to the search dialog to look up at once.
-  const [startQuery, setStartQuery] = useState("");
+  // The start page has a field for it too, and leaves what was typed there for us.
+  const [startQuery, setStartQuery] = useState(() => (initialMode === "search" ? readStartQuery() : ""));
+  useEffect(() => dropStartQuery(), []);
   // Start modal: only show on a genuinely blank new song
   const isBlankNew = !initialSong || (
     (initialSong.lines?.length ?? 0) <= 1 &&

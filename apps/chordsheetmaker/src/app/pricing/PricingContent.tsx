@@ -65,7 +65,7 @@ export default function PricingContent({ currentPlan, userName, userImage }: { c
   const onFreePlan = currentPlan === "free" || currentPlan === null;
 
   return (
-    <div className={`${LANDING_FONTS} min-h-screen flex flex-col bg-paper text-ink`}>
+    <div className={`${LANDING_FONTS} font-sans min-h-screen flex flex-col bg-paper text-ink`}>
 
       {/* Header */}
       <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur border-b border-rule">

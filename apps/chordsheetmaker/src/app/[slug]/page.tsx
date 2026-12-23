@@ -73,7 +73,7 @@ export default async function LandingPage({ params }: Props) {
   ];
 
   return (
-    <div className={`${LANDING_FONTS} flex flex-col min-h-full bg-paper text-ink`}>
+    <div className={`${LANDING_FONTS} font-sans flex flex-col min-h-full bg-paper text-ink`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

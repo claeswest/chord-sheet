@@ -3,12 +3,11 @@
 import { useEffect, useState, useCallback } from "react";
 
 /**
- * `raised` lifts the button on phones so it clears a sticky bottom CTA.
  * `tone` is the surface it sits on: the app's indigo, or the landing page's ink.
  * `late` is for a long page that is read, not worked in: the button waits
  * until two screens have gone by. At the first scroll it only sat on the text.
  */
-export default function ScrollToTop({ raised = false, tone = "indigo", late = false }: { raised?: boolean; tone?: "indigo" | "ink"; late?: boolean }) {
+export default function ScrollToTop({ tone = "indigo", late = false }: { tone?: "indigo" | "ink"; late?: boolean }) {
   const [visible, setVisible] = useState(false);
 
   const scrollToTop = useCallback(() => {
@@ -39,7 +38,7 @@ export default function ScrollToTop({ raised = false, tone = "indigo", late = fa
       onClick={scrollToTop}
       aria-label="Scroll to top"
       title="Back to top (T)"
-      className={`fixed ${raised ? "bottom-20 sm:bottom-5" : "bottom-5"} right-5 z-50 flex items-center justify-center ${
+      className={`fixed bottom-5 right-5 z-50 flex items-center justify-center ${
         tone === "ink" ? "w-10 h-10 rounded-lg ring-1 ring-white/15 backdrop-blur-sm" : "w-11 h-11 rounded-full shadow-lg backdrop-blur-sm hover:shadow-xl hover:scale-110"
       } transition-all duration-300 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"

@@ -70,7 +70,7 @@ export const CHART_LEADING = "leading-[1.42]";
 
 // One set of buttons: ink for the thing we want pressed, a hairline for
 // everything else, paper for a button that sits on ink.
-export const BTN = "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors whitespace-nowrap";
+export const BTN = "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors whitespace-nowrap";
 // Hover is the chords' blue: ink to dark grey was a change nobody could see.
 export const BTN_INK = `${BTN} bg-ink text-paper hover:bg-chord`;
 export const BTN_LINE = `${BTN} border border-ink/20 text-ink hover:border-ink/60`;
